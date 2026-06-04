@@ -1,0 +1,35 @@
+# apps/auth_app/middleware.py
+from django.http import JsonResponse
+
+
+class AdminAuthMiddleware:
+    """
+    从 Session 中提取管理员身份信息，注入到 request.admin_user。
+    如果未登录访问需认证的接口，返回 401。
+    """
+
+    PUBLIC_PATHS = ['/api/auth/login/', '/api/auth/logout/', '/css/', '/js/', '/assets/', '/lib/', '/']
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        admin_data = request.session.get('admin_user')
+        if admin_data:
+            from apps.auth_app.backends import AdminUser
+            request.admin_user = AdminUser(
+                username=admin_data['username'],
+                role=admin_data['role'],
+                user_id=admin_data.get('user_id'),
+            )
+        else:
+            request.admin_user = None
+
+        if not any(request.path.startswith(p) for p in self.PUBLIC_PATHS):
+            if request.admin_user is None:
+                return JsonResponse({
+                    'code': 401,
+                    'message': '未登录或会话已过期，请重新登录',
+                }, status=401)
+
+        return self.get_response(request)

@@ -1,0 +1,81 @@
+/* ========================================
+   admin-management.css - 管理员管理 v3.0
+   极简确认对话框 + 角色标签
+   ======================================== */
+
+/* 角色修改确认对话框 */
+.role-change-confirm {
+    text-align: center;
+}
+
+.role-change-confirm-title {
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-title);
+    margin-bottom: var(--spacing-md);
+}
+
+.role-change-confirm-info {
+    background: var(--color-bg-page);
+    border-radius: var(--radius-xl);
+    padding: var(--spacing-md);
+    margin-bottom: var(--spacing-md);
+    text-align: left;
+}
+
+.role-change-confirm-info-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    font-size: var(--font-body);
+}
+
+.role-change-confirm-info-label {
+    color: var(--color-text-muted);
+    font-weight: var(--font-weight-medium);
+}
+
+.role-change-confirm-info-value {
+    color: var(--color-text-title);
+    font-weight: var(--font-weight-semibold);
+}
+
+.role-change-confirm-info-value.target-role {
+    color: var(--color-primary);
+}
+
+.role-change-confirm-warning {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-xs);
+    font-size: var(--font-caption);
+    color: var(--color-warning);
+    margin-bottom: var(--spacing-lg);
+}
+
+.role-change-confirm-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--spacing-sm);
+}
+
+/* 超级管理员可见性控制 */
+.super-admin-only {
+    display: none;
+}
+
+.can-manage-admins .super-admin-only {
+    display: inline-flex;
+}
+
+/* 管理员角色标签（顶部栏） */
+.admin-role-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    font-size: var(--font-small);
+    font-weight: var(--font-weight-medium);
+    white-space: nowrap;
+}
