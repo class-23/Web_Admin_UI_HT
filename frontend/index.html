@@ -1,0 +1,2445 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuantClaw 管理端</title>
+
+    <!-- Google Fonts: Inter 字体 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- CSS 文件引用 -->
+    <link rel="stylesheet" href="css/reset.css">
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/login.css">
+    <link rel="stylesheet" href="css/sidebar.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/user-management.css">
+    <link rel="stylesheet" href="css/admin-management.css">
+    <link rel="stylesheet" href="css/device-version.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/responsive.css">
+
+    <style>
+        /* ========================================
+           内联补丁样式 - 仅保留 JS 生成类
+           ======================================== */
+
+        /* 角色修改按钮（JS 生成） */
+        .role-change-btn {
+            font-size: var(--font-caption);
+            color: var(--color-primary);
+            background: none;
+            border: 1px solid var(--color-primary-light);
+            padding: 2px 10px;
+            border-radius: var(--radius-pill);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .role-change-btn:hover {
+            background: var(--color-primary-light);
+        }
+
+        .role-dropdown-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        .role-dropdown-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            margin-top: 4px;
+            min-width: 160px;
+            background: var(--color-card-bg);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-dropdown);
+            z-index: var(--z-dropdown);
+            display: none;
+            overflow: hidden;
+        }
+
+        .role-dropdown-menu.show {
+            display: block;
+        }
+
+        .role-dropdown-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px var(--spacing-md);
+            font-size: var(--font-body);
+            color: var(--color-text-body);
+            cursor: pointer;
+            transition: background var(--transition-fast);
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+        }
+
+        .role-dropdown-item:hover {
+            background: var(--color-bg-page);
+        }
+
+        .role-dropdown-item.active-role {
+            color: var(--color-text-muted);
+            cursor: not-allowed;
+        }
+
+        .role-dropdown-item.active-role::after {
+            content: '✓';
+            color: var(--color-primary);
+            font-weight: 600;
+        }
+
+        /* 设备状态指示器（JS 生成） */
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-dot {
+            width: var(--status-dot-size);
+            height: var(--status-dot-size);
+            border-radius: var(--radius-full);
+            flex-shrink: 0;
+        }
+
+        .status-online .status-dot { background: var(--color-success); }
+        .status-online .status-text { color: var(--color-success); }
+        .status-offline .status-dot { background: var(--color-error); }
+        .status-offline .status-text { color: var(--color-error); }
+        .status-registered .status-dot { background: var(--color-info); }
+        .status-registered .status-text { color: var(--color-info); }
+        .status-unknown .status-dot { background: var(--color-warning); }
+        .status-unknown .status-text { color: var(--color-warning); }
+
+        /* 分页总计（JS 生成） */
+        .pagination-total {
+            font-size: var(--font-caption);
+            color: var(--color-text-muted);
+            margin-left: var(--spacing-sm);
+        }
+
+        /* 骨架屏内联变体 */
+        .skeleton-table {
+            height: 40px;
+            margin-bottom: 8px;
+        }
+
+        .skeleton-inline {
+            display: inline-block;
+            height: 14px;
+            width: 60px;
+        }
+    </style>
+</head>
+<body>
+    <!-- ============================================
+         登录页面
+         ============================================ -->
+    <div id="login-page" class="login-page">
+        <div class="login-card">
+            <div class="login-brand">
+                <div class="login-brand-icon">QC</div>
+                <div class="login-brand-title">QuantClaw管理端</div>
+                <div class="login-brand-subtitle">设备管理与监控平台</div>
+            </div>
+            <form class="login-form" id="login-form" autocomplete="off">
+                <div class="form-group">
+                    <label class="form-label" for="login-username">用户名</label>
+                    <input
+                        id="login-username"
+                        class="login-input"
+                        type="text"
+                        placeholder="请输入用户名或手机号"
+                        autocomplete="username"
+                    >
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="login-password">密码</label>
+                    <div class="password-input-wrapper">
+                        <input
+                            id="login-password"
+                            class="login-input"
+                            type="password"
+                            placeholder="请输入密码"
+                            autocomplete="current-password"
+                        >
+                        <button type="button" class="password-toggle" id="password-toggle" title="切换密码显示">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="20" height="20">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div id="login-error" class="login-error"></div>
+                <button type="submit" class="btn-login" id="btn-login">
+                    <span id="btn-login-text">登录</span>
+                </button>
+            </form>
+            <div class="login-footer">© 2026 QuantClaw. All rights reserved.</div>
+        </div>
+    </div>
+
+    <!-- ============================================
+         管理布局
+         ============================================ -->
+    <div id="admin-layout" class="admin-layout" style="display:none;">
+
+        <!-- 侧栏遮罩（移动端） -->
+        <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+        <!-- 左侧导航栏 -->
+        <aside class="sidebar" id="sidebar">
+            <div class="brand-area">
+                <div class="brand-icon">QC</div>
+                <div class="brand-text-wrapper">
+                    <div class="brand-text">QuantClaw管理端</div>
+                    <div class="brand-sub">设备管理平台</div>
+                </div>
+            </div>
+            <nav class="nav-list">
+                <div class="nav-item active" data-panel="users" data-title="用户管理">
+                    <span class="nav-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="20" height="20">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
+                        </svg>
+                    </span>
+                    <span>用户管理</span>
+                </div>
+                <div class="nav-item" data-panel="devices" data-title="设备版本管理">
+                    <span class="nav-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="20" height="20">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 3v1.5M12 3v1.5m3.75-1.5V3M8.25 21v-1.5M12 21v-1.5m3.75 1.5V21M3 8.25h1.5M3 12h1.5M3 16.5h1.5M21 8.25h-1.5M21 12h-1.5M21 16.5h-1.5M5.25 3.75h13.5A1.5 1.5 0 0120.25 5.25v13.5a1.5 1.5 0 01-1.5 1.5H5.25a1.5 1.5 0 01-1.5-1.5V5.25a1.5 1.5 0 011.5-1.5z" />
+                        </svg>
+                    </span>
+                    <span>设备版本管理</span>
+                </div>
+                <div class="nav-item" data-panel="dashboard" data-title="用户仪表盘">
+                    <span class="nav-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="20" height="20">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+                        </svg>
+                    </span>
+                    <span>用户仪表盘</span>
+                </div>
+            </nav>
+            <div class="sidebar-footer">v1.0.0</div>
+        </aside>
+
+        <!-- 右侧主内容区 -->
+        <div class="main-content">
+            <!-- 顶部信息栏 -->
+            <header class="top-bar">
+                <div class="top-bar-left">
+                    <button class="hamburger-btn" id="hamburger-btn" aria-label="菜单">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="24" height="24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+                        </svg>
+                    </button>
+                    <h1 class="top-bar-title" id="page-title">用户管理</h1>
+                </div>
+                <div class="top-bar-right">
+                    <div class="top-bar-admin" id="admin-info">
+                        <div class="top-bar-avatar" id="admin-avatar">A</div>
+                        <div class="top-bar-admin-info">
+                            <span class="top-bar-admin-name" id="admin-name">admin</span>
+                        </div>
+                        <span class="tag tag-super" id="admin-role-tag">超级管理员</span>
+                    </div>
+                    <button class="btn-logout" id="btn-logout">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="16" height="16">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+                        </svg>
+                        登出
+                    </button>
+                </div>
+            </header>
+
+            <!-- 内容面板区域 -->
+            <div class="content-area">
+                <div class="content-area-inner">
+
+                    <!-- ============================================
+                         用户管理面板
+                         ============================================ -->
+                    <div class="content-panel active" id="panel-users">
+                        <div class="user-management-toolbar">
+                            <div class="search-input-wrapper">
+                                <span class="search-icon">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="16" height="16">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                                    </svg>
+                                </span>
+                                <input type="text" class="input" id="user-search-input" placeholder="搜索用户名或手机号...">
+                                <button class="search-clear" id="user-search-clear" aria-label="清空搜索">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="16" height="16">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                                    </svg>
+                                </button>
+                            </div>
+                            <select class="role-filter" id="role-filter">
+                                <option value="">全部角色</option>
+                                <option value="role_usr_8f7d">普通用户</option>
+                                <option value="role_adm_3k9p">管理员</option>
+                            </select>
+                        </div>
+
+                        <!-- 用户列表骨架屏 -->
+                        <div class="content-card" id="user-list-skeleton">
+                            <div class="card-body">
+                                <div class="skeleton skeleton-row" style="width:80%"></div>
+                                <div class="skeleton skeleton-row" style="width:60%"></div>
+                                <div class="skeleton skeleton-row" style="width:70%"></div>
+                                <div class="skeleton skeleton-row" style="width:50%"></div>
+                                <div class="skeleton skeleton-row" style="width:75%"></div>
+                            </div>
+                        </div>
+
+                        <!-- 用户列表 -->
+                        <div class="content-card" id="user-list-container" style="display:none;">
+                            <div class="user-list" id="user-list"></div>
+                            <div class="pagination" id="user-pagination"></div>
+                        </div>
+
+                        <!-- 空状态 -->
+                        <div class="content-card text-center" id="user-empty-state" style="display:none;">
+                            <div class="card-body empty-state">
+                                <p class="empty-state-text">暂无用户数据</p>
+                            </div>
+                        </div>
+
+                        <!-- 加载失败状态 -->
+                        <div class="content-card text-center" id="user-error-state" style="display:none;">
+                            <div class="card-body error-state">
+                                <p class="error-state-text">数据加载失败</p>
+                                <button class="btn btn-primary btn-sm" onclick="UserManagement.loadUsers()">重新加载</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ============================================
+                         设备版本管理面板
+                         ============================================ -->
+                    <div class="content-panel" id="panel-devices">
+                        <div class="version-header">
+                            <h2 class="page-title">设备版本管理</h2>
+                            <button class="btn-add-version" id="btn-add-version">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="16" height="16">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                                </svg>
+                                添加版本
+                            </button>
+                        </div>
+
+                        <!-- 版本列表骨架屏 -->
+                        <div class="content-card" id="version-list-skeleton">
+                            <div class="card-body">
+                                <div class="skeleton skeleton-row" style="width:90%"></div>
+                                <div class="skeleton skeleton-row" style="width:85%"></div>
+                                <div class="skeleton skeleton-row" style="width:80%"></div>
+                            </div>
+                        </div>
+
+                        <!-- 版本列表 -->
+                        <div class="content-card" id="version-list-container" style="display:none;">
+                            <table class="version-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width:15%;">版本号</th>
+                                        <th style="width:35%;">版本链接</th>
+                                        <th style="width:35%;">版本描述</th>
+                                        <th style="width:15%;text-align:right;">操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="version-list-body">
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- 版本空状态 -->
+                        <div class="content-card text-center" id="version-empty-state" style="display:none;">
+                            <div class="card-body empty-state">
+                                <p class="empty-state-text">暂无版本数据</p>
+                            </div>
+                        </div>
+
+                        <!-- 版本加载失败状态 -->
+                        <div class="content-card text-center" id="version-error-state" style="display:none;">
+                            <div class="card-body error-state">
+                                <p class="error-state-text">数据加载失败</p>
+                                <button class="btn btn-primary btn-sm" onclick="DeviceVersion.loadVersions()">重新加载</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ============================================
+                         用户仪表盘面板
+                         ============================================ -->
+                    <div class="content-panel" id="panel-dashboard">
+                        <div class="page-header">
+                            <h2 class="page-title">用户仪表盘</h2>
+                            <div class="dashboard-controls">
+                                <select class="period-select" id="period-select">
+                                    <option value="week">近7天</option>
+                                    <option value="month" selected>近30天</option>
+                                    <option value="year">近12个月</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- 仪表盘骨架屏 -->
+                        <div id="dashboard-skeleton">
+                            <div class="kpi-grid">
+                                <div class="skeleton skeleton-card"></div>
+                                <div class="skeleton skeleton-card"></div>
+                                <div class="skeleton skeleton-card"></div>
+                                <div class="skeleton skeleton-card"></div>
+                            </div>
+                            <div class="chart-grid">
+                                <div class="skeleton skeleton-chart" style="grid-column:1/-1;"></div>
+                                <div class="skeleton skeleton-chart"></div>
+                                <div class="skeleton skeleton-chart"></div>
+                            </div>
+                            <div class="analysis-grid">
+                                <div class="skeleton skeleton-chart"></div>
+                                <div class="skeleton skeleton-chart"></div>
+                            </div>
+                            <div class="skeleton" style="height:120px;border-radius:var(--radius-xl);margin-bottom:var(--spacing-lg);"></div>
+                        </div>
+
+                        <!-- 仪表盘内容 -->
+                        <div id="dashboard-content" style="display:none;">
+                            <!-- KPI 卡片 -->
+                            <div class="kpi-grid" id="kpi-grid">
+                                <div class="kpi-card">
+                                    <div class="kpi-card-header">
+                                        <div class="kpi-label">用户总数</div>
+                                        <div class="kpi-icon">
+                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="18" height="18">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
+                                            </svg>
+                                        </div>
+                                    </div>
+                                    <div class="kpi-value" id="kpi-total-users">--</div>
+                                    <div class="kpi-trend kpi-trend-up" id="kpi-users-trend">↑ -- 较上周</div>
+                                </div>
+                                <div class="kpi-card">
+                                    <div class="kpi-card-header">
+                                        <div class="kpi-label">设备总数</div>
+                                        <div class="kpi-icon">
+                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="18" height="18">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 3v1.5M12 3v1.5m3.75-1.5V3M8.25 21v-1.5M12 21v-1.5m3.75 1.5V21M3 8.25h1.5M3 12h1.5M3 16.5h1.5M21 8.25h-1.5M21 12h-1.5M21 16.5h-1.5M5.25 3.75h13.5A1.5 1.5 0 0120.25 5.25v13.5a1.5 1.5 0 01-1.5 1.5H5.25a1.5 1.5 0 01-1.5-1.5V5.25a1.5 1.5 0 011.5-1.5z" />
+                                            </svg>
+                                        </div>
+                                    </div>
+                                    <div class="kpi-value" id="kpi-total-devices">--</div>
+                                    <div class="kpi-trend kpi-trend-up" id="kpi-devices-trend">↑ -- 较昨日</div>
+                                </div>
+                                <div class="kpi-card">
+                                    <div class="kpi-card-header">
+                                        <div class="kpi-label">在线设备</div>
+                                        <div class="kpi-icon">
+                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="18" height="18">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0112 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 013 12c0-1.605.42-3.113 1.157-4.418" />
+                                            </svg>
+                                        </div>
+                                    </div>
+                                    <div class="kpi-value" id="kpi-online-devices">--</div>
+                                    <div class="kpi-trend kpi-trend-neutral" id="kpi-online-trend">-- 占比</div>
+                                </div>
+                                <div class="kpi-card">
+                                    <div class="kpi-card-header">
+                                        <div class="kpi-label">今日活跃</div>
+                                        <div class="kpi-icon">
+                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="18" height="18">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3v11.25A2.25 2.25 0 006 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0118 16.5h-2.25m-7.5 0h7.5m-7.5 0l-1 3m8.5-3l1 3m0 0l.5 1.5m-.5-1.5h-9.5m0 0l-.5 1.5m.75-9l3-3 2.148 2.148A12.061 12.061 0 0116.5 7.605" />
+                                            </svg>
+                                        </div>
+                                    </div>
+                                    <div class="kpi-value" id="kpi-active-users">--</div>
+                                    <div class="kpi-trend kpi-trend-neutral" id="kpi-active-trend">-- 用户数</div>
+                                </div>
+                            </div>
+
+                            <!-- 图表网格 -->
+                            <div class="chart-grid">
+                                <!-- 设备状态分布 - 环形图 -->
+                                <div class="chart-card">
+                                    <div class="chart-card-title">设备状态分布</div>
+                                    <div class="chart-container chart-container-sm" id="device-status-chart">
+                                        <canvas id="deviceStatusChart"></canvas>
+                                    </div>
+                                </div>
+
+                                <!-- 设备型号分布 - 横向柱状图 -->
+                                <div class="chart-card">
+                                    <div class="chart-card-title">设备型号分布（TOP 10）</div>
+                                    <div class="chart-container chart-container-sm" id="device-model-chart">
+                                        <canvas id="deviceModelChart"></canvas>
+                                    </div>
+                                </div>
+
+                                <!-- 设备注册趋势 - 折线图 -->
+                                <div class="chart-card chart-card-full">
+                                    <div class="chart-card-title">设备注册趋势</div>
+                                    <div class="chart-container chart-container-full" id="device-trends-chart">
+                                        <canvas id="deviceTrendsChart"></canvas>
+                                    </div>
+                                </div>
+
+                                <!-- 用户设备数量分布 - 柱状图 -->
+                                <div class="chart-card">
+                                    <div class="chart-card-title">用户设备数量分布</div>
+                                    <div class="chart-container chart-container-sm" id="user-device-chart">
+                                        <canvas id="userDeviceChart"></canvas>
+                                    </div>
+                                </div>
+
+                                <!-- 关键指标 -->
+                                <div class="chart-card">
+                                    <div class="chart-card-title">关键指标</div>
+                                    <div class="key-metrics" id="key-metrics">
+                                        <div class="key-metric-item">
+                                            <span class="key-metric-label">人均设备数</span>
+                                            <span class="key-metric-value" id="metric-device-per-user">--</span>
+                                        </div>
+                                        <div class="key-metric-item">
+                                            <span class="key-metric-label">最多设备用户</span>
+                                            <span class="key-metric-value" id="metric-top-user">--</span>
+                                        </div>
+                                        <div class="key-metric-item">
+                                            <span class="key-metric-label">Quant设备占比</span>
+                                            <span class="key-metric-value" id="metric-quant-ratio">--</span>
+                                        </div>
+                                        <div class="key-metric-item">
+                                            <span class="key-metric-label">在线率</span>
+                                            <span class="key-metric-value" id="metric-online-rate">--</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 仪表盘空状态 -->
+                        <div class="content-card text-center" id="dashboard-empty-state" style="display:none;">
+                            <div class="card-body empty-state">
+                                <p class="empty-state-text">暂无数据</p>
+                            </div>
+                        </div>
+
+                        <!-- 仪表盘加载失败状态 -->
+                        <div class="content-card text-center" id="dashboard-error-state" style="display:none;">
+                            <div class="card-body error-state">
+                                <p class="error-state-text">数据加载失败</p>
+                                <button class="btn btn-primary btn-sm" onclick="Dashboard.loadAll()">重新加载</button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================
+         添加版本模态框
+         ============================================ -->
+    <div class="modal-overlay" id="add-version-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">添加设备版本</div>
+                <button class="modal-close-btn" id="modal-version-close" aria-label="关闭">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="20" height="20">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-form-group">
+                    <label class="modal-form-label" for="version-number-input">版本号</label>
+                    <div class="version-input-wrapper">
+                        <span class="version-prefix">V</span>
+                        <input type="text" class="input" id="version-number-input" placeholder="1.0.0" style="padding-left:28px;">
+                    </div>
+                    <div class="modal-form-hint">请输入版本号，格式如 1.0.0</div>
+                    <div class="modal-form-error" id="version-number-error">请输入正确的版本号格式，如 1.0.0</div>
+                </div>
+                <div class="modal-form-group">
+                    <label class="modal-form-label" for="version-url-input">版本链接</label>
+                    <input type="text" class="input" id="version-url-input" placeholder="https://releases.example.com/firmware/v1.0.0.bin">
+                    <div class="modal-form-error" id="version-url-error">请输入有效的版本链接</div>
+                </div>
+                <div class="modal-form-group">
+                    <label class="modal-form-label" for="version-desc-input">版本描述</label>
+                    <textarea class="input" id="version-desc-input" placeholder="请输入版本更新内容、功能变更及重要说明..." style="height:100px;resize:vertical;"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="modal-version-cancel">取消</button>
+                <button class="btn btn-primary" id="modal-version-confirm">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================
+         确认对话框
+         ============================================ -->
+    <div class="modal-overlay" id="confirm-modal">
+        <div class="modal" style="width:420px;">
+            <div class="confirm-dialog">
+                <div class="confirm-dialog-title" id="confirm-title">确定要删除此版本吗？</div>
+                <div class="confirm-dialog-message" id="confirm-message">此操作不可撤销</div>
+                <div class="confirm-dialog-details" id="confirm-details" style="display:none;"></div>
+                <div class="confirm-dialog-warning" id="confirm-warning" style="display:none;">
+                    <span>⚠</span>
+                    <span>请注意：该操作将立即生效</span>
+                </div>
+                <div class="confirm-dialog-actions">
+                    <button class="btn btn-secondary" id="confirm-cancel">取消</button>
+                    <button class="btn btn-danger" id="confirm-ok">删除</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================
+         Toast 通知容器
+         ============================================ -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- ============================================
+         JS 文件引用
+         ============================================ -->
+    <script src="js/utils.js?v=2"></script>
+    <script src="js/api.js?v=2"></script>
+    <script src="js/components.js?v=2"></script>
+    <script src="js/auth.js?v=2"></script>
+    <script src="js/user-management.js?v=2"></script>
+    <script src="js/admin-management.js?v=2"></script>
+    <script src="js/device-version.js?v=2"></script>
+    <script src="js/dashboard.js?v=2"></script>
+
+    <script>
+    // ============================================
+    // components.js - 通用组件逻辑
+    // ============================================
+    (function () {
+        'use strict';
+
+        // Toast 通知组件
+        window.Toast = {
+            show: function (message, type) {
+                type = type || 'info';
+                var container = document.getElementById('toast-container');
+                if (!container) return;
+
+                var icons = {
+                    success: '✓',
+                    error: '✕',
+                    warning: '⚠',
+                    info: 'ℹ'
+                };
+
+                var toast = document.createElement('div');
+                toast.className = 'toast toast-' + type;
+                toast.innerHTML = '<span class="toast-icon">' + (icons[type] || 'ℹ') + '</span>' +
+                    '<span>' + message + '</span>';
+
+                container.appendChild(toast);
+
+                // 触发动画
+                requestAnimationFrame(function () {
+                    toast.classList.add('show');
+                });
+
+                // 3 秒后移除
+                setTimeout(function () {
+                    toast.classList.remove('show');
+                    toast.classList.add('hiding');
+                    setTimeout(function () {
+                        if (toast.parentNode) {
+                            toast.parentNode.removeChild(toast);
+                        }
+                    }, 300);
+                }, 3000);
+            }
+        };
+
+        // 模态框通用组件
+        window.Modal = {
+            open: function (modalId) {
+                var overlay = document.getElementById(modalId);
+                if (!overlay) return;
+                overlay.classList.remove('closing');
+                overlay.classList.add('active');
+                document.body.classList.add('modal-open');
+            },
+
+            close: function (modalId) {
+                var overlay = document.getElementById(modalId);
+                if (!overlay) return;
+                overlay.classList.add('closing');
+                setTimeout(function () {
+                    overlay.classList.remove('active', 'closing');
+                    document.body.classList.remove('modal-open');
+                }, 150);
+            },
+
+            // 点击遮罩关闭
+            init: function () {
+                document.addEventListener('click', function (e) {
+                    if (e.target.classList.contains('modal-overlay')) {
+                        var modalId = e.target.id;
+                        window.Modal.close(modalId);
+                    }
+                });
+
+                // Escape 键关闭
+                document.addEventListener('keydown', function (e) {
+                    if (e.key === 'Escape') {
+                        var activeModal = document.querySelector('.modal-overlay.active');
+                        if (activeModal) {
+                            window.Modal.close(activeModal.id);
+                        }
+                    }
+                });
+            }
+        };
+
+        // 分页组件
+        window.Pagination = {
+            render: function (container, options) {
+                var page = options.page || 1;
+                var totalPages = options.totalPages || 1;
+                var total = options.total || 0;
+                var onChange = options.onChange || function () {};
+
+                var html = '';
+
+                // 上一页
+                html += '<button class="pagination-btn" data-page="' + (page - 1) + '"' +
+                    (page <= 1 ? ' disabled' : '') + '>&lt;</button>';
+
+                // 页码
+                var pages = this.getPages(page, totalPages);
+                for (var i = 0; i < pages.length; i++) {
+                    if (pages[i] === '...') {
+                        html += '<span class="pagination-ellipsis">...</span>';
+                    } else {
+                        html += '<button class="pagination-btn' +
+                            (pages[i] === page ? ' active' : '') +
+                            '" data-page="' + pages[i] + '">' + pages[i] + '</button>';
+                    }
+                }
+
+                // 下一页
+                html += '<button class="pagination-btn" data-page="' + (page + 1) + '"' +
+                    (page >= totalPages ? ' disabled' : '') + '>&gt;</button>';
+
+                html += '<span class="pagination-total">共 ' + total + ' 条</span>';
+
+                container.innerHTML = html;
+
+                // 绑定事件
+                container.querySelectorAll('.pagination-btn:not(:disabled)').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        var p = parseInt(this.getAttribute('data-page'));
+                        if (p && p !== page) {
+                            onChange(p);
+                        }
+                    });
+                });
+            },
+
+            getPages: function (current, total) {
+                var pages = [];
+                if (total <= 7) {
+                    for (var i = 1; i <= total; i++) {
+                        pages.push(i);
+                    }
+                } else {
+                    pages.push(1);
+                    if (current > 3) pages.push('...');
+
+                    var start = Math.max(2, current - 1);
+                    var end = Math.min(total - 1, current + 1);
+
+                    if (current <= 3) {
+                        start = 2;
+                        end = 4;
+                    }
+                    if (current >= total - 2) {
+                        start = total - 3;
+                        end = total - 1;
+                    }
+
+                    for (var j = start; j <= end; j++) {
+                        pages.push(j);
+                    }
+
+                    if (current < total - 2) pages.push('...');
+                    pages.push(total);
+                }
+                return pages;
+            }
+        };
+
+        // 确认对话框
+        window.Confirm = {
+            _callback: null,
+
+            show: function (options) {
+                var titleEl = document.getElementById('confirm-title');
+                var msgEl = document.getElementById('confirm-message');
+                var detailsEl = document.getElementById('confirm-details');
+                var warningEl = document.getElementById('confirm-warning');
+                var okBtn = document.getElementById('confirm-ok');
+
+                if (titleEl) titleEl.textContent = options.title || '确定要删除吗？';
+                if (msgEl) msgEl.textContent = options.message || '';
+                if (detailsEl) {
+                    detailsEl.style.display = options.details ? 'block' : 'none';
+                    if (options.details) {
+                        detailsEl.innerHTML = options.details;
+                    }
+                }
+                if (warningEl) {
+                    warningEl.style.display = options.showWarning ? 'flex' : 'none';
+                }
+                if (okBtn) {
+                    okBtn.textContent = options.okText || '删除';
+                    okBtn.className = options.danger !== false ? 'btn btn-danger' : 'btn btn-primary';
+                }
+
+                this._callback = options.onConfirm || null;
+                window.Modal.open('confirm-modal');
+            },
+
+            _confirm: function () {
+                window.Modal.close('confirm-modal');
+                if (typeof this._callback === 'function') {
+                    this._callback();
+                }
+                this._callback = null;
+            }
+        };
+
+        // 初始化
+        window.Modal.init();
+
+        // 确认按钮绑定
+        document.getElementById('confirm-ok').addEventListener('click', function () {
+            window.Confirm._confirm();
+        });
+        document.getElementById('confirm-cancel').addEventListener('click', function () {
+            window.Modal.close('confirm-modal');
+        });
+    })();
+
+    // ============================================
+    // auth.js - 登录/登出/会话管理
+    // ============================================
+    (function () {
+        'use strict';
+
+        window.AppState = {
+            adminUser: null,
+            canManageAdmins: false
+        };
+
+        var loginForm = document.getElementById('login-form');
+        var loginBtn = document.getElementById('btn-login');
+        var loginBtnText = document.getElementById('btn-login-text');
+        var loginError = document.getElementById('login-error');
+        var usernameInput = document.getElementById('login-username');
+        var passwordInput = document.getElementById('login-password');
+        var loginPage = document.getElementById('login-page');
+        var adminLayout = document.getElementById('admin-layout');
+
+        // 密码切换显示/隐藏
+        document.getElementById('password-toggle').addEventListener('click', function () {
+            var type = passwordInput.type === 'password' ? 'text' : 'password';
+            passwordInput.type = type;
+            // 可切换图标，这里简单处理
+        });
+
+        // 登录提交
+        loginForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var username = usernameInput.value.trim();
+            var password = passwordInput.value.trim();
+
+            // 前端非空校验
+            if (!username || !password) {
+                loginError.textContent = '请输入用户名和密码';
+                loginError.classList.add('visible');
+                return;
+            }
+
+            // 按钮加载态
+            loginBtn.disabled = true;
+            loginBtnText.textContent = '登录中...';
+            loginError.textContent = '';
+            loginError.classList.remove('visible');
+
+            // 先 GET 请求获取 CSRF Cookie，再 POST 登录
+            fetch('/api/auth/login/', {
+                method: 'GET',
+                credentials: 'same-origin'
+            }).then(function () {
+                // CSRF Cookie 已设置，现在执行登录
+                return window.Api.login(username, password);
+            }).then(function (data) {
+                // 登录成功，获取管理员信息
+                return (window.Api.getMe)();
+            }).then(function (meData) {
+                handleLoginSuccess(meData);
+            }).catch(function (err) {
+                handleLoginError(err);
+            });
+        });
+
+        function handleLoginSuccess(meData) {
+            window.AppState.adminUser = meData;
+            window.AppState.canManageAdmins = meData.can_manage_admins || false;
+
+            // 更新管理界面信息
+            var adminName = document.getElementById('admin-name');
+            var adminAvatar = document.getElementById('admin-avatar');
+            var adminRoleTag = document.getElementById('admin-role-tag');
+
+            if (adminName) adminName.textContent = meData.nickname || meData.username;
+            if (adminAvatar) {
+                var initial = meData.nickname ? meData.nickname.charAt(0).toUpperCase() : 'A';
+                adminAvatar.textContent = initial;
+                if (window.Utils && window.Utils.generateAvatarColor) {
+                    adminAvatar.style.backgroundColor = window.Utils.generateAvatarColor(meData.nickname || meData.username);
+                }
+            }
+            if (adminRoleTag) {
+                adminRoleTag.textContent = meData.role_label || '管理员';
+                adminRoleTag.className = 'tag';
+                if (meData.role === 'role_super_admin') {
+                    adminRoleTag.classList.add('tag-super');
+                } else if (meData.role === 'role_adm_3k9p') {
+                    adminRoleTag.classList.add('tag-admin');
+                } else {
+                    adminRoleTag.classList.add('tag-default');
+                }
+            }
+
+            // 保存到 localStorage
+            try {
+                localStorage.setItem('adminUser', JSON.stringify(meData));
+            } catch (e) {}
+
+            // 切换显示
+            loginPage.style.display = 'none';
+            adminLayout.style.display = 'flex';
+
+            // 重置登录表单
+            loginBtn.disabled = false;
+            loginBtnText.textContent = '登录';
+            passwordInput.value = '';
+
+            // 从URL哈希恢复界面，无哈希则默认跳转用户管理
+            if (window.Router) {
+                window.Router.initFromHash();
+            } else {
+                // 手动激活用户管理
+                document.querySelectorAll('.nav-item').forEach(function (item) { item.classList.remove('active'); });
+                var usersNav = document.querySelector('.nav-item[data-panel="users"]');
+                if (usersNav) usersNav.classList.add('active');
+                document.querySelectorAll('.content-panel').forEach(function (p) { p.classList.remove('active'); });
+                var panel = document.getElementById('panel-users');
+                if (panel) panel.classList.add('active');
+                document.getElementById('page-title').textContent = '用户管理';
+                if (window.UserManagement) window.UserManagement.loadUsers();
+            }
+        }
+
+        function handleLoginError(err) {
+            loginBtn.disabled = false;
+            loginBtnText.textContent = '登录';
+
+            var message = err.message || '';
+            if (message.indexOf('401') >= 0 || message.indexOf('用户名或密码错误') >= 0) {
+                loginError.textContent = '用户名或密码错误';
+            } else if (message.indexOf('403') >= 0) {
+                loginError.textContent = '该账号无权登录管理员网站';
+            } else if (message.indexOf('网络') >= 0 || message.indexOf('fetch') >= 0) {
+                loginError.textContent = '网络连接失败，请检查网络';
+            } else if (message.indexOf('500') >= 0 || message.indexOf('服务器') >= 0) {
+                loginError.textContent = '服务器错误，请稍后重试';
+            } else {
+                loginError.textContent = message || '登录失败，请重试';
+            }
+            loginError.classList.add('visible');
+            passwordInput.value = '';
+        }
+
+        // 登出
+        document.getElementById('btn-logout').addEventListener('click', function () {
+            var apiLogout = window.Api && window.Api.logout;
+
+            var doLogout = function () {
+                window.AppState.adminUser = null;
+                window.AppState.canManageAdmins = false;
+                try { localStorage.removeItem('adminUser'); } catch (e) {}
+                loginPage.style.display = '';
+                adminLayout.style.display = 'none';
+                loginBtn.disabled = false;
+                loginBtnText.textContent = '登录';
+                loginError.textContent = '';
+                usernameInput.value = '';
+                passwordInput.value = '';
+                if (window.Toast) window.Toast.show('已退出登录', 'info');
+            };
+
+            if (apiLogout) {
+                apiLogout().then(doLogout).catch(doLogout);
+            } else {
+                doLogout();
+            }
+        });
+
+        // 检查登录状态
+        function checkAuth() {
+            var storedUser = null;
+            try {
+                storedUser = JSON.parse(localStorage.getItem('adminUser'));
+            } catch (e) {}
+
+            if (storedUser) {
+                // 尝试获取最新用户信息
+                var apiGetMe = window.Api && window.Api.getMe;
+                if (apiGetMe) {
+                    apiGetMe().then(function (meData) {
+                        handleLoginSuccess(meData);
+                    }).catch(function () {
+                        // 不清除，用本地数据
+                        if (storedUser) {
+                            handleLoginSuccess(storedUser);
+                        }
+                    });
+                } else {
+                    handleLoginSuccess(storedUser);
+                }
+            }
+        }
+
+        // 页面加载后检查
+        if (document.readyState === 'complete') {
+            checkAuth();
+        } else {
+            window.addEventListener('load', checkAuth);
+        }
+    })();
+
+    // ============================================
+    // router.js - 导航路由（含 URL 哈希持久化）
+    // ============================================
+    (function () {
+        'use strict';
+
+        var currentPanel = null;
+        var validPanels = ['users', 'devices', 'dashboard'];
+
+        function getPanelFromHash() {
+            var hash = window.location.hash;
+            var panelId = 'users'; // 默认用户管理
+            if (hash && hash.indexOf('panel=') >= 0) {
+                var match = hash.match(/panel=([^&]+)/);
+                if (match && validPanels.indexOf(match[1]) >= 0) {
+                    panelId = match[1];
+                }
+            }
+            return panelId;
+        }
+
+        window.Router = {
+            currentPanel: function () { return currentPanel; },
+
+            navigate: function (panelId, force) {
+                if (!force && panelId === currentPanel) return;
+
+                // 切换导航项
+                document.querySelectorAll('.nav-item').forEach(function (item) {
+                    item.classList.remove('active');
+                });
+                var navItem = document.querySelector('.nav-item[data-panel="' + panelId + '"]');
+                if (navItem) navItem.classList.add('active');
+
+                // 更新标题
+                var title = navItem ? navItem.getAttribute('data-title') : '';
+                document.getElementById('page-title').textContent = title;
+
+                // 切换面板（带动画）
+                var oldPanel = document.querySelector('.content-panel.active');
+                var newPanel = document.getElementById('panel-' + panelId);
+
+                if (oldPanel) {
+                    oldPanel.style.opacity = '0';
+                    oldPanel.style.transform = 'translateY(8px)';
+                    setTimeout(function () {
+                        oldPanel.classList.remove('active');
+                        oldPanel.style.opacity = '';
+                        oldPanel.style.transform = '';
+                        if (newPanel) {
+                            newPanel.classList.add('active');
+                            newPanel.style.opacity = '0';
+                            newPanel.style.transform = 'translateY(8px)';
+                            requestAnimationFrame(function () {
+                                newPanel.style.opacity = '1';
+                                newPanel.style.transform = 'translateY(0)';
+                                // 触发 resize 使 Chart.js 重新计算隐藏→可见后的尺寸
+                                setTimeout(function () {
+                                    window.dispatchEvent(new Event('resize'));
+                                }, 50);
+                            });
+                        }
+                    }, 150);
+                } else if (newPanel) {
+                    newPanel.classList.add('active');
+                    newPanel.style.opacity = '0';
+                    newPanel.style.transform = 'translateY(8px)';
+                    requestAnimationFrame(function () {
+                        newPanel.style.opacity = '1';
+                        newPanel.style.transform = 'translateY(0)';
+                        setTimeout(function () {
+                            window.dispatchEvent(new Event('resize'));
+                        }, 50);
+                    });
+                }
+
+                currentPanel = panelId;
+
+                // 更新 URL 哈希（用于刷新后恢复界面状态）
+                var targetHash = '#panel=' + panelId;
+                if (window.location.hash !== targetHash) {
+                    history.pushState(null, '', targetHash);
+                }
+
+                // 加载对应面板数据
+                if (panelId === 'users' && window.UserManagement) {
+                    window.UserManagement.loadUsers();
+                } else if (panelId === 'devices' && window.DeviceVersion) {
+                    window.DeviceVersion.loadVersions();
+                } else if (panelId === 'dashboard' && window.Dashboard) {
+                    window.Dashboard.loadAll();
+                }
+            },
+
+            // 从 URL 哈希初始化（登录后调用）
+            initFromHash: function () {
+                var panelId = getPanelFromHash();
+                this.navigate(panelId);
+            }
+        };
+
+        // 导航点击事件
+        document.querySelectorAll('.nav-item').forEach(function (item) {
+            item.addEventListener('click', function () {
+                var panel = this.getAttribute('data-panel');
+                window.Router.navigate(panel);
+                // 移动端关闭侧栏
+                closeSidebarMobile();
+            });
+        });
+
+        // 监听浏览器前进/后退 — 从 URL 哈希恢复界面
+        window.addEventListener('popstate', function () {
+            var panelId = getPanelFromHash();
+            // 强制导航（跳过 currentPanel 相等检查，解决后退/前进可能同 panel 问题）
+            window.Router.navigate(panelId, true);
+        });
+
+        // 移动端侧栏控制
+        var hamburgerBtn = document.getElementById('hamburger-btn');
+        var sidebarOverlay = document.getElementById('sidebar-overlay');
+
+        function openSidebarMobile() {
+            document.getElementById('sidebar').classList.add('open');
+            if (sidebarOverlay) sidebarOverlay.classList.add('show');
+        }
+
+        function closeSidebarMobile() {
+            document.getElementById('sidebar').classList.remove('open');
+            if (sidebarOverlay) sidebarOverlay.classList.remove('show');
+        }
+
+        if (hamburgerBtn) {
+            hamburgerBtn.addEventListener('click', function () {
+                var sidebar = document.getElementById('sidebar');
+                if (sidebar.classList.contains('open')) {
+                    closeSidebarMobile();
+                } else {
+                    openSidebarMobile();
+                }
+            });
+        }
+
+        if (sidebarOverlay) {
+            sidebarOverlay.addEventListener('click', closeSidebarMobile);
+        }
+    })();
+
+    // ============================================
+    // user-management.js - 用户管理逻辑
+    // ============================================
+    (function () {
+        'use strict';
+
+        var currentPage = 1;
+        var pageSize = 20;
+        var searchKeyword = '';
+        var selectedRole = '';
+        var currentExpandedUserId = null;
+        var searchInput = document.getElementById('user-search-input');
+        var searchClear = document.getElementById('user-search-clear');
+        var roleFilter = document.getElementById('role-filter');
+        var userListEl = document.getElementById('user-list');
+        var paginationEl = document.getElementById('user-pagination');
+
+        window.UserManagement = {
+            loadUsers: function (page) {
+                page = page || 1;
+                currentPage = page;
+
+                // 显示骨架屏
+                document.getElementById('user-list-skeleton').style.display = '';
+                document.getElementById('user-list-container').style.display = 'none';
+                document.getElementById('user-empty-state').style.display = 'none';
+                document.getElementById('user-error-state').style.display = 'none';
+
+                var apiGetUserList = window.Api && window.Api.getUserList;
+
+                if (apiGetUserList) {
+                    apiGetUserList({
+                        page: currentPage,
+                        page_size: pageSize,
+                        search: searchKeyword,
+                        role: selectedRole
+                    }).then(function (data) {
+                        renderUsers(data.users || data.results || [], data);
+                        renderPagination(data);
+                    }).catch(function (err) {
+                        document.getElementById('user-list-skeleton').style.display = 'none';
+                        document.getElementById('user-error-state').style.display = '';
+                    });
+                } else {
+                    // 模拟数据
+                    setTimeout(function () {
+                        var mockData = generateMockUsers();
+                        renderUsers(mockData.users, mockData);
+                        renderPagination(mockData);
+                    }, 600);
+                }
+            }
+        };
+
+        function renderUsers(users, data) {
+            document.getElementById('user-list-skeleton').style.display = 'none';
+
+            if (!users || users.length === 0) {
+                document.getElementById('user-empty-state').style.display = '';
+                document.getElementById('user-list-container').style.display = 'none';
+                return;
+            }
+
+            document.getElementById('user-list-container').style.display = '';
+            userListEl.innerHTML = '';
+
+            users.forEach(function (user) {
+                var item = document.createElement('div');
+                item.className = 'user-item';
+                item.dataset.userId = user.id;
+
+                var avatarBg = '#CBD5E1';
+                if (window.Utils && window.Utils.generateAvatarColor) {
+                    avatarBg = window.Utils.generateAvatarColor(user.nickname || user.username);
+                }
+                var initial = '?';
+                if (window.Utils && window.Utils.getInitials) {
+                    initial = window.Utils.getInitials(user.nickname || user.username);
+                }
+                var phone = user.phone || '';
+                if (window.Utils && window.Utils.maskPhone) {
+                    phone = window.Utils.maskPhone(phone);
+                }
+                var deviceCount = user.device_count || user.devices_count || 0;
+                var roleClass = getRoleTagClass(user.role);
+                var roleLabel = user.role_label || getRoleLabel(user.role);
+
+                var canManage = window.AppState && window.AppState.canManageAdmins;
+
+                var roleActionsHtml = '';
+                if (canManage && user.role !== 'role_super_admin') {
+                    roleActionsHtml = '<div class="role-dropdown-wrapper">' +
+                        '<button class="role-change-btn" data-user-id="' + user.id + '" data-user-name="' + (user.nickname || user.username) + '" data-current-role="' + user.role + '">修改角色</button>' +
+                        '</div>';
+                }
+
+                item.innerHTML = '<div class="user-summary" data-user-id="' + user.id + '">' +
+                    '<span class="user-expand-arrow"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="12" height="12"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg></span>' +
+                    '<div class="user-avatar" style="background-color:' + avatarBg + ';">' + initial + '</div>' +
+                    '<div class="user-info">' +
+                    '<span class="user-name">' + (user.nickname || user.username) + '</span>' +
+                    '<span class="user-phone">' + phone + '</span>' +
+                    '</div>' +
+                    '<div class="user-meta">' +
+                    '<span class="tag ' + roleClass + '">' + roleLabel + '</span>' +
+                    roleActionsHtml +
+                    '<span class="user-device-count">' + deviceCount + ' 台设备</span>' +
+                    '</div>' +
+                    '</div>' +
+                    '<div class="device-sublist" id="device-sublist-' + user.id + '">' +
+                    '<table class="device-table">' +
+                    '<thead><tr>' +
+                    '<th>设备名称</th><th>MAC地址</th><th>设备型号</th><th>固件版本</th><th>状态</th><th>注册时间</th><th>最近在线</th>' +
+                    '</tr></thead>' +
+                    '<tbody id="device-tbody-' + user.id + '">' +
+                    '<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--color-text-muted);"><div class="skeleton" style="height:20px;width:80%;margin:0 auto;"></div></td></tr>' +
+                    '</tbody>' +
+                    '</table>' +
+                    '</div>';
+
+                userListEl.appendChild(item);
+
+                // 点击展开/折叠
+                var summary = item.querySelector('.user-summary');
+                summary.addEventListener('click', function () {
+                    var userId = this.dataset.userId;
+                    toggleUserExpand(userId);
+                });
+            });
+
+            // 绑定角色修改按钮
+            document.querySelectorAll('.role-change-btn').forEach(function (btn) {
+                btn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    showRoleDropdown(this);
+                });
+            });
+        }
+
+        function toggleUserExpand(userId) {
+            var sublist = document.getElementById('device-sublist-' + userId);
+            var arrow = document.querySelector('.user-summary[data-user-id="' + userId + '"] .user-expand-arrow');
+
+            if (sublist.classList.contains('expanded')) {
+                sublist.classList.remove('expanded');
+                if (arrow) arrow.classList.remove('expanded');
+                if (currentExpandedUserId === userId) currentExpandedUserId = null;
+                return;
+            }
+
+            // 手风琴模式：收起其他
+            document.querySelectorAll('.device-sublist.expanded').forEach(function (el) {
+                el.classList.remove('expanded');
+            });
+            document.querySelectorAll('.user-expand-arrow.expanded').forEach(function (el) {
+                el.classList.remove('expanded');
+            });
+
+            sublist.classList.add('expanded');
+            if (arrow) arrow.classList.add('expanded');
+            currentExpandedUserId = userId;
+
+            // 加载设备数据
+            loadUserDevices(userId);
+        }
+
+        function loadUserDevices(userId) {
+            var tbody = document.getElementById('device-tbody-' + userId);
+            if (!tbody) return;
+
+            var apiGetUserDetail = window.Api && window.Api.getUserDetail;
+
+            if (apiGetUserDetail) {
+                apiGetUserDetail(userId).then(function (data) {
+                    var devices = data.devices || [];
+                    renderDevices(tbody, devices);
+                }).catch(function () {
+                    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:16px;color:var(--color-error);">加载失败</td></tr>';
+                });
+            } else {
+                // 模拟数据
+                setTimeout(function () {
+                    var mockDevices = generateMockDevices(userId);
+                    renderDevices(tbody, mockDevices);
+                }, 400);
+            }
+        }
+
+        function renderDevices(tbody, devices) {
+            if (!devices || devices.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:16px;color:var(--color-text-muted);">暂无设备</td></tr>';
+                return;
+            }
+
+            var html = '';
+            devices.forEach(function (device) {
+                var statusClass = getStatusClass(device.status);
+                var statusLabel = device.status_label || device.status || '未知';
+                var firstSeen = device.first_seen_at || device.registered_at || '';
+                var lastSeen = device.last_seen_at || '';
+                if (window.Utils && window.Utils.formatDate) {
+                    firstSeen = window.Utils.formatDate(firstSeen);
+                    lastSeen = window.Utils.formatDate(lastSeen);
+                }
+
+                html += '<tr>' +
+                    '<td>' + (device.device_name || device.name || '--') + '</td>' +
+                    '<td style="font-family:monospace;font-size:13px;">' + (device.mac || '--') + '</td>' +
+                    '<td>' + (device.model || '--') + '</td>' +
+                    '<td>' + (device.firmware_version || '--') + '</td>' +
+                    '<td><span class="status-indicator ' + statusClass + '"><span class="status-dot"></span><span class="status-text">' + statusLabel + '</span></span></td>' +
+                    '<td>' + firstSeen + '</td>' +
+                    '<td>' + lastSeen + '</td>' +
+                    '</tr>';
+            });
+            tbody.innerHTML = html;
+        }
+
+        function renderPagination(data) {
+            var total = data.total || data.count || 0;
+            var totalPages = data.total_pages || data.num_pages || Math.ceil(total / pageSize) || 1;
+
+            if (window.Pagination) {
+                window.Pagination.render(paginationEl, {
+                    page: currentPage,
+                    totalPages: totalPages,
+                    total: total,
+                    onChange: function (p) {
+                        window.UserManagement.loadUsers(p);
+                    }
+                });
+            }
+        }
+
+        function getRoleTagClass(role) {
+            switch (role) {
+                case 'role_usr_8f7d': return 'tag-default';
+                case 'role_adm_3k9p': return 'tag-admin';
+                case 'role_super_admin': return 'tag-super';
+                default: return 'tag-default';
+            }
+        }
+
+        function getRoleLabel(role) {
+            switch (role) {
+                case 'role_usr_8f7d': return '普通用户';
+                case 'role_adm_3k9p': return '管理员';
+                case 'role_super_admin': return '超级管理员';
+                default: return '未知角色';
+            }
+        }
+
+        function getStatusClass(status) {
+            switch (status) {
+                case 'online': return 'status-online';
+                case 'offline': return 'status-offline';
+                case 'registered': return 'status-registered';
+                default: return 'status-unknown';
+            }
+        }
+
+        // 角色修改下拉菜单
+        function showRoleDropdown(btn) {
+            var wrapper = btn.parentElement;
+            var existingMenu = wrapper.querySelector('.role-dropdown-menu');
+            if (existingMenu) {
+                existingMenu.remove();
+                return;
+            }
+
+            var userId = btn.dataset.userId;
+            var userName = btn.dataset.userName;
+            var currentRole = btn.dataset.currentRole;
+
+            var menu = document.createElement('div');
+            menu.className = 'role-dropdown-menu show';
+
+            var roles = [
+                { value: 'role_usr_8f7d', label: '普通用户' },
+                { value: 'role_adm_3k9p', label: '管理员' }
+            ];
+
+            roles.forEach(function (role) {
+                var item = document.createElement('button');
+                item.className = 'role-dropdown-item';
+                if (role.value === currentRole) {
+                    item.classList.add('active-role');
+                }
+                item.textContent = role.label;
+                item.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    if (role.value !== currentRole) {
+                        showRoleChangeConfirm(userId, userName, currentRole, role.value, role.label);
+                    }
+                    menu.remove();
+                });
+                menu.appendChild(item);
+            });
+
+            wrapper.appendChild(menu);
+
+            // 点击其他地方关闭
+            setTimeout(function () {
+                document.addEventListener('click', closeRoleMenu, { once: true });
+            }, 0);
+
+            function closeRoleMenu(e) {
+                if (!menu.contains(e.target) && e.target !== btn) {
+                    if (menu.parentNode) menu.remove();
+                } else {
+                    document.addEventListener('click', closeRoleMenu, { once: true });
+                }
+            }
+        }
+
+        function showRoleChangeConfirm(userId, userName, currentRole, targetRole, targetLabel) {
+            var currentLabel = getRoleLabel(currentRole);
+            var details = '<dl>' +
+                '<dt>用户</dt><dd>' + userName + '</dd>' +
+                '<dt>当前角色</dt><dd>' + currentLabel + '</dd>' +
+                '<dt>目标角色</dt><dd>' + targetLabel + '</dd>' +
+                '</dl>';
+
+            window.Confirm.show({
+                title: '确认修改角色？',
+                message: '',
+                details: details,
+                showWarning: true,
+                okText: '确认修改',
+                danger: false,
+                onConfirm: function () {
+                    // 调用 API 修改角色
+                    var apiUpdateRole = window.Api && window.Api.updateUserRole;
+                    if (apiUpdateRole) {
+                        apiUpdateRole(userId, targetRole).then(function () {
+                            window.Toast.show('角色修改成功', 'success');
+                            window.UserManagement.loadUsers(currentPage);
+                        }).catch(function (err) {
+                            window.Toast.show(err.message || '角色修改失败', 'error');
+                        });
+                    } else {
+                        // 模拟
+                        setTimeout(function () {
+                            window.Toast.show('角色修改成功', 'success');
+                            window.UserManagement.loadUsers(currentPage);
+                        }, 500);
+                    }
+                }
+            });
+        }
+
+        // 搜索防抖
+        var debouncedSearch = window.Utils && window.Utils.debounce ?
+            window.Utils.debounce(function () {
+                searchKeyword = searchInput.value.trim();
+                currentPage = 1;
+                window.UserManagement.loadUsers(1);
+            }, 300) :
+            function () {
+                searchKeyword = searchInput.value.trim();
+                currentPage = 1;
+                window.UserManagement.loadUsers(1);
+            };
+
+        searchInput.addEventListener('input', function () {
+            searchClear.classList.toggle('visible', this.value.length > 0);
+            debouncedSearch();
+        });
+
+        searchClear.addEventListener('click', function () {
+            searchInput.value = '';
+            searchClear.classList.remove('visible');
+            searchKeyword = '';
+            currentPage = 1;
+            window.UserManagement.loadUsers(1);
+        });
+
+        roleFilter.addEventListener('change', function () {
+            selectedRole = this.value;
+            currentPage = 1;
+            window.UserManagement.loadUsers(1);
+        });
+
+        // 模拟数据
+        function generateMockUsers() {
+            var users = [];
+            var names = ['张三', '李四', '王五', '赵六', '钱七', '孙八', '周九', '吴十', '郑十一', '冯十二'];
+            var roles = ['role_usr_8f7d', 'role_adm_3k9p', 'role_super_admin'];
+            var roleLabels = ['普通用户', '管理员', '超级管理员'];
+            var phones = ['13800138000', '13900139000', '13700137000', '13600136000', '13500135000', '13400134000', '13300133000', '13200132000', '13100131000', '13000130000'];
+
+            for (var i = 0; i < 20; i++) {
+                var ri = i % roles.length;
+                users.push({
+                    id: i + 1,
+                    username: 'user_' + (i + 1),
+                    nickname: names[i % names.length],
+                    phone: phones[i % phones.length],
+                    role: roles[ri],
+                    role_label: roleLabels[ri],
+                    device_count: Math.floor(Math.random() * 5) + 1
+                });
+            }
+
+            return {
+                users: users,
+                total: 156,
+                total_pages: 8,
+                page: currentPage,
+                page_size: pageSize
+            };
+        }
+
+        function generateMockDevices(userId) {
+            var devices = [];
+            var count = Math.floor(Math.random() * 4) + 1;
+            var models = ['Raspberry Pi 4', 'Raspberry Pi 5', 'Jetson Nano', 'Orange Pi 5', 'Rock 5B'];
+            var statuses = ['online', 'offline', 'unknown'];
+            var statusLabels = ['在线', '离线', '未知'];
+
+            for (var i = 0; i < count; i++) {
+                var si = i % statuses.length;
+                devices.push({
+                    device_name: '设备' + (i + 1) + '-' + userId,
+                    mac: 'b8:27:eb:' + String(Math.floor(Math.random() * 256)).padStart(3, '0') + ':' + String(Math.floor(Math.random() * 256)).padStart(3, '0') + ':' + String(Math.floor(Math.random() * 256)).padStart(3, '0'),
+                    model: models[i % models.length],
+                    firmware_version: 'V' + (Math.floor(Math.random() * 3) + 1) + '.' + Math.floor(Math.random() * 10) + '.' + Math.floor(Math.random() * 10),
+                    status: statuses[si],
+                    status_label: statusLabels[si],
+                    first_seen_at: '2025-' + String(Math.floor(Math.random() * 12) + 1).padStart(2, '0') + '-' + String(Math.floor(Math.random() * 28) + 1).padStart(2, '0'),
+                    last_seen_at: '2026-' + String(Math.floor(Math.random() * 6) + 1).padStart(2, '0') + '-' + String(Math.floor(Math.random() * 28) + 1).padStart(2, '0')
+                });
+            }
+            return devices;
+        }
+    })();
+
+    // ============================================
+    // device-version.js - 设备版本管理逻辑
+    // ============================================
+    (function () {
+        'use strict';
+
+        // HTML 转义辅助函数
+        function escapeHtml(str) {
+            if (!str) return '';
+            var div = document.createElement('div');
+            div.appendChild(document.createTextNode(String(str)));
+            return div.innerHTML;
+        }
+
+        function escapeAttr(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        window.DeviceVersion = {
+            loadVersions: function () {
+                document.getElementById('version-list-skeleton').style.display = '';
+                document.getElementById('version-list-container').style.display = 'none';
+                document.getElementById('version-empty-state').style.display = 'none';
+                document.getElementById('version-error-state').style.display = 'none';
+
+                var apiGetVersions = window.Api && window.Api.getVersionList;
+
+                if (apiGetVersions) {
+                    apiGetVersions().then(function (data) {
+                        var versions = data.results || data.versions || data || [];
+                        renderVersions(versions);
+                    }).catch(function () {
+                        document.getElementById('version-list-skeleton').style.display = 'none';
+                        document.getElementById('version-error-state').style.display = '';
+                    });
+                } else {
+                    setTimeout(function () {
+                        var mockVersions = generateMockVersions();
+                        renderVersions(mockVersions);
+                    }, 500);
+                }
+            }
+        };
+
+        function renderVersions(versions) {
+            document.getElementById('version-list-skeleton').style.display = 'none';
+
+            if (!versions || versions.length === 0) {
+                document.getElementById('version-empty-state').style.display = '';
+                document.getElementById('version-list-container').style.display = 'none';
+                return;
+            }
+
+            document.getElementById('version-list-container').style.display = '';
+            var tbody = document.getElementById('version-list-body');
+            tbody.innerHTML = '';
+
+            versions.forEach(function (v) {
+                var versionNum = v.version || '';
+                var versionUrl = v.release_url || v.url || v.download_url || '';
+                var versionDesc = v.release_notes || '';
+                var isPublished = v.is_published || false;
+                var versionId = v.id;
+
+                // 确保版本号有 V 前缀
+                if (versionNum && versionNum.charAt(0).toUpperCase() !== 'V') {
+                    versionNum = 'V' + versionNum;
+                }
+
+                // 从 URL 中提取文件名作为显示名称
+                var urlDisplayName = '';
+                if (versionUrl) {
+                    var urlParts = versionUrl.split('/');
+                    urlDisplayName = urlParts[urlParts.length - 1] || versionUrl;
+                    // 如果文件名太长，进一步截断
+                    if (urlDisplayName.length > 30) {
+                        urlDisplayName = urlDisplayName.substring(0, 12) + '…' + urlDisplayName.substring(urlDisplayName.length - 12);
+                    }
+                }
+
+                // 截断版本描述显示（最多30个字符）
+                var shortDesc = versionDesc.length > 30 ? versionDesc.substring(0, 30) + '…' : versionDesc;
+
+                var tr = document.createElement('tr');
+                tr.innerHTML = '<td><span class="version-number">' + versionNum + '</span></td>' +
+                    '<td class="version-link-cell"><a href="' + escapeAttr(versionUrl) + '" class="version-link" target="_blank" title="' + escapeAttr(versionUrl) + '"><span class="version-link-icon">→</span><span class="version-link-text">' + escapeHtml(urlDisplayName) + '</span></a></td>' +
+                    '<td><span class="version-desc" title="' + escapeAttr(versionDesc) + '">' + escapeHtml(shortDesc) + '</span></td>' +
+                    '<td><div class="version-actions">' +
+                    '<button class="btn-publish' + (isPublished ? ' published' : '') + '" data-id="' + versionId + '">' + (isPublished ? '已发布' : '发布') + '</button>' +
+                    '<button class="btn-delete-version" data-id="' + versionId + '" data-version="' + versionNum + '">删除</button>' +
+                    '</div></td>';
+
+                tbody.appendChild(tr);
+
+                // 发布按钮（双状态切换）
+                var publishBtn = tr.querySelector('.btn-publish');
+                publishBtn.addEventListener('click', function () {
+                    var currentState = this.classList.contains('published');
+                    var newState = !currentState;
+                    togglePublishVersion(this.dataset.id, this, newState);
+                });
+
+                // 删除按钮
+                var deleteBtn = tr.querySelector('.btn-delete-version');
+                deleteBtn.addEventListener('click', function () {
+                    var id = this.dataset.id;
+                    var ver = this.dataset.version;
+                    deleteVersion(id, ver);
+                });
+            });
+        }
+
+        function togglePublishVersion(id, btn, newState) {
+            var apiToggle = window.Api && window.Api.togglePublish;
+            var apiUpdate = window.Api && window.Api.updateVersion;
+
+            if (apiToggle) {
+                // 使用专用 toggle API（带事务保护）
+                btn.disabled = true;
+                var originalText = btn.textContent;
+                btn.textContent = '切换中...';
+
+                apiToggle(id, newState).then(function (result) {
+                    btn.textContent = newState ? '已发布' : '发布';
+                    if (newState) {
+                        btn.classList.add('published');
+                    } else {
+                        btn.classList.remove('published');
+                    }
+                    btn.disabled = false;
+                    window.Toast.show(newState ? '版本发布成功' : '版本已取消发布', 'success');
+                }).catch(function (err) {
+                    btn.textContent = originalText;
+                    btn.disabled = false;
+                    window.Toast.show(err.message || '操作失败', 'error');
+                });
+            } else if (apiUpdate) {
+                // 回退到通用更新 API（设置 is_published）
+                btn.disabled = true;
+                btn.textContent = '切换中...';
+
+                apiUpdate(id, { is_published: newState }).then(function () {
+                    btn.textContent = newState ? '已发布' : '发布';
+                    if (newState) {
+                        btn.classList.add('published');
+                    } else {
+                        btn.classList.remove('published');
+                    }
+                    btn.disabled = false;
+                    window.Toast.show(newState ? '版本发布成功' : '版本已取消发布', 'success');
+                }).catch(function (err) {
+                    btn.textContent = btn.textContent;
+                    btn.disabled = false;
+                    window.Toast.show(err.message || '操作失败', 'error');
+                });
+            } else {
+                // 离线模式 mock
+                setTimeout(function () {
+                    btn.textContent = newState ? '已发布' : '发布';
+                    if (newState) {
+                        btn.classList.add('published');
+                    } else {
+                        btn.classList.remove('published');
+                    }
+                    window.Toast.show(newState ? '版本发布成功' : '版本已取消发布', 'success');
+                }, 500);
+            }
+        }
+
+        function deleteVersion(id, versionNum) {
+            window.Confirm.show({
+                title: '确定要删除' + versionNum + '吗？',
+                message: '此操作不可撤销',
+                okText: '删除',
+                onConfirm: function () {
+                    var apiDelete = window.Api && window.Api.deleteVersion;
+                    if (apiDelete) {
+                        apiDelete(id).then(function () {
+                            window.Toast.show('版本已删除', 'success');
+                            window.DeviceVersion.loadVersions();
+                        }).catch(function (err) {
+                            window.Toast.show(err.message || '删除失败', 'error');
+                        });
+                    } else {
+                        setTimeout(function () {
+                            window.Toast.show('版本已删除', 'success');
+                            window.DeviceVersion.loadVersions();
+                        }, 500);
+                    }
+                }
+            });
+        }
+
+        // 添加版本模态框
+        var addBtn = document.getElementById('btn-add-version');
+        var versionModal = document.getElementById('add-version-modal');
+        var versionClose = document.getElementById('modal-version-close');
+        var versionCancel = document.getElementById('modal-version-cancel');
+        var versionConfirm = document.getElementById('modal-version-confirm');
+        var versionNumberInput = document.getElementById('version-number-input');
+        var versionUrlInput = document.getElementById('version-url-input');
+        var versionNumberError = document.getElementById('version-number-error');
+        var versionUrlError = document.getElementById('version-url-error');
+        var versionDescInput = document.getElementById('version-desc-input');
+
+        addBtn.addEventListener('click', function () {
+            versionNumberInput.value = '';
+            versionUrlInput.value = '';
+            versionDescInput.value = '';
+            versionNumberError.classList.remove('visible');
+            versionUrlError.classList.remove('visible');
+            versionNumberInput.classList.remove('error');
+            versionUrlInput.classList.remove('error');
+            window.Modal.open('add-version-modal');
+        });
+
+        versionClose.addEventListener('click', function () {
+            window.Modal.close('add-version-modal');
+        });
+
+        versionCancel.addEventListener('click', function () {
+            window.Modal.close('add-version-modal');
+        });
+
+        // 表单验证 - 版本号
+        versionNumberInput.addEventListener('blur', function () {
+            validateVersionNumber();
+        });
+
+        versionUrlInput.addEventListener('blur', function () {
+            validateVersionUrl();
+        });
+
+        versionNumberInput.addEventListener('input', function () {
+            if (this.classList.contains('error')) {
+                validateVersionNumber();
+            }
+        });
+
+        versionUrlInput.addEventListener('input', function () {
+            if (this.classList.contains('error')) {
+                validateVersionUrl();
+            }
+        });
+
+        function validateVersionNumber() {
+            var val = versionNumberInput.value.trim();
+            if (!val) {
+                versionNumberInput.classList.add('error');
+                versionNumberError.textContent = '请输入版本号';
+                versionNumberError.classList.add('visible');
+                return false;
+            }
+            if (val.length > 64) {
+                versionNumberInput.classList.add('error');
+                versionNumberError.textContent = '版本号长度不能超过64个字符';
+                versionNumberError.classList.add('visible');
+                return false;
+            }
+            versionNumberInput.classList.remove('error');
+            versionNumberError.classList.remove('visible');
+            return true;
+        }
+
+        function validateVersionUrl() {
+            var val = versionUrlInput.value.trim();
+            if (!val) {
+                versionUrlInput.classList.add('error');
+                versionUrlError.textContent = '请输入版本链接';
+                versionUrlError.classList.add('visible');
+                return false;
+            }
+            // 常规 URL 校验
+            try {
+                new URL(val);
+            } catch (e) {
+                versionUrlInput.classList.add('error');
+                versionUrlError.textContent = '请输入有效的版本链接';
+                versionUrlError.classList.add('visible');
+                return false;
+            }
+            versionUrlInput.classList.remove('error');
+            versionUrlError.classList.remove('visible');
+            return true;
+        }
+
+        versionConfirm.addEventListener('click', function () {
+            var validNumber = validateVersionNumber();
+            var validUrl = validateVersionUrl();
+
+            if (!validNumber || !validUrl) return;
+
+            var version = versionNumberInput.value.trim();
+            var url = versionUrlInput.value.trim();
+            var desc = versionDescInput.value.trim();
+
+            // 确保版本号有 V 前缀
+            if (version.toUpperCase().startsWith('V')) {
+                version = version.toUpperCase().charAt(0) + version.substring(1);
+            } else {
+                version = 'V' + version;
+            }
+
+            var apiCreate = window.Api && window.Api.createVersion;
+
+            if (apiCreate) {
+                apiCreate({ version: version, release_url: url, release_notes: desc }).then(function () {
+                    window.Modal.close('add-version-modal');
+                    window.Toast.show('版本添加成功', 'success');
+                    window.DeviceVersion.loadVersions();
+                }).catch(function (err) {
+                    window.Toast.show(err.message || '添加失败', 'error');
+                });
+            } else {
+                setTimeout(function () {
+                    window.Modal.close('add-version-modal');
+                    window.Toast.show('版本添加成功', 'success');
+                    window.DeviceVersion.loadVersions();
+                }, 500);
+            }
+        });
+
+        function generateMockVersions() {
+            return [
+                { id: 1, version: 'V2.1.0', url: 'https://releases.example.com/firmware/v2.1.0.bin', is_published: true, release_notes: '新增远程终端功能，优化设备列表加载速度，修复已知Bug' },
+                { id: 2, version: 'V2.0.0', url: 'https://releases.example.com/firmware/v2.0.0.bin', is_published: false, release_notes: '全面升级系统架构，支持多设备批量管理，新增安全审计功能' },
+                { id: 3, version: 'V1.5.2', url: 'https://releases.example.com/firmware/v1.5.2.bin', is_published: false, release_notes: '修复设备心跳超时误报问题' },
+                { id: 4, version: 'V1.5.1', url: 'https://releases.example.com/firmware/v1.5.1.bin', is_published: false, release_notes: '优化设备状态同步机制，提升系统稳定性' },
+                { id: 5, version: 'V1.0.0', url: 'https://releases.example.com/firmware/v1.0.0.bin', is_published: false, release_notes: '初始版本发布，支持设备注册、心跳监控、远程管理' }
+            ];
+        }
+
+        // 数据加载由 Router.navigate() 统一管理，不在页面加载时自动预加载
+    })();
+
+    // ============================================
+    // dashboard.js - 仪表盘逻辑（图表初始化与更新）
+    // ============================================
+    (function () {
+        'use strict';
+
+        // 图表实例缓存
+        var chartInstances = {};
+
+        window.Dashboard = {
+            loadAll: function () {
+                // 显示骨架屏
+                document.getElementById('dashboard-skeleton').style.display = '';
+                document.getElementById('dashboard-content').style.display = 'none';
+                document.getElementById('dashboard-empty-state').style.display = 'none';
+                document.getElementById('dashboard-error-state').style.display = 'none';
+
+                var apiOverview = window.Api && window.Api.getOverview;
+                var apiDeviceStatus = window.Api && window.Api.getDeviceStatus;
+                var apiDeviceModel = window.Api && window.Api.getDeviceModel;
+                var apiDeviceTrends = window.Api && window.Api.getDeviceTrends;
+                var apiUserStats = window.Api && window.Api.getUserStats;
+
+                if (apiOverview && apiDeviceStatus && apiDeviceModel && apiDeviceTrends && apiUserStats) {
+                    Promise.all([
+                        apiOverview(),
+                        apiDeviceStatus(),
+                        apiDeviceModel(10),
+                        apiDeviceTrends('month'),
+                        apiUserStats()
+                    ]).then(function (results) {
+                        var overview = results[0];
+                        var deviceStatus = results[1];
+                        var deviceModel = results[2];
+                        var deviceTrends = results[3];
+                        var userStats = results[4];
+                        renderDashboard(overview, deviceStatus, deviceModel, deviceTrends, userStats);
+                    }).catch(function () {
+                        document.getElementById('dashboard-skeleton').style.display = 'none';
+                        document.getElementById('dashboard-error-state').style.display = '';
+                    });
+                } else {
+                    // 模拟数据
+                    setTimeout(function () {
+                        var mockOverview = { total_users: 156, total_devices: 412, online_devices: 198, active_users_today: 45, new_users_this_week: 12, new_devices_today: 8, quant_devices: 350, unknown_devices: 4 };
+                        var mockDeviceStatus = { online: 198, offline: 180, unknown: 4 };
+                        var mockDeviceModel = [
+                            { model: 'Raspberry Pi 4', count: 150 },
+                            { model: 'Raspberry Pi 5', count: 120 },
+                            { model: 'Jetson Nano', count: 80 },
+                            { model: 'Orange Pi 5', count: 42 },
+                            { model: '其他', count: 20 }
+                        ];
+                        var mockDeviceTrends = generateTrendData(30);
+                        var mockUserStats = { distribution: [{ label: '1台', count: 60 }, { label: '2台', count: 50 }, { label: '3台', count: 30 }, { label: '4台+', count: 16 }], device_per_user: 2.64, top_user: 'zhangsan(5台)', quant_ratio: '85%', online_rate: '48%' };
+                        renderDashboard(mockOverview, mockDeviceStatus, mockDeviceModel, mockDeviceTrends, mockUserStats);
+                    }, 800);
+                }
+            }
+        };
+
+        function renderDashboard(overview, deviceStatus, deviceModel, deviceTrends, userStats) {
+            document.getElementById('dashboard-skeleton').style.display = 'none';
+
+            if (!overview) {
+                document.getElementById('dashboard-empty-state').style.display = '';
+                return;
+            }
+
+            document.getElementById('dashboard-content').style.display = '';
+
+            // 更新 KPI
+            document.getElementById('kpi-total-users').textContent = overview.total_users || '--';
+            document.getElementById('kpi-total-devices').textContent = overview.total_devices || '--';
+            document.getElementById('kpi-online-devices').textContent = overview.online_devices || '--';
+            document.getElementById('kpi-active-users').textContent = overview.active_users_today || '--';
+
+            if (overview.new_users_this_week !== undefined) {
+                document.getElementById('kpi-users-trend').textContent = '↑ ' + overview.new_users_this_week + ' 较上周';
+            }
+            if (overview.new_devices_today !== undefined) {
+                document.getElementById('kpi-devices-trend').textContent = '↑ ' + overview.new_devices_today + ' 较昨日';
+            }
+            if (overview.online_devices && overview.total_devices) {
+                var rate = Math.round((overview.online_devices / overview.total_devices) * 100);
+                document.getElementById('kpi-online-trend').textContent = rate + '% 占比';
+            }
+
+            // 更新关键指标（兼容后端 API 字段名）
+            if (userStats) {
+                var devicePerUser = userStats.avg_devices_per_user !== undefined ? userStats.avg_devices_per_user : userStats.device_per_user;
+                document.getElementById('metric-device-per-user').textContent = devicePerUser !== undefined ? devicePerUser + ' 台' : '--';
+
+                var topUser = userStats.most_active_user;
+                var topUserText = '--';
+                if (userStats.top_user) {
+                    topUserText = userStats.top_user;
+                } else if (topUser && topUser.username) {
+                    topUserText = topUser.username + ' (' + topUser.device_count + ' 台)';
+                }
+                document.getElementById('metric-top-user').textContent = topUserText;
+
+                var quantRatio = userStats.quant_ratio;
+                if (quantRatio === undefined && overview && overview.total_devices) {
+                    quantRatio = Math.round((overview.quant_devices / overview.total_devices) * 100) + '%';
+                }
+                document.getElementById('metric-quant-ratio').textContent = quantRatio || '--';
+
+                var onlineRate = userStats.online_rate;
+                if (onlineRate === undefined && overview && overview.total_devices) {
+                    onlineRate = Math.round((overview.online_devices / overview.total_devices) * 100) + '%';
+                }
+                document.getElementById('metric-online-rate').textContent = onlineRate || '--';
+            }
+
+            // 渲染图表
+            renderDeviceStatusChart(deviceStatus, overview.total_devices);
+            renderDeviceModelChart(deviceModel);
+            renderDeviceTrendsChart(deviceTrends);
+            renderUserDeviceChart(userStats);
+        }
+
+        // 设备状态分布 - 环形图
+        function renderDeviceStatusChart(data, total) {
+            var canvas = document.getElementById('deviceStatusChart');
+            if (!canvas) return;
+
+            var ctx = canvas.getContext('2d');
+
+            // 清理 canvas 上可能残留的旧 Chart 实例
+            var existingChart = Chart.getChart(canvas);
+            if (existingChart) existingChart.destroy();
+
+            if (chartInstances.deviceStatus) {
+                chartInstances.deviceStatus.destroy();
+            }
+
+            // 兼容后端 API 返回格式：{labels, values, colors} 或 {online, offline, unknown}
+            var labels, values, colors;
+            if (data && data.labels) {
+                // 后端 API 格式
+                labels = data.labels;
+                values = data.values || [];
+                colors = data.colors || [];
+            } else {
+                // 旧格式兼容
+                labels = ['在线', '离线', '未知'];
+                values = [data.online || 0, data.offline || 0, data.unknown || 0];
+                colors = ['#22C55E', '#EF4444', '#F59E0B'];
+            }
+
+            chartInstances.deviceStatus = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: values,
+                        backgroundColor: colors,
+                        borderWidth: 2,
+                        borderColor: '#FFFFFF'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '65%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 16,
+                                usePointStyle: true,
+                                font: { family: 'Inter', size: 12 }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function (context) {
+                                    var totalVal = context.dataset.data.reduce(function (a, b) { return a + b; }, 0);
+                                    var pct = totalVal > 0 ? Math.round((context.parsed / totalVal) * 100) : 0;
+                                    return context.label + ': ' + context.parsed + ' (' + pct + '%)';
+                                }
+                            }
+                        }
+                    }
+                },
+                plugins: [{
+                    id: 'centerText',
+                    beforeDraw: function (chart) {
+                        var width = chart.width, height = chart.height, ctx = chart.ctx;
+                        ctx.save();
+                        var centerX = width / 2;
+                        var centerY = height / 2 - 5;
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.font = '700 22px Inter, sans-serif';
+                        ctx.fillStyle = '#1E293B';
+                        ctx.fillText(total || '0', centerX, centerY - 8);
+                        ctx.font = '12px Inter, sans-serif';
+                        ctx.fillStyle = '#64748B';
+                        ctx.fillText('设备总数', centerX, centerY + 16);
+                        ctx.restore();
+                    }
+                }]
+            });
+        }
+
+        // 设备型号分布 - 横向柱状图
+        function renderDeviceModelChart(data) {
+            var canvas = document.getElementById('deviceModelChart');
+            if (!canvas) return;
+
+            if (chartInstances.deviceModel) chartInstances.deviceModel.destroy();
+
+            // 清理 canvas 上可能残留的旧 Chart 实例
+            var existingChart = Chart.getChart(canvas);
+            if (existingChart) existingChart.destroy();
+
+            // 兼容后端 API 返回格式：{labels, values} 或数组 [{model, count}]
+            var labels, values;
+            if (data && data.labels) {
+                // 后端 API 格式
+                labels = data.labels.slice().reverse();
+                values = data.values.slice().reverse();
+            } else {
+                var items = data || [];
+                labels = items.map(function (d) { return d.model || d.name || ''; }).reverse();
+                values = items.map(function (d) { return d.count || 0; }).reverse();
+            }
+            var bgColors = labels.map(function (_, i) {
+                return i === labels.length - 1 ? '#CBD5E1' : '#0891B2';
+            });
+
+            chartInstances.deviceModel = new Chart(canvas, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: values,
+                        backgroundColor: bgColors,
+                        borderRadius: 3,
+                        barThickness: 20
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function (ctx) { return ctx.parsed.x + ' 台'; }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(0,0,0,0.05)' },
+                            ticks: { font: { family: 'Inter', size: 11 } }
+                        },
+                        y: {
+                            grid: { display: false },
+                            ticks: { font: { family: 'Inter', size: 11 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        // 设备注册趋势 - 折线图
+        function renderDeviceTrendsChart(data) {
+            var canvas = document.getElementById('deviceTrendsChart');
+            if (!canvas) return;
+
+            // 清理 canvas 上可能残留的旧 Chart 实例
+            var existingTrendChart = Chart.getChart(canvas);
+            if (existingTrendChart) existingTrendChart.destroy();
+
+            if (chartInstances.deviceTrends) chartInstances.deviceTrends.destroy();
+
+            var dates = data ? (data.dates || data.labels || []) : [];
+            var newDevices = data ? (data.new_devices || data.devices || []) : [];
+            var newUsers = data ? (data.new_users || data.users || []) : [];
+
+            if (dates.length === 0) {
+                var trend = generateTrendData(30);
+                dates = trend.dates;
+                newDevices = trend.new_devices;
+                newUsers = trend.new_users;
+            }
+
+            chartInstances.deviceTrends = new Chart(canvas, {
+                type: 'line',
+                data: {
+                    labels: dates,
+                    datasets: [
+                        {
+                            label: '新增设备',
+                            data: newDevices,
+                            borderColor: '#0891B2',
+                            backgroundColor: 'rgba(8,145,178,0.1)',
+                            fill: true,
+                            tension: 0.3,
+                            pointRadius: 3,
+                            pointBackgroundColor: '#0891B2',
+                            borderWidth: 2
+                        },
+                        {
+                            label: '新增用户',
+                            data: newUsers,
+                            borderColor: '#22D3EE',
+                            backgroundColor: 'rgba(34,211,238,0.1)',
+                            fill: true,
+                            tension: 0.3,
+                            pointRadius: 3,
+                            pointBackgroundColor: '#22D3EE',
+                            borderWidth: 2,
+                            borderDash: [5, 5]
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                usePointStyle: true,
+                                padding: 16,
+                                font: { family: 'Inter', size: 12 }
+                            }
+                        },
+                        tooltip: {
+                            mode: 'index'
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: {
+                                font: { family: 'Inter', size: 10 },
+                                maxTicksLimit: 10
+                            }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(0,0,0,0.05)' },
+                            ticks: { font: { family: 'Inter', size: 11 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        // 用户设备数量分布 - 柱状图
+        function renderUserDeviceChart(userStats) {
+            var canvas = document.getElementById('userDeviceChart');
+            if (!canvas) return;
+
+            // 清理 canvas 上可能残留的旧 Chart 实例
+            var existingUserChart = Chart.getChart(canvas);
+            if (existingUserChart) existingUserChart.destroy();
+
+            if (chartInstances.userDevice) chartInstances.userDevice.destroy();
+
+            var distribution = (userStats && (userStats.device_count_distribution || userStats.distribution)) || [];
+
+            if (distribution.length === 0) {
+                distribution = [{ label: '1台', count: 60 }, { label: '2台', count: 50 }, { label: '3台', count: 30 }, { label: '4台+', count: 16 }];
+            }
+
+            var labels = distribution.map(function (d) { return d.label || d.name || ''; });
+            var values = distribution.map(function (d) { return d.count || d.value || 0; });
+
+            chartInstances.userDevice = new Chart(canvas, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: values,
+                        backgroundColor: '#0891B2',
+                        borderRadius: 3,
+                        barThickness: 32
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function (ctx) { return ctx.parsed.y + ' 个用户'; }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { family: 'Inter', size: 11 } }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(0,0,0,0.05)' },
+                            ticks: { font: { family: 'Inter', size: 11 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        // 生成模拟趋势数据
+        function generateTrendData(days) {
+            var dates = [];
+            var devices = [];
+            var users = [];
+            var now = new Date();
+
+            for (var i = days - 1; i >= 0; i--) {
+                var d = new Date(now);
+                d.setDate(d.getDate() - i);
+                var month = String(d.getMonth() + 1).padStart(2, '0');
+                var day = String(d.getDate()).padStart(2, '0');
+                dates.push(month + '-' + day);
+                devices.push(Math.floor(Math.random() * 20) + 5);
+                users.push(Math.floor(Math.random() * 10) + 1);
+            }
+
+            return { dates: dates, new_devices: devices, new_users: users };
+        }
+
+        // 周期切换
+        document.getElementById('period-select').addEventListener('change', function () {
+            var period = this.value;
+            if (chartInstances.deviceTrends) {
+                chartInstances.deviceTrends.destroy();
+                delete chartInstances.deviceTrends;
+            }
+
+            // 重新加载趋势数据
+            var apiDeviceTrends = window.Api && window.Api.getDeviceTrends;
+            if (apiDeviceTrends) {
+                document.getElementById('device-trends-chart').innerHTML = '<canvas id="deviceTrendsChart"></canvas>';
+                apiDeviceTrends(period).then(function (data) {
+                    renderDeviceTrendsChart(data);
+                }).catch(function () {
+                    renderDeviceTrendsChart(null);
+                });
+            } else {
+                // 根据周期生成不同数据量
+                var days = period === 'week' ? 7 : period === 'month' ? 30 : 365;
+                document.getElementById('device-trends-chart').innerHTML = '<canvas id="deviceTrendsChart"></canvas>';
+                var mockData = generateTrendData(days);
+                renderDeviceTrendsChart(mockData);
+            }
+        });
+    })();
+
+    </script>
+</body>
+</html>

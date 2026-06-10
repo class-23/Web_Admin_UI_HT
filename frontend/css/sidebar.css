@@ -1,0 +1,142 @@
+/* ========================================
+   sidebar.css - 侧边导航栏 v3.0
+   纯白侧栏 + 靛蓝活动指示器
+   ======================================== */
+
+.sidebar {
+    width: var(--sidebar-width);
+    min-width: var(--sidebar-width);
+    flex-shrink: 0;
+    background: var(--color-sidebar-bg);
+    display: flex;
+    flex-direction: column;
+    z-index: var(--z-sidebar);
+    overflow-y: auto;
+    overflow-x: hidden;
+    box-shadow: 1px 0 0 rgba(0, 0, 0, 0.04);
+}
+
+/* 品牌区 */
+.brand-area {
+    padding: var(--spacing-lg) var(--spacing-lg) var(--spacing-md);
+    border-bottom: 1px solid var(--color-sidebar-divider);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.brand-icon {
+    width: var(--brand-icon-size);
+    height: var(--brand-icon-size);
+    border-radius: var(--radius-xl);
+    background: var(--color-sidebar-brand-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: 700;
+    color: #FFFFFF;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);
+}
+
+.brand-text-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.brand-text {
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-title);
+    letter-spacing: var(--letter-spacing-tight);
+    line-height: 1.2;
+}
+
+.brand-sub {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+}
+
+/* 导航菜单 */
+.nav-list {
+    padding: var(--spacing-sm);
+    flex: 1;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    color: var(--color-sidebar-text);
+    font-size: var(--font-body);
+    font-weight: var(--font-weight-medium);
+    cursor: pointer;
+    border-radius: var(--radius-lg);
+    transition: all var(--transition-fast);
+    user-select: none;
+    position: relative;
+    margin-bottom: 2px;
+    border-left: 3px solid transparent;
+}
+
+.nav-item:hover {
+    background: var(--color-sidebar-hover);
+    color: var(--color-text-title);
+}
+
+.nav-item.active {
+    background: var(--color-sidebar-active-bg);
+    color: var(--color-sidebar-active-text);
+    border-left-color: var(--color-sidebar-indicator);
+    font-weight: var(--font-weight-semibold);
+}
+
+/* 导航图标 */
+.nav-icon {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.nav-icon svg {
+    width: 20px;
+    height: 20px;
+    display: block;
+}
+
+.nav-item .nav-icon {
+    color: var(--color-sidebar-text);
+    transition: color var(--transition-fast);
+}
+
+.nav-item:hover .nav-icon {
+    color: var(--color-text-title);
+}
+
+.nav-item.active .nav-icon {
+    color: var(--color-sidebar-active-text);
+}
+
+/* 导航标签 */
+.nav-label {
+    flex: 1;
+    font-size: var(--font-body);
+}
+
+/* 侧栏底部 */
+.sidebar-footer {
+    padding: var(--spacing-md) var(--spacing-lg);
+    border-top: 1px solid var(--color-sidebar-divider);
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+    flex-shrink: 0;
+    text-align: center;
+    letter-spacing: var(--letter-spacing-wide);
+}

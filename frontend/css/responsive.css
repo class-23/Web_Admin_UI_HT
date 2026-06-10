@@ -1,0 +1,312 @@
+/* ========================================
+   responsive.css - 响应式适配 v3.0
+   三断点响应式方案
+   ======================================== */
+
+/* ========================================
+   大屏优化（>= 1440px）
+   ======================================== */
+@media (min-width: 1440px) {
+    .content-area-inner {
+        max-width: 1400px;
+        padding: 0 var(--spacing-xl);
+    }
+}
+
+/* ========================================
+   平板端（768px - 1023px）
+   ======================================== */
+@media (max-width: 1023px) {
+    .sidebar {
+        width: var(--sidebar-collapsed-width);
+        min-width: var(--sidebar-collapsed-width);
+    }
+
+    .sidebar .brand-text-wrapper {
+        display: none;
+    }
+
+    .sidebar .brand-text,
+    .sidebar .brand-sub {
+        display: none;
+    }
+
+    .sidebar .brand-area {
+        padding: var(--spacing-md) 0;
+        justify-content: center;
+    }
+
+    .sidebar .nav-item {
+        justify-content: center;
+        padding: 12px 0;
+        border-radius: 0;
+        border-left: none;
+    }
+
+    .sidebar .nav-item .nav-label {
+        display: none;
+    }
+
+    .sidebar .nav-icon {
+        margin: 0;
+    }
+
+    .sidebar .nav-item.active {
+        background: transparent;
+        color: var(--color-sidebar-active-text);
+        border-left: none;
+    }
+
+    .sidebar-footer {
+        display: none;
+    }
+
+    .main-content {
+        padding: 0;
+    }
+
+    .content-area {
+        padding: var(--spacing-md);
+    }
+
+    .top-bar {
+        padding: 0 var(--spacing-md);
+    }
+
+    .top-bar-title {
+        font-size: var(--font-h3);
+    }
+
+    .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .chart-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .chart-card-full {
+        grid-column: 1;
+    }
+}
+
+/* ========================================
+   移动端（< 768px）
+   ======================================== */
+@media (max-width: 767px) {
+    .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 280px;
+        transform: translateX(-100%);
+        transition: transform var(--transition-slow);
+        z-index: calc(var(--z-sidebar) + 2);
+        box-shadow: var(--shadow-xl);
+    }
+
+    .sidebar.open {
+        transform: translateX(0);
+    }
+
+    .sidebar .brand-text-wrapper {
+        display: flex;
+    }
+
+    .sidebar .brand-text,
+    .sidebar .brand-sub {
+        display: block;
+    }
+
+    .sidebar .brand-area {
+        padding: var(--spacing-lg);
+        justify-content: flex-start;
+    }
+
+    .sidebar .nav-item {
+        justify-content: flex-start;
+        padding: 10px 16px;
+        border-radius: var(--radius-lg);
+        border-left: 3px solid transparent;
+    }
+
+    .sidebar .nav-item .nav-label {
+        display: block;
+    }
+
+    .sidebar .nav-item.active {
+        background: var(--color-sidebar-active-bg);
+        border-left-color: var(--color-sidebar-indicator);
+    }
+
+    .sidebar-footer {
+        display: block;
+    }
+
+    .sidebar-overlay {
+        display: block;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity var(--transition-base);
+    }
+
+    .sidebar-overlay.show {
+        pointer-events: auto;
+        opacity: 1;
+    }
+
+    .hamburger-btn {
+        display: flex;
+    }
+
+    .content-area {
+        padding: var(--spacing-sm);
+    }
+
+    .top-bar {
+        padding: 0 var(--spacing-sm);
+        height: 56px;
+        min-height: 56px;
+    }
+
+    .top-bar-title {
+        font-size: var(--font-size-lg);
+    }
+
+    .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: var(--spacing-sm);
+    }
+
+    .kpi-card {
+        padding: var(--spacing-sm) var(--spacing-md);
+    }
+
+    .kpi-value {
+        font-size: var(--font-size-2xl);
+    }
+
+    .kpi-icon {
+        width: 28px;
+        height: 28px;
+    }
+
+    .chart-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .chart-card-full {
+        grid-column: 1;
+    }
+
+    .user-management-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .search-input-wrapper {
+        width: 100%;
+    }
+
+    .role-filter {
+        width: 100%;
+    }
+
+    .user-summary {
+        flex-wrap: wrap;
+        padding: var(--spacing-sm) var(--spacing-md);
+    }
+
+    .user-meta {
+        width: 100%;
+        justify-content: flex-start;
+        padding-left: 36px;
+    }
+
+    .top-bar-admin-name {
+        display: none;
+    }
+
+    .top-bar-right {
+        gap: var(--spacing-sm);
+    }
+
+    .btn-logout span {
+        display: none;
+    }
+
+    .version-table {
+        display: block;
+        overflow-x: auto;
+    }
+
+    .device-table {
+        display: block;
+        overflow-x: auto;
+    }
+
+    .device-sublist-inner {
+        padding: 0 var(--spacing-sm) var(--spacing-sm) var(--spacing-md);
+    }
+
+    .modal {
+        width: calc(100vw - 16px);
+        padding: var(--spacing-md);
+    }
+
+    .login-card {
+        padding: var(--spacing-lg);
+    }
+
+    .version-header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .btn-add-version {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+/* ========================================
+   小屏手机（< 480px）
+   ======================================== */
+@media (max-width: 480px) {
+    .kpi-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--spacing-sm);
+    }
+
+    .dashboard-controls {
+        width: 100%;
+    }
+
+    .period-select {
+        width: 100%;
+    }
+}
+
+/* ========================================
+   减少动效偏好
+   ======================================== */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    .content-panel.active {
+        animation: none;
+    }
+}

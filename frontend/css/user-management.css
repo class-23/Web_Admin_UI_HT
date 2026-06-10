@@ -1,0 +1,392 @@
+/* ========================================
+   user-management.css - 用户管理 v3.0
+   卡片式用户列表 + 无障碍展开
+   ======================================== */
+
+/* 工具栏 */
+.user-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-md);
+    flex-wrap: wrap;
+}
+
+.user-toolbar-left {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    flex-wrap: wrap;
+}
+
+.user-toolbar-right {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+}
+
+/* 用户列表容器 */
+.user-list {
+    display: flex;
+    flex-direction: column;
+}
+
+/* 用户条目 */
+.user-item {
+    border-bottom: 1px solid var(--color-table-border);
+    transition: background var(--transition-fast);
+}
+
+.user-item:last-child {
+    border-bottom: none;
+}
+
+.user-item:hover {
+    background: var(--color-table-row-hover);
+}
+
+/* 用户摘要行 */
+.user-summary {
+    display: flex;
+    align-items: center;
+    padding: var(--spacing-md) var(--spacing-lg);
+    gap: var(--spacing-md);
+    cursor: pointer;
+    user-select: none;
+}
+
+/* 展开箭头 */
+.user-expand-arrow {
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-text-muted);
+    flex-shrink: 0;
+    transition: transform var(--transition-base);
+}
+
+.user-expand-arrow.expanded {
+    transform: rotate(90deg);
+}
+
+.user-expand-arrow svg {
+    width: 14px;
+    height: 14px;
+}
+
+/* 用户头像 */
+.user-avatar {
+    width: var(--avatar-size);
+    height: var(--avatar-size);
+    border-radius: var(--radius-full);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: 600;
+    color: #FFFFFF;
+    flex-shrink: 0;
+}
+
+/* 用户信息 */
+.user-info {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    min-width: 0;
+}
+
+.user-name {
+    font-size: var(--font-body);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-title);
+    white-space: nowrap;
+}
+
+.user-phone {
+    font-size: var(--font-caption);
+    color: var(--color-text-muted);
+    white-space: nowrap;
+}
+
+/* 用户元数据 */
+.user-meta {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    flex-shrink: 0;
+}
+
+.user-role-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: var(--radius-pill);
+    font-size: var(--font-small);
+    font-weight: var(--font-weight-medium);
+    white-space: nowrap;
+}
+
+.role-badge-user {
+    background: var(--color-tag-slate-bg);
+    color: var(--color-tag-slate-text);
+}
+
+.role-badge-admin {
+    background: var(--color-tag-indigo-bg);
+    color: var(--color-tag-indigo-text);
+}
+
+.role-badge-super-admin {
+    background: var(--color-tag-red-bg);
+    color: var(--color-tag-red-text);
+}
+
+.user-device-count {
+    font-size: var(--font-caption);
+    color: var(--color-text-muted);
+    white-space: nowrap;
+}
+
+/* 用户操作 */
+.user-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    flex-shrink: 0;
+}
+
+/* 展开/折叠按钮 */
+.btn-toggle-devices {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 12px;
+    font-size: var(--font-caption);
+    color: var(--color-primary);
+    background: none;
+    border: 1px solid var(--color-primary-light);
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.btn-toggle-devices:hover {
+    background: var(--color-primary-light);
+}
+
+/* 修改角色按钮 */
+.btn-change-role {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 10px;
+    font-size: var(--font-caption);
+    color: var(--color-text-muted);
+    background: none;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.btn-change-role:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+}
+
+/* 角色下拉菜单 */
+.role-dropdown {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin-top: 4px;
+    background: var(--color-card-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-dropdown);
+    min-width: 180px;
+    z-index: var(--z-dropdown);
+    display: none;
+    overflow: hidden;
+}
+
+.role-dropdown.active {
+    display: block;
+}
+
+.role-dropdown-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px var(--spacing-md);
+    font-size: var(--font-body);
+    color: var(--color-text-body);
+    cursor: pointer;
+    transition: background var(--transition-fast);
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+}
+
+.role-dropdown-item:hover {
+    background: var(--color-bg-page);
+}
+
+.role-dropdown-item.current {
+    color: var(--color-text-muted);
+    cursor: not-allowed;
+}
+
+.role-dropdown-item.current::after {
+    content: '✓';
+    color: var(--color-primary);
+    font-weight: 600;
+}
+
+/* 用户操作容器（下拉菜单定位） */
+.user-actions-wrapper {
+    position: relative;
+}
+
+/* 设备子列表 */
+.device-sublist {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height var(--transition-slow) ease;
+    background: var(--color-bg-page);
+}
+
+.device-sublist.expanded {
+    max-height: 600px;
+}
+
+.device-sublist-inner {
+    padding: 0 var(--spacing-lg) var(--spacing-lg) 72px;
+}
+
+/* 设备表格 */
+.device-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--font-body);
+}
+
+.device-table th {
+    text-align: left;
+    padding: 10px var(--spacing-sm);
+    font-size: var(--font-caption);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-secondary);
+    border-bottom: 2px solid var(--color-table-border);
+    white-space: nowrap;
+}
+
+.device-table td {
+    padding: 10px var(--spacing-sm);
+    border-bottom: 1px solid var(--color-table-border);
+    color: var(--color-text-body);
+}
+
+.device-table tr:last-child td {
+    border-bottom: none;
+}
+
+.device-table tr:hover td {
+    background: var(--color-table-row-hover);
+}
+
+/* ========================================
+   搜索与筛选 - 用户管理
+   ======================================== */
+
+.user-management-toolbar {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    margin-bottom: var(--spacing-lg);
+    flex-wrap: wrap;
+}
+
+.search-input-wrapper {
+    position: relative;
+    width: var(--search-input-width);
+}
+
+.search-input-wrapper .search-icon {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--color-text-placeholder);
+    pointer-events: none;
+}
+
+.search-input-wrapper .search-icon svg {
+    width: 16px;
+    height: 16px;
+    display: block;
+}
+
+.search-input-wrapper .input {
+    padding-left: 40px;
+    height: 42px;
+}
+
+.search-input-wrapper .search-clear {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    display: none;
+    padding: 4px;
+    border-radius: var(--radius-sm);
+}
+
+.search-input-wrapper .search-clear:hover {
+    color: var(--color-text-body);
+    background: var(--color-bg-page);
+}
+
+.search-input-wrapper .search-clear.visible {
+    display: flex;
+}
+
+.search-input-wrapper .search-clear svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* 角色筛选 */
+.role-filter {
+    height: 42px;
+    padding: 0 36px 0 14px;
+    border: 1.5px solid var(--color-input-border);
+    border-radius: var(--radius-lg);
+    font-size: var(--font-body);
+    color: var(--color-text-body);
+    background: var(--color-card-bg);
+    outline: none;
+    cursor: pointer;
+    min-width: 140px;
+    transition: all var(--transition-fast);
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 16px;
+}
+
+.role-filter:focus {
+    border-color: var(--color-input-focus);
+    box-shadow: var(--shadow-input-focus);
+}

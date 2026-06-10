@@ -1,0 +1,240 @@
+/* ========================================
+   dashboard.css - 仪表盘页面 v3.0
+   纯净卡片式 KPI + 图表布局
+   ======================================== */
+
+/* KPI 卡片网格 */
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--spacing-md);
+    margin-bottom: var(--spacing-lg);
+}
+
+.kpi-card {
+    background: var(--color-card-bg);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-card);
+    padding: var(--spacing-lg);
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    position: relative;
+    overflow: hidden;
+    transition: all var(--transition-base);
+}
+
+.kpi-card:hover {
+    box-shadow: var(--shadow-card-hover);
+    transform: translateY(-2px);
+}
+
+.kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #6366F1, #8B5CF6);
+    opacity: 0;
+    transition: opacity var(--transition-base);
+}
+
+.kpi-card:hover::before {
+    opacity: 1;
+}
+
+.kpi-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.kpi-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-lg);
+    background: var(--color-primary-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-primary);
+}
+
+.kpi-icon svg {
+    width: 18px;
+    height: 18px;
+}
+
+.kpi-label {
+    font-size: var(--font-caption);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-muted);
+}
+
+.kpi-value {
+    font-size: var(--font-size-4xl);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text-title);
+    line-height: 1.1;
+    letter-spacing: var(--letter-spacing-tight);
+}
+
+.kpi-trend {
+    font-size: var(--font-caption);
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+}
+
+.kpi-trend-up {
+    color: var(--color-success);
+}
+
+.kpi-trend-down {
+    color: var(--color-error);
+}
+
+.kpi-trend-neutral {
+    color: var(--color-text-muted);
+}
+
+/* 图表网格 */
+.chart-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--spacing-md);
+    margin-bottom: var(--spacing-lg);
+}
+
+.chart-card {
+    background: var(--color-card-bg);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-card);
+    padding: var(--spacing-lg);
+    transition: all var(--transition-base);
+}
+
+.chart-card:hover {
+    box-shadow: var(--shadow-card-hover);
+}
+
+.chart-card-full {
+    grid-column: 1 / -1;
+}
+
+.chart-card-title {
+    font-size: var(--font-h3);
+    font-weight: var(--font-weight-h3);
+    color: var(--color-text-title);
+    margin-bottom: var(--spacing-md);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.chart-container {
+    width: 100%;
+    min-height: 260px;
+    position: relative;
+}
+
+.chart-container-sm {
+    min-height: 240px;
+}
+
+.chart-container-lg {
+    min-height: 300px;
+}
+
+/* 关键指标 */
+.key-metrics {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: var(--spacing-xs) 0;
+}
+
+.key-metric-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.key-metric-item:last-child {
+    border-bottom: none;
+}
+
+.key-metric-label {
+    font-size: var(--font-body);
+    color: var(--color-text-secondary);
+}
+
+.key-metric-value {
+    font-size: var(--font-body);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-title);
+}
+
+/* 仪表盘控制 */
+.dashboard-controls {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+}
+
+.period-select {
+    height: 34px;
+    padding: 0 32px 0 12px;
+    border: 1.5px solid var(--color-input-border);
+    border-radius: var(--radius-pill);
+    font-size: var(--font-caption);
+    color: var(--color-text-body);
+    outline: none;
+    background: var(--color-card-bg);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 14px;
+}
+
+.period-select:focus {
+    border-color: var(--color-input-focus);
+    box-shadow: var(--shadow-input-focus);
+}
+
+/* 仪表盘加载提示 */
+.dashboard-loading {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+}
+
+/* ========================================
+   响应式 - 仪表盘
+   ======================================== */
+
+@media (max-width: 1023px) {
+    .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .chart-grid {
+        grid-template-columns: 1fr;
+    }
+    .chart-card-full {
+        grid-column: 1;
+    }
+}
+
+@media (max-width: 480px) {
+    .kpi-grid {
+        grid-template-columns: 1fr;
+    }
+}
