@@ -9,7 +9,7 @@
 | `web` | 自建（基于 `python:3.11-slim`） | Django + Gunicorn 后端 | 仅内网 |
 | `nginx` | `nginx:1.25-alpine` | 反向代理 + 静态文件 | 80（443 备选） |
 
-> ⚠️ **数据库使用远程 PostgreSQL**，不部署在容器内。连接信息在 `.env` 的 `PG_HOST` / `PG_PORT` / `PG_USER` / `PG_PASSWORD` / `PG_DBNAME` 中配置。
+> ⚠️ **数据库使用 1Panel / 宝塔 部署的远程 PostgreSQL**（容器连接名 `postgresql`，外部地址 `6.6.6.66`），不部署在本项目容器内。连接信息在 `.env` 的 `PG_HOST` / `PG_PORT` / `PG_USER` / `PG_PASSWORD` / `PG_DBNAME` 中配置。
 
 ---
 
@@ -101,9 +101,32 @@ curl http://localhost/healthz
 
 | 数据 | 存储位置 | 备注 |
 |------|----------|------|
-| PostgreSQL 数据 | **远程数据库**，不在本机 | 远程管理 |
+| PostgreSQL 数据 | **1Panel / 宝塔 容器 `postgresql`** | 通过 6.6.6.66:5432 外部连接 |
 | Django 静态文件 | `quantclaw-static` Docker 卷 | 由 `collectstatic` 自动生成 |
 | 容器日志 | Docker 日志驱动 | 默认本地，重启可配置 |
+
+---
+
+## 🔌 1Panel / 宝塔 数据库集成
+
+本项目使用 1Panel 部署的 PostgreSQL，1Panel 面板会同时显示**两个连接地址**：
+
+| 类型 | 地址 | 用途 |
+|------|------|------|
+| 容器连接 | `postgresql` | 仅在 1Panel 内部 Docker 网络中可解析（容器名） |
+| 外部连接 | `6.6.6.66` | 跨主机/跨容器访问时使用 |
+
+**本项目 web 容器采用外部连接方式**，`.env` 中配置：
+
+```env
+PG_HOST=6.6.6.66
+PG_PORT=5432
+PG_USER=postgresql
+PG_PASSWORD=123postgresql
+PG_DBNAME=quantclaw
+```
+
+> 💡 **进阶**：如果想让 web 容器直接通过 `postgresql` 主机名访问（无需经过 6.6.6.66），需将 web 容器的网络加入 1Panel 的 Docker 网络。配置较复杂，不推荐。
 
 ---
 
