@@ -1,0 +1,54 @@
+# ============================================================
+# QuantClaw 管理端 - Docker Compose 编排文件
+# ============================================================
+# 数据库：使用远程 PostgreSQL（地址在 .env 中通过 PG_HOST 等变量配置）
+#
+# 使用方法：
+#   1. 复制 .env.example 为 .env 并修改配置
+#   2. 构建并启动: docker compose up -d --build
+#   3. 查看日志:   docker compose logs -f
+#   4. 停止:       docker compose down
+#   5. 完全清理:   docker compose down -v
+# ============================================================
+
+services:
+  # ============================================================
+  # Django + Gunicorn 后端服务
+  # （数据库使用远程 PG，部署在 1Panel / 宝塔 面板中）
+  # 连接信息见 .env 中的 PG_HOST/PG_PORT/PG_USER/PG_PASSWORD/PG_DBNAME
+  # 容器默认使用 1Panel 的"外部连接地址" 6.6.6.66 访问
+  # ============================================================
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: quantclaw-admin:latest
+    container_name: quantclaw-web
+    ports:
+      - "8083:8000"
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - static_volume:/app/admin_backend/static
+    environment:
+      # 容器运行时，PG_HOST 由 .env 注入（指向 1Panel 外部连接地址 6.6.6.66）
+      DJANGO_SETTINGS_MODULE: admin_backend.settings
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    networks:
+      - quantclaw-net
+
+networks:
+  quantclaw-net:
+    name: quantclaw-network
+    driver: bridge
+
+volumes:
+  # 收集的静态文件（admin 静态资源 + 前端 css/js/assets/lib）
+  static_volume:
+    name: quantclaw-static

@@ -8,7 +8,19 @@ class AdminAuthMiddleware:
     如果未登录访问需认证的接口，返回 401。
     """
 
-    PUBLIC_PATHS = ['/api/auth/login/', '/api/auth/logout/', '/css/', '/js/', '/assets/', '/lib/', '/']
+    # 公开路径：登录、登出、静态资源、首页、健康检查
+    PUBLIC_PATHS = [
+        '/api/auth/login/',
+        '/api/auth/logout/',
+        '/api/device-versions/latest-published/',  # 用户端版本检测（匿名访问）
+        '/static/',
+        '/css/',
+        '/js/',
+        '/assets/',
+        '/lib/',
+        '/healthz',
+        '/',
+    ]
 
     def __init__(self, get_response):
         self.get_response = get_response

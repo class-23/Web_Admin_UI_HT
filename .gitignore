@@ -1,7 +1,22 @@
-﻿__pycache__/
+# Python 缓存
+__pycache__/
 *.pyc
+*.pyo
+
+# 环境变量与敏感文件（绝不能提交！）
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+
+# 数据库
 *.db
 *.sqlite3
+
+# 文档
 databases.md
+
+# 本地工具
 .trae/skills/
