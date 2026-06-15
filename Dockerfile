@@ -51,6 +51,13 @@ COPY admin_backend/ /app/admin_backend/
 COPY frontend/ /app/frontend/
 COPY docker-entrypoint.sh /app/docker-entrypoint.sh
 
+# 关键：立刻把入口脚本额外复制到 /usr/local/bin（系统 PATH 目录），
+# 后续任何 find -delete 都不会触碰 /usr/local/bin 下的文件，做最坏情况兜底
+RUN cp /app/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh && \
+    chmod +x /usr/local/bin/docker-entrypoint.sh && \
+    chmod +x /app/docker-entrypoint.sh && \
+    echo "[OK] /app/docker-entrypoint.sh 与 /usr/local/bin/docker-entrypoint.sh 就位"
+
 # 创建 static 收集目录
 RUN mkdir -p /app/admin_backend/static
 
@@ -62,8 +69,12 @@ RUN rm -f /app/test_data.py 2>/dev/null || true && \
     find /app -name "main.py" -type f -delete 2>/dev/null || true && \
     echo "[INFO] 已清理开发/测试专用脚本"
 
-RUN chmod +x /app/docker-entrypoint.sh
+# 最终验证：脚本必须存在（任何位置）
+RUN test -f /app/docker-entrypoint.sh || test -f /usr/local/bin/docker-entrypoint.sh && \
+    echo "[OK] docker-entrypoint.sh 最终验证通过" || \
+    (echo "[FATAL] docker-entrypoint.sh 缺失，build 失败" && exit 1)
 
 EXPOSE 8000
 
-ENTRYPOINT ["/app/docker-entrypoint.sh"]
+# 优先用 /app/ 下的脚本，不存在则回退 /usr/local/bin
+ENTRYPOINT ["/bin/sh", "-c", "exec /app/docker-entrypoint.sh || exec /usr/local/bin/docker-entrypoint.sh"]

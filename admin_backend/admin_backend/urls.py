@@ -1,6 +1,6 @@
 from django.conf import settings
-from django.conf.urls.static import static
-from django.urls import include, path
+from django.urls import include, path, re_path
+from django.views.static import serve as static_serve
 
 from . import views
 
@@ -13,14 +13,33 @@ urlpatterns = [
     path('api/dashboard/', include('apps.dashboard_app.urls')),
 ]
 
-# 提供前端静态文件（DEBUG=False 时也生效，由 Nginx 反代或 Django 直接服务均可）
-# 在 Docker 部署中，Nginx 已经处理了静态资源代理；这里保留作为开发/兜底
+# 提供前端静态文件（css / js / assets / lib）
+# 使用 django.views.static.serve 而非 django.conf.urls.static.static，
+# 是因为后者在 DEBUG=False 时不会注册任何 URL，会导致 CSS/JS/图片全部 404。
+# 在 Docker 部署中，Nginx 已经处理了静态资源代理；这里保留作为开发/兜底，
+# 真实生产环境仍建议通过 Nginx 直接服务静态文件。
 frontend_dir = settings.BASE_DIR.parent / 'frontend'
-urlpatterns += static('/css/', document_root=str(frontend_dir / 'css'))
-urlpatterns += static('/js/', document_root=str(frontend_dir / 'js'))
-urlpatterns += static('/assets/', document_root=str(frontend_dir / 'assets'))
-urlpatterns += static('/lib/', document_root=str(frontend_dir / 'lib'))
+static_kwargs = {'show_indexes': False}
+urlpatterns += [
+    re_path(r'^css/(?P<path>.*)$', static_serve, {
+        'document_root': str(frontend_dir / 'css'),
+        **static_kwargs,
+    }),
+    re_path(r'^js/(?P<path>.*)$', static_serve, {
+        'document_root': str(frontend_dir / 'js'),
+        **static_kwargs,
+    }),
+    re_path(r'^assets/(?P<path>.*)$', static_serve, {
+        'document_root': str(frontend_dir / 'assets'),
+        **static_kwargs,
+    }),
+    re_path(r'^lib/(?P<path>.*)$', static_serve, {
+        'document_root': str(frontend_dir / 'lib'),
+        **static_kwargs,
+    }),
+]
 
 # DEBUG 模式额外提供 Django admin 静态资源
 if settings.DEBUG:
+    from django.conf.urls.static import static
     urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)

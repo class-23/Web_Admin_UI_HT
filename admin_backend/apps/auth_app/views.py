@@ -8,7 +8,7 @@ from django.http import JsonResponse
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_http_methods
 
-from apps.common.constants import ROLE_LABEL_MAP
+from apps.common.constants import ROLE_LABEL_MAP, ROLE_SUPER_ADMIN
 from apps.common.utils import get_client_ip
 from apps.auth_app.backends import AdminUser
 from apps.auth_app.models import User, Device
@@ -151,13 +151,14 @@ def user_list_view(request):
     search = request.GET.get('search', '').strip()
     role = request.GET.get('role', '').strip()
 
-    queryset = User.objects.all().prefetch_related('devices')
+    # 列表与所有衍生数据（搜索/筛选/导出）始终不展示超级管理员账号
+    queryset = User.objects.exclude(role=ROLE_SUPER_ADMIN).prefetch_related('devices')
 
     if search:
         queryset = queryset.filter(
             models.Q(username__icontains=search) | models.Q(phone__icontains=search)
         )
-    if role:
+    if role and role != ROLE_SUPER_ADMIN:
         queryset = queryset.filter(role=role)
 
     total = queryset.count()
@@ -186,6 +187,10 @@ def user_detail_view(request, user_id):
     except User.DoesNotExist:
         return _json_response(404, '用户不存在', status=404)
 
+    # 超级管理员账号在任何用户详情入口下均不可见
+    if user.role == ROLE_SUPER_ADMIN:
+        return _json_response(404, '用户不存在', status=404)
+
     serializer = UserDetailSerializer(user)
     return _json_response(data=serializer.data)
 
@@ -207,6 +212,19 @@ def user_role_update_view(request, user_id):
         user = User.objects.get(id=user_id)
     except User.DoesNotExist:
         return _json_response(404, '用户不存在', status=404)
+
+    # 超级管理员角色仅来源于 settings.SUPER_ADMINS 硬编码，禁止通过接口写入
+    if user.role == ROLE_SUPER_ADMIN:
+        logger.warning(
+            '尝试修改超级管理员角色被拒绝 | operator=%s target_user_id=%s',
+            request.admin_user.username, user.id,
+        )
+        return _json_response(403, '权限不足：超级管理员角色不可修改', status=403)
+
+    # 防止超级管理员误将自己降级（数据库管理员用户）
+    operator = getattr(request, 'admin_user', None)
+    if operator and operator.user_id and operator.user_id == user.id:
+        return _json_response(400, '不允许修改自己的角色')
 
     old_role = user.role
     new_role = serializer.validated_data['role']

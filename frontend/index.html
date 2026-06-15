@@ -384,10 +384,9 @@
                             </div>
                         </div>
                     </div>
-
                     <!-- ============================================
-                         用户仪表盘面板
-                         ============================================ -->
+                    用户仪表盘面板
+                    ============================================ -->
                     <div class="content-panel" id="panel-dashboard">
                         <div class="page-header">
                             <h2 class="page-title">用户仪表盘</h2>
@@ -399,7 +398,6 @@
                                 </select>
                             </div>
                         </div>
-
                         <!-- 仪表盘骨架屏 -->
                         <div id="dashboard-skeleton">
                             <div class="kpi-grid">
@@ -486,7 +484,7 @@
 
                                 <!-- 设备型号分布 - 横向柱状图 -->
                                 <div class="chart-card">
-                                    <div class="chart-card-title">设备型号分布（TOP 10）</div>
+                                    <div class="chart-card-title">设备名称分布（TOP 10）</div>
                                     <div class="chart-container chart-container-sm" id="device-model-chart">
                                         <canvas id="deviceModelChart"></canvas>
                                     </div>
@@ -1254,6 +1252,13 @@
         function renderUsers(users, data) {
             document.getElementById('user-list-skeleton').style.display = 'none';
 
+            // 防御性前端过滤：用户列表及其衍生数据（搜索/筛选/导出）不展示超级管理员
+            if (users && users.length) {
+                users = users.filter(function (u) {
+                    return u && u.role !== 'role_super_admin';
+                });
+            }
+
             if (!users || users.length === 0) {
                 document.getElementById('user-empty-state').style.display = '';
                 document.getElementById('user-list-container').style.display = 'none';
@@ -1309,7 +1314,7 @@
                     '<div class="device-sublist" id="device-sublist-' + user.id + '">' +
                     '<table class="device-table">' +
                     '<thead><tr>' +
-                    '<th>设备名称</th><th>MAC地址</th><th>设备型号</th><th>固件版本</th><th>状态</th><th>注册时间</th><th>最近在线</th>' +
+                    '<th>设备名称</th><th>MAC地址</th><th>设备名称</th><th>固件版本</th><th>状态</th><th>注册时间</th><th>最近在线</th>' +
                     '</tr></thead>' +
                     '<tbody id="device-tbody-' + user.id + '">' +
                     '<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--color-text-muted);"><div class="skeleton" style="height:20px;width:80%;margin:0 auto;"></div></td></tr>' +
@@ -1584,8 +1589,8 @@
         function generateMockUsers() {
             var users = [];
             var names = ['张三', '李四', '王五', '赵六', '钱七', '孙八', '周九', '吴十', '郑十一', '冯十二'];
-            var roles = ['role_usr_8f7d', 'role_adm_3k9p', 'role_super_admin'];
-            var roleLabels = ['普通用户', '管理员', '超级管理员'];
+            var roles = ['role_usr_8f7d', 'role_adm_3k9p'];
+            var roleLabels = ['普通用户', '管理员'];
             var phones = ['13800138000', '13900139000', '13700137000', '13600136000', '13500135000', '13400134000', '13300133000', '13200132000', '13100131000', '13000130000'];
 
             for (var i = 0; i < 20; i++) {
