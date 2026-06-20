@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     'apps.auth_app',
     'apps.device_app',
     'apps.dashboard_app',
+    'apps.expert_app',
 ]
 
 MIDDLEWARE = [

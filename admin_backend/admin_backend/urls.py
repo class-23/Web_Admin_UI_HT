@@ -10,6 +10,7 @@ urlpatterns = [
     path('api/auth/', include('apps.auth_app.urls')),
     path('api/', include('apps.auth_app.urls_users')),
     path('api/', include('apps.device_app.urls')),
+    path('api/experts/', include('apps.expert_app.urls')),
     path('api/dashboard/', include('apps.dashboard_app.urls')),
 ]
 
