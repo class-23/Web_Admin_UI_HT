@@ -228,6 +228,137 @@ window.Api = (function () {
         return apiRequest('/api/device-versions/latest-published/');
     }
 
+    // ==================== 专家系统 API ====================
+
+    /**
+     * 分类列表
+     */
+    function expertListCategories() {
+        return apiRequest('/api/experts/admin/categories/');
+    }
+
+    /**
+     * 分类创建
+     */
+    function expertCreateCategory(data) {
+        return apiRequest('/api/experts/admin/categories/create/', {
+            method: 'POST',
+            body: JSON.stringify(data)
+        });
+    }
+
+    /**
+     * 分类更新
+     */
+    function expertUpdateCategory(id, data) {
+        return apiRequest('/api/experts/admin/categories/' + id + '/', {
+            method: 'PUT',
+            body: JSON.stringify(data)
+        });
+    }
+
+    /**
+     * 专家列表（支持 kind / status 过滤）
+     */
+    function expertList(params) {
+        var qs = '';
+        if (params) {
+            var parts = [];
+            if (params.kind) parts.push('kind=' + encodeURIComponent(params.kind));
+            if (params.status) parts.push('status=' + encodeURIComponent(params.status));
+            qs = parts.length ? '?' + parts.join('&') : '';
+        }
+        return apiRequest('/api/experts/admin/list/' + qs);
+    }
+
+    /**
+     * 专家详情（管理端）
+     */
+    function expertGet(id) {
+        return apiRequest('/api/experts/admin/' + id + '/');
+    }
+
+    /**
+     * 专家创建（支持嵌套 team_members）
+     */
+    function expertCreate(data) {
+        return apiRequest('/api/experts/admin/create/', {
+            method: 'POST',
+            body: JSON.stringify(data)
+        });
+    }
+
+    /**
+     * 专家更新
+     */
+    function expertUpdate(id, data) {
+        return apiRequest('/api/experts/admin/' + id + '/update/', {
+            method: 'PUT',
+            body: JSON.stringify(data)
+        });
+    }
+
+    /**
+     * 专家归档
+     */
+    function expertArchive(id) {
+        return apiRequest('/api/experts/admin/' + id + '/archive/', {
+            method: 'POST'
+        });
+    }
+
+    /**
+     * 专家版本列表
+     */
+    function expertListVersions(expertId) {
+        return apiRequest('/api/experts/admin/' + expertId + '/versions/');
+    }
+
+    /**
+     * 专家版本创建
+     */
+    function expertCreateVersion(expertId, data) {
+        return apiRequest('/api/experts/admin/' + expertId + '/versions/create/', {
+            method: 'POST',
+            body: JSON.stringify(data)
+        });
+    }
+
+    /**
+     * 专家版本更新
+     */
+    function expertUpdateVersion(versionId, data) {
+        return apiRequest('/api/experts/admin/versions/' + versionId + '/update/', {
+            method: 'PUT',
+            body: JSON.stringify(data)
+        });
+    }
+
+    /**
+     * 专家版本发布
+     */
+    function expertPublishVersion(versionId) {
+        return apiRequest('/api/experts/admin/versions/' + versionId + '/publish/', {
+            method: 'PUT'
+        });
+    }
+
+    /**
+     * 专家版本取消发布
+     */
+    function expertUnpublishVersion(versionId) {
+        return apiRequest('/api/experts/admin/versions/' + versionId + '/unpublish/', {
+            method: 'PUT'
+        });
+    }
+
+    /**
+     * 专家发布审计日志
+     */
+    function expertPublishLogs(expertId) {
+        return apiRequest('/api/experts/admin/' + expertId + '/publish-logs/');
+    }
+
     // ==================== 仪表盘 API ====================
 
     /**
@@ -291,6 +422,23 @@ window.Api = (function () {
         deleteVersion: deleteVersion,
         togglePublish: togglePublish,
         getLatestPublishedVersion: getLatestPublishedVersion,
+        // 专家系统
+        experts: {
+            listCategories: expertListCategories,
+            createCategory: expertCreateCategory,
+            updateCategory: expertUpdateCategory,
+            list: expertList,
+            get: expertGet,
+            create: expertCreate,
+            update: expertUpdate,
+            archive: expertArchive,
+            listVersions: expertListVersions,
+            createVersion: expertCreateVersion,
+            updateVersion: expertUpdateVersion,
+            publishVersion: expertPublishVersion,
+            unpublishVersion: expertUnpublishVersion,
+            publishLogs: expertPublishLogs
+        },
         // 仪表盘
         getOverview: getOverview,
         getDeviceStatus: getDeviceStatus,

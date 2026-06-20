@@ -9,7 +9,8 @@ window.Router = (function () {
     var PAGE_TITLES = {
         'users': '用户管理',
         'devices': '设备版本管理',
-        'dashboard': '用户仪表盘'
+        'dashboard': '用户仪表盘',
+        'experts': '专家系统'
     };
 
     var currentPage = null;
@@ -85,6 +86,8 @@ window.Router = (function () {
             window.DeviceVersion.init();
         } else if (pageName === 'dashboard' && window.Dashboard) {
             window.Dashboard.init();
+        } else if (pageName === 'experts' && window.ExpertManagement) {
+            window.ExpertManagement.init();
         }
     }
 

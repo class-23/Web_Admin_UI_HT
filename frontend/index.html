@@ -24,6 +24,7 @@
     <link rel="stylesheet" href="css/admin-management.css">
     <link rel="stylesheet" href="css/device-version.css">
     <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/expert-management.css">
     <link rel="stylesheet" href="css/responsive.css">
 
     <style>
@@ -234,6 +235,14 @@
                         </svg>
                     </span>
                     <span>用户仪表盘</span>
+                </div>
+                <div class="nav-item" data-panel="experts" data-title="专家系统">
+                    <span class="nav-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="20" height="20">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456zM16.894 20.567L16.5 21.75l-.394-1.183a2.25 2.25 0 00-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 001.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 001.423 1.423l1.183.394-1.183.394a2.25 2.25 0 00-1.423 1.423z" />
+                        </svg>
+                    </span>
+                    <span>专家系统</span>
                 </div>
             </nav>
             <div class="sidebar-footer">v1.0.0</div>
@@ -547,6 +556,73 @@
                         </div>
                     </div>
 
+                    <!-- ============================================
+                         专家系统面板
+                         ============================================ -->
+                    <div class="content-panel" id="panel-experts">
+                        <div class="expert-toolbar">
+                            <div class="expert-toolbar-left">
+                                <div class="expert-search">
+                                    <span class="expert-search-icon">
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="16" height="16"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+                                    </span>
+                                    <input type="text" class="expert-search-input" id="expert-search-input" placeholder="搜索 slug 或名称...">
+                                    <button class="search-clear" id="expert-search-clear" aria-label="清空搜索" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;color:#94A3B8;cursor:pointer;display:none;">
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="16" height="16"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                                    </button>
+                                </div>
+                                <select class="expert-filter-select" id="expert-kind-filter">
+                                    <option value="">全部类型</option>
+                                    <option value="expert">单专家</option>
+                                    <option value="team">专家团</option>
+                                </select>
+                                <select class="expert-filter-select" id="expert-status-filter">
+                                    <option value="">全部状态</option>
+                                    <option value="draft">草稿</option>
+                                    <option value="published">已发布</option>
+                                    <option value="archived">已归档</option>
+                                </select>
+                                <select class="expert-filter-select" id="expert-category-filter">
+                                    <option value="">全部分类</option>
+                                </select>
+                                <button class="action-chip" id="expert-reload-btn" title="刷新">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="14" height="14"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
+                                </button>
+                            </div>
+                            <div class="expert-toolbar-right">
+                                <button class="btn-add-expert" id="btn-add-expert">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="16" height="16"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+                                    新建专家
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="content-card" id="expert-list-skeleton">
+                            <div class="card-body">
+                                <div class="skeleton skeleton-row" style="width:85%"></div>
+                                <div class="skeleton skeleton-row" style="width:75%"></div>
+                                <div class="skeleton skeleton-row" style="width:80%"></div>
+                                <div class="skeleton skeleton-row" style="width:60%"></div>
+                            </div>
+                        </div>
+
+                        <div class="content-card" id="expert-list-container" style="display:none;"></div>
+
+                        <div class="content-card text-center" id="expert-empty-state" style="display:none;">
+                            <div class="card-body empty-state">
+                                <p class="empty-state-text">暂无专家数据</p>
+                                <button class="btn btn-primary btn-sm" onclick="ExpertManagement.openExpertModal()" style="margin-top:12px;">新建专家</button>
+                            </div>
+                        </div>
+
+                        <div class="content-card text-center" id="expert-error-state" style="display:none;">
+                            <div class="card-body error-state">
+                                <p class="error-state-text">数据加载失败</p>
+                                <button class="btn btn-primary btn-sm" onclick="ExpertManagement.loadExperts()">重新加载</button>
+                            </div>
+                        </div>
+                    </div>
+
                 </div>
             </div>
         </div>
@@ -614,6 +690,192 @@
     </div>
 
     <!-- ============================================
+         专家系统 - 详情抽屉
+         ============================================ -->
+    <div class="expert-drawer-overlay" id="expert-drawer-overlay"></div>
+    <aside class="expert-drawer" id="expert-drawer" aria-hidden="true">
+        <div class="expert-drawer-header" id="expert-drawer-header"></div>
+        <div class="expert-drawer-body">
+            <div class="expert-drawer-tabs">
+                <button class="expert-drawer-tab active" data-tab="basic">基本信息</button>
+                <button class="expert-drawer-tab" data-tab="versions">版本 <span class="badge" id="versions-count-badge">0</span></button>
+                <button class="expert-drawer-tab" data-tab="logs">审计日志 <span class="badge" id="logs-count-badge">0</span></button>
+                <div style="margin-left:auto;display:flex;gap:6px;align-items:center;padding:6px 0;">
+                    <button class="action-chip" id="expert-drawer-add-version">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="12" height="12"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+                        新建版本
+                    </button>
+                    <button class="action-chip" id="expert-drawer-edit">编辑专家</button>
+                </div>
+            </div>
+            <div class="expert-tab-panel active" id="expert-drawer-tab-basic"></div>
+            <div class="expert-tab-panel" id="expert-drawer-tab-versions"></div>
+            <div class="expert-tab-panel" id="expert-drawer-tab-logs"></div>
+        </div>
+    </aside>
+
+    <!-- ============================================
+         专家系统 - 专家表单模态框
+         ============================================ -->
+    <div class="modal-overlay expert-modal" id="expert-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title" id="expert-modal-title">新建专家</div>
+                <button class="modal-close-btn" id="expert-modal-close" aria-label="关闭">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="20" height="20"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="expert-form" autocomplete="off">
+                    <input type="hidden" name="id">
+                    <div class="modal-form-row">
+                        <div class="modal-form-group">
+                            <label class="modal-form-label" for="expert-form-slug">Slug <span class="required">*</span></label>
+                            <input type="text" class="input" name="slug" id="expert-form-slug" placeholder="fullstack-architect" required>
+                            <div class="modal-form-hint">小写字母/数字开头，仅含 a-z、0-9、_、-</div>
+                        </div>
+                        <div class="modal-form-group">
+                            <label class="modal-form-label" for="expert-form-name">名称 <span class="required">*</span></label>
+                            <input type="text" class="input" name="name" id="expert-form-name" placeholder="全栈架构专家" required>
+                        </div>
+                    </div>
+                    <div class="modal-form-row">
+                        <div class="modal-form-group">
+                            <label class="modal-form-label" for="expert-form-kind">类型 <span class="required">*</span></label>
+                            <select class="input" name="kind" id="expert-form-kind">
+                                <option value="expert">单专家</option>
+                                <option value="team">专家团</option>
+                            </select>
+                        </div>
+                        <div class="modal-form-group">
+                            <label class="modal-form-label" for="expert-form-category">分类 <span class="required">*</span></label>
+                            <select class="input" name="category" id="expert-form-category" required></select>
+                        </div>
+                    </div>
+                    <div class="modal-form-row">
+                        <div class="modal-form-group">
+                            <label class="modal-form-label" for="expert-form-default-launch-target">默认启动目标</label>
+                            <input type="text" class="input" name="default_launch_target" id="expert-form-default-launch-target" value="chat" placeholder="chat / group">
+                        </div>
+                        <div class="modal-form-group" id="expert-form-is-featured">
+                            <label class="modal-form-label">精选</label>
+                            <label style="display:flex;align-items:center;gap:8px;font-size:var(--font-body);color:var(--color-text-body);padding:8px 0;">
+                                <input type="checkbox" name="is_featured"> 标记为精选
+                            </label>
+                        </div>
+                    </div>
+                    <div class="modal-form-group">
+                        <label class="modal-form-label" for="expert-form-summary">摘要</label>
+                        <input type="text" class="input" name="summary" id="expert-form-summary" placeholder="一句话说明" maxlength="255">
+                    </div>
+                    <div class="modal-form-group">
+                        <label class="modal-form-label" for="expert-form-description">详细说明</label>
+                        <textarea class="input" name="description" id="expert-form-description" placeholder="Markdown 文本，详细介绍该专家/专家团"></textarea>
+                    </div>
+                    <div class="modal-form-row">
+                        <div class="modal-form-group">
+                            <label class="modal-form-label" for="expert-form-icon-url">图标 URL</label>
+                            <input type="text" class="input" name="icon_url" id="expert-form-icon-url" placeholder="expert-packages/<slug>/.../avatar.png 或完整 URL">
+                        </div>
+                        <div class="modal-form-group">
+                            <label class="modal-form-label" for="expert-form-cover-url">封面 URL</label>
+                            <input type="text" class="input" name="cover_url" id="expert-form-cover-url" placeholder="expert-packages/<slug>/.../cover.png">
+                        </div>
+                    </div>
+
+                    <!-- 团队成员（仅 kind=team 显示） -->
+                    <div class="modal-form-group" id="expert-form-team-editor" style="display:none;">
+                        <label class="modal-form-label">团队成员</label>
+                        <div class="team-editor">
+                            <div class="team-editor-empty" id="expert-form-team-empty">尚未添加成员，请选择类型为「专家团」后再添加</div>
+                            <div id="expert-form-team-rows"></div>
+                            <button type="button" class="team-editor-add" id="expert-form-add-member">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="14" height="14"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+                                添加成员
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="modal-form-error" id="expert-form-errors" style="display:none;"></div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="expert-modal-cancel">取消</button>
+                <button class="btn btn-primary" id="expert-modal-save">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================
+         专家系统 - 版本表单模态框
+         ============================================ -->
+    <div class="modal-overlay expert-modal" id="version-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title" id="version-modal-title">新建版本</div>
+                <button class="modal-close-btn" id="version-modal-close" aria-label="关闭">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="20" height="20"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="version-form" autocomplete="off">
+                    <input type="hidden" name="id">
+                    <input type="hidden" name="expert_id">
+                    <div class="modal-form-row">
+                        <div class="modal-form-group">
+                            <label class="modal-form-label" for="version-form-version">版本号 <span class="required">*</span></label>
+                            <input type="text" class="input" name="version" id="version-form-version" placeholder="1.0.0" required>
+                            <div class="modal-form-hint">编辑时不可修改</div>
+                        </div>
+                        <div class="modal-form-group">
+                            <label class="modal-form-label" for="version-form-size">包大小（字节）</label>
+                            <input type="number" class="input" name="artifact_size" id="version-form-size" min="0" placeholder="123456">
+                        </div>
+                    </div>
+                    <div class="modal-form-group">
+                        <label class="modal-form-label" for="version-form-url">Artifact URL <span class="required">*</span></label>
+                        <input type="text" class="input" name="artifact_url" id="version-form-url" placeholder="expert-packages/<slug>/<version>/expert-package.zip" required>
+                    </div>
+                    <div class="modal-form-group">
+                        <label class="modal-form-label" for="version-form-sha">SHA256 <span class="required">*</span></label>
+                        <input type="text" class="input" name="artifact_sha256" id="version-form-sha" placeholder="64 位十六进制" pattern="[0-9a-fA-F]{64}" required>
+                    </div>
+                    <div class="modal-form-group">
+                        <label class="modal-form-label" for="version-form-notes">版本说明</label>
+                        <textarea class="input" name="release_notes" id="version-form-notes" placeholder="本次发布的更新内容"></textarea>
+                    </div>
+                    <div class="modal-form-group">
+                        <label style="display:flex;align-items:center;gap:8px;font-size:var(--font-body);color:var(--color-text-body);">
+                            <input type="checkbox" name="is_active" checked> 启用（取消勾选可软下线）
+                        </label>
+                    </div>
+                    <div class="modal-form-error" id="version-form-errors" style="display:none;"></div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="version-modal-cancel">取消</button>
+                <button class="btn btn-primary" id="version-modal-save">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================
+         专家系统 - 通用确认弹窗
+         ============================================ -->
+    <div class="modal-overlay" id="expert-confirm-modal">
+        <div class="modal" style="width:420px;">
+            <div class="confirm-dialog">
+                <div class="confirm-dialog-title" id="expert-confirm-title">请确认</div>
+                <div class="confirm-dialog-message" id="expert-confirm-message"></div>
+                <div class="confirm-dialog-actions">
+                    <button class="btn btn-secondary" id="expert-confirm-cancel">取消</button>
+                    <button class="btn btn-primary" id="expert-confirm-ok">确定</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================
          Toast 通知容器
          ============================================ -->
     <div class="toast-container" id="toast-container"></div>
@@ -629,6 +891,7 @@
     <script src="js/admin-management.js?v=2"></script>
     <script src="js/device-version.js?v=2"></script>
     <script src="js/dashboard.js?v=2"></script>
+    <script src="js/expert-management.js?v=1"></script>
 
     <script>
     // ============================================
