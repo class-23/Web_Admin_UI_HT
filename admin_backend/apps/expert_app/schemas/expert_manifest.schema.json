@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quantclaw.local/schemas/expert_manifest.schema.json",
+  "title": "ExpertPackageManifest",
+  "description": "专家 ZIP 包根目录 manifest.json 的 JSON Schema（draft 2020-12）。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["expert", "version", "profileTemplate"],
+  "properties": {
+    "expert": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["slug", "name", "kind", "category", "defaultLaunchTarget"],
+      "properties": {
+        "slug": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_\\-]{0,99}$"
+        },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "kind": { "type": "string", "enum": ["expert", "team"] },
+        "category": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_\\-]{0,63}$"
+        },
+        "summary": { "type": "string", "maxLength": 255 },
+        "defaultLaunchTarget": { "type": "string", "minLength": 1, "maxLength": 32 }
+      }
+    },
+    "version": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "artifactSha256", "artifactSize"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "artifactSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "artifactSize": { "type": "integer", "minimum": 0 },
+        "releaseNotes": { "type": "string" }
+      }
+    },
+    "profileTemplate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["displayName", "systemPromptPath", "avatarPath", "starterPrompts", "defaultSkills"],
+      "properties": {
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "systemPromptPath": { "type": "string", "minLength": 1, "maxLength": 255 },
+        "avatarPath": { "type": "string", "minLength": 1, "maxLength": 255 },
+        "starterPrompts": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "defaultSkills": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

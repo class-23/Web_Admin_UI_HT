@@ -112,7 +112,9 @@ class AdminTeamMemberSerializer(serializers.ModelSerializer):
 # ============================================================
 class AdminExpertVersionSerializer(serializers.ModelSerializer):
     version = serializers.CharField(max_length=32, validators=[])
-    artifact_sha256 = serializers.CharField(max_length=128, validators=[])
+    artifact_sha256 = serializers.CharField(
+        max_length=128, required=False, allow_blank=True, validators=[]
+    )
 
     class Meta:
         model = ExpertVersion
@@ -128,10 +130,22 @@ class AdminExpertVersionSerializer(serializers.ModelSerializer):
         return _validate_version(value)
 
     def validate_artifact_sha256(self, value: str) -> str:
+        if not value:
+            # Phase 3：confirm-upload 阶段才填充，允许为空
+            return value
         return _validate_sha256(value)
 
+    def validate_artifact_url(self, value: str) -> str:
+        if not value:
+            return value
+        if len(value) > 500:
+            raise serializers.ValidationError('artifact_url 长度不能超过 500 字符')
+        return value
+
     def validate_artifact_size(self, value: int) -> int:
-        if value is not None and value < 0:
+        if value is None:
+            return 0
+        if value < 0:
             raise serializers.ValidationError('artifact_size 不能为负')
         return value
 

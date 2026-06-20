@@ -9,9 +9,9 @@ _EXPERT_PUBLIC_PATH_PATTERNS = (
     re.compile(r'^/api/experts/catalog/$'),
     re.compile(r'^/api/experts/[^/]+/detail/$'),
     re.compile(r'^/api/experts/[^/]+/latest/$'),
-    # Phase 3 启用（manifest / download）：
-    # re.compile(r'^/api/experts/[^/]+/versions/[^/]+/manifest/$'),
-    # re.compile(r'^/api/experts/[^/]+/versions/[^/]+/download/$'),
+    # Phase 3 启用：manifest / download
+    re.compile(r'^/api/experts/[^/]+/versions/[^/]+/manifest/$'),
+    re.compile(r'^/api/experts/[^/]+/versions/[^/]+/download/$'),
 )
 
 

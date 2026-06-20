@@ -142,3 +142,68 @@ STATICFILES_DIRS = [
 ]
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# ============================================================
+# 专家系统：对象存储 + 下载签名
+# ============================================================
+STORAGE_BACKEND = os.environ.get('STORAGE_BACKEND', 'local').lower()
+if STORAGE_BACKEND not in ('local', 'oss'):
+    raise RuntimeError(
+        f"STORAGE_BACKEND 仅支持 local/oss，当前为: {STORAGE_BACKEND!r}"
+    )
+
+# local 模式：落本地目录
+EXPERT_LOCAL_STORAGE_DIR = (
+    Path(os.environ.get('EXPERT_LOCAL_STORAGE_DIR', './tmp/expert-packages'))
+    .resolve()
+)
+if STORAGE_BACKEND == 'local':
+    EXPERT_LOCAL_STORAGE_DIR.mkdir(parents=True, exist_ok=True)
+
+# oss 模式：必填项校验
+OSS_ACCESS_KEY_ID = os.environ.get('OSS_ACCESS_KEY_ID', '')
+OSS_ACCESS_KEY_SECRET = os.environ.get('OSS_ACCESS_KEY_SECRET', '')
+OSS_ENDPOINT = os.environ.get('OSS_ENDPOINT', '')
+OSS_BUCKET = os.environ.get('OSS_BUCKET', '')
+OSS_CDN_DOMAIN = os.environ.get('OSS_CDN_DOMAIN', '')
+
+if STORAGE_BACKEND == 'oss':
+    _missing = [
+        name for name, val in (
+            ('OSS_ACCESS_KEY_ID', OSS_ACCESS_KEY_ID),
+            ('OSS_ACCESS_KEY_SECRET', OSS_ACCESS_KEY_SECRET),
+            ('OSS_ENDPOINT', OSS_ENDPOINT),
+            ('OSS_BUCKET', OSS_BUCKET),
+        ) if not val
+    ]
+    if _missing:
+        raise RuntimeError(
+            f"STORAGE_BACKEND=oss 时必须配置: {', '.join(_missing)}"
+        )
+
+# 下载签名：HMAC-SHA256 密钥 + TTL
+EXPERT_DOWNLOAD_SIGN_KEY = os.environ.get(
+    'EXPERT_DOWNLOAD_SIGN_KEY',
+    'insecure-dev-only-please-override-in-production',
+)
+if STORAGE_BACKEND == 'oss' and EXPERT_DOWNLOAD_SIGN_KEY.startswith('insecure-dev-only'):
+    # 生产模式不允许用默认占位 key
+    raise RuntimeError('EXPERT_DOWNLOAD_SIGN_KEY 不可使用默认值，请配置随机密钥')
+
+try:
+    EXPERT_DOWNLOAD_TTL_SECONDS = int(os.environ.get('EXPERT_DOWNLOAD_TTL_SECONDS', '600'))
+except ValueError as e:
+    raise RuntimeError('EXPERT_DOWNLOAD_TTL_SECONDS 必须是整数') from e
+if EXPERT_DOWNLOAD_TTL_SECONDS <= 0 or EXPERT_DOWNLOAD_TTL_SECONDS > 86400:
+    raise RuntimeError('EXPERT_DOWNLOAD_TTL_SECONDS 必须在 (0, 86400] 区间内')
+
+# 单个 expert ZIP 包最大尺寸（字节），防止恶意上传
+EXPERT_PACKAGE_MAX_BYTES = 100 * 1024 * 1024  # 100 MiB
+
+# 专家包 Object Key 前缀（同时作用于 local + oss 两套适配器）
+# 默认 'expert-packages/'，强烈建议在生产中显式配置业务前缀以隔离共享 bucket
+_OSS_KEY_PREFIX_RAW = os.environ.get('OSS_KEY_PREFIX', 'expert-packages/').strip().strip('/')
+if not _OSS_KEY_PREFIX_RAW:
+    raise RuntimeError('OSS_KEY_PREFIX 不可为空（不允许落到 bucket 根目录）')
+OSS_KEY_PREFIX = _OSS_KEY_PREFIX_RAW + '/'  # 规范化：保证以单个 '/' 结尾
+del _OSS_KEY_PREFIX_RAW

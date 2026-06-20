@@ -1,14 +1,9 @@
 # apps/expert_app/views.py
 """
-专家系统视图（Phase 1：管理端 CRUD + 公开 catalog/detail/latest）。
+专家系统视图。
 
-Phase 1 不涉及：
-  - storage.py / signing.py / 下载签名 URL
-  - manifest 接口
-  - download 接口
-  - 上传 Policy / confirm-upload
-
-这些接口留到 Phase 3 落地，本视图层先不挂载对应路由。
+  - Phase 1：管理端 CRUD + 公开 catalog/detail/latest
+  - Phase 3：管理端 upload-url/confirm-upload + 公开 manifest/download
 """
 
 import json
@@ -20,10 +15,16 @@ from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 
 from apps.common.constants import (
+    DOWNLOAD_RESULT_GRANTED,
+    DOWNLOAD_RESULT_REJECTED,
     OPERATION_ARCHIVE_EXPERT,
+    OPERATION_CONFIRM_UPLOAD,
     OPERATION_CREATE_EXPERT,
     OPERATION_CREATE_EXPERT_VERSION,
+    OPERATION_DOWNLOAD_EXPERT_VERSION,
+    OPERATION_FETCH_EXPERT_MANIFEST,
     OPERATION_PUBLISH_EXPERT_VERSION,
+    OPERATION_REQUEST_UPLOAD_URL,
     OPERATION_UNPUBLISH_EXPERT_VERSION,
     OPERATION_UPDATE_EXPERT,
     OPERATION_UPDATE_EXPERT_VERSION,
@@ -32,12 +33,21 @@ from apps.common.constants import (
     OPERATION_VIEW_EXPERT_VERSIONS,
 )
 from apps.common.utils import get_client_ip, write_operation_log
+from apps.expert_app.manifest import (
+    ManifestError,
+    ManifestInvalid,
+    ManifestNotFound,
+    check_manifest_consistency,
+    extract_manifest_from_storage,
+)
 from apps.expert_app.models import (
     Expert,
     ExpertCategory,
+    ExpertDownloadLog,
     ExpertPublishLog,
     ExpertVersion,
 )
+from apps.expert_app.permissions import require_admin
 from apps.expert_app.serializers import (
     AdminCategorySerializer,
     AdminExpertSerializer,
@@ -47,7 +57,9 @@ from apps.expert_app.serializers import (
     PublicExpertDetailSerializer,
     PublicExpertSerializer,
 )
-from apps.expert_app.permissions import require_admin
+from apps.expert_app.signing import SIGNATURE_ALGORITHM, sign_download_payload
+from apps.expert_app.storage import get_storage
+from apps.expert_app.storage.base import ObjectNotFound, StorageError
 
 logger = logging.getLogger(__name__)
 
@@ -455,3 +467,334 @@ def public_expert_latest_view(request, slug: str):
     return JsonResponse(
         {'code': 0, 'data': PublicExpertVersionSerializer(latest).data}
     )
+
+
+# ============================================================
+# Phase 3：admin 资源上传（upload-url / confirm-upload）
+# ============================================================
+def _object_key_for(slug: str, version: str) -> str:
+    """专家包在对象存储中的标准 Object Key。
+
+    命名固定，避免上传/下载/confirm 三处不一致。
+    前缀由 settings.OSS_KEY_PREFIX 决定（OSS 业务前缀），不写死。
+    """
+    from django.conf import settings as _s
+    # 读取时再规范化一次：兼容运行时 override_settings 绕过 settings.py 启动校验的场景
+    prefix = _s.OSS_KEY_PREFIX.rstrip('/') + '/'
+    return f"{prefix}{slug}/{version}/expert-package.zip"
+
+
+@require_admin
+@require_http_methods(["POST"])
+def admin_expert_version_upload_url_view(request, version_id: int):
+    """签发对象存储上传 URL（PUT 直传）。
+
+    客户端拿到 URL 后 PUT ZIP 字节流；成功后调用 confirm-upload。
+    """
+    try:
+        version = ExpertVersion.objects.select_related('expert').get(pk=version_id)
+    except ExpertVersion.DoesNotExist:
+        return JsonResponse({'code': 404, 'message': '版本不存在'}, status=404)
+    if version.is_published:
+        return JsonResponse({'code': 400, 'message': '已发布版本不可重新上传'}, status=400)
+    storage = get_storage()
+    object_key = _object_key_for(version.expert.slug, version.version)
+    try:
+        signed = storage.generate_upload_url(
+            object_key=object_key,
+            content_type='application/zip',
+            ttl_seconds=settings_attr('EXPERT_DOWNLOAD_TTL_SECONDS', 600),
+        )
+    except StorageError as e:
+        logger.error('generate_upload_url 失败: %s', e)
+        return JsonResponse({'code': 500, 'message': '上传 URL 签发失败'}, status=500)
+    _audit(
+        request,
+        OPERATION_REQUEST_UPLOAD_URL,
+        target=f'{version.expert.slug}@{version.version}',
+        detail={'object_key': object_key, 'expires_at': signed.expires_at},
+    )
+    return JsonResponse({
+        'code': 0,
+        'data': {
+            'upload_url': signed.url,
+            'method': signed.method,
+            'headers': signed.headers,
+            'object_key': signed.object_key,
+            'expires_at': signed.expires_at,
+        },
+    })
+
+
+@require_admin
+@require_http_methods(["POST"])
+@transaction.atomic
+def admin_expert_version_confirm_upload_view(request, version_id: int):
+    """服务端从存储拉取 ZIP、计算 SHA256、校验 manifest，写回版本行。
+
+    失败路径：删除已上传对象 + 写 publish log + 400/500 返回。
+    """
+    try:
+        version = ExpertVersion.objects.select_related('expert').get(pk=version_id)
+    except ExpertVersion.DoesNotExist:
+        return JsonResponse({'code': 404, 'message': '版本不存在'}, status=404)
+    if version.is_published:
+        return JsonResponse({'code': 400, 'message': '已发布版本不可重新确认上传'}, status=400)
+
+    payload, err = _parse_json(request)
+    if err:
+        return err
+    client_sha256 = (payload or {}).get('client_sha256', '').strip().lower()
+    client_size = (payload or {}).get('client_size')
+
+    object_key = _object_key_for(version.expert.slug, version.version)
+    storage = get_storage()
+    detail_log: dict = {'object_key': object_key}
+
+    # 1) 拉取 + 解析
+    try:
+        extracted = extract_manifest_from_storage(object_key)
+    except ManifestNotFound as e:
+        _cleanup(storage, object_key)
+        detail_log['error'] = f'manifest_missing: {e}'
+        _write_publish_log(
+            version.expert, ExpertPublishLog.ACTION_UPDATE,
+            _current_operator(request), version, detail_log,
+        )
+        return JsonResponse({'code': 400, 'message': f'ZIP 内缺少 manifest.json: {e}'}, status=400)
+    except ManifestInvalid as e:
+        _cleanup(storage, object_key)
+        detail_log['error'] = f'manifest_invalid: {e}'
+        _write_publish_log(
+            version.expert, ExpertPublishLog.ACTION_UPDATE,
+            _current_operator(request), version, detail_log,
+        )
+        return JsonResponse({'code': 400, 'message': f'manifest.json 不合法: {e}'}, status=400)
+    except (ObjectNotFound, StorageError) as e:
+        logger.error('extract_manifest_from_storage 失败: %s', e)
+        return JsonResponse({'code': 400, 'message': f'对象读取失败: {e}'}, status=400)
+
+    # 2) 一致性校验
+    try:
+        check_manifest_consistency(
+            extracted.manifest,
+            expected_slug=version.expert.slug,
+            expected_version=version.version,
+        )
+    except ManifestInvalid as e:
+        _cleanup(storage, object_key)
+        detail_log['error'] = f'manifest_inconsistent: {e}'
+        _write_publish_log(
+            version.expert, ExpertPublishLog.ACTION_UPDATE,
+            _current_operator(request), version, detail_log,
+        )
+        return JsonResponse({'code': 400, 'message': f'manifest 与 URL 不一致: {e}'}, status=400)
+
+    # 3) 与客户端声明的 SHA256 对比（若有）
+    if client_sha256 and client_sha256 != extracted.zip_sha256:
+        _cleanup(storage, object_key)
+        detail_log['error'] = 'sha256_mismatch'
+        detail_log['client_sha256'] = client_sha256
+        detail_log['server_sha256'] = extracted.zip_sha256
+        _write_publish_log(
+            version.expert, ExpertPublishLog.ACTION_UPDATE,
+            _current_operator(request), version, detail_log,
+        )
+        return JsonResponse({'code': 400, 'message': 'SHA256 与客户端声明值不一致'}, status=400)
+    if client_size is not None:
+        try:
+            if int(client_size) != extracted.zip_size:
+                _cleanup(storage, object_key)
+                detail_log['error'] = 'size_mismatch'
+                _write_publish_log(
+                    version.expert, ExpertPublishLog.ACTION_UPDATE,
+                    _current_operator(request), version, detail_log,
+                )
+                return JsonResponse({'code': 400, 'message': 'size 与客户端声明值不一致'}, status=400)
+        except (TypeError, ValueError):
+            return JsonResponse({'code': 400, 'message': 'client_size 必须为整数'}, status=400)
+
+    # 4) 落库
+    version.artifact_url = object_key
+    version.artifact_sha256 = extracted.zip_sha256
+    version.artifact_size = extracted.zip_size
+    version.manifest_json = extracted.manifest
+    version.save(update_fields=[
+        'artifact_url', 'artifact_sha256', 'artifact_size', 'manifest_json', 'updated_at',
+    ])
+    detail_log.update({
+        'sha256': extracted.zip_sha256,
+        'size': extracted.zip_size,
+        'manifest_ok': True,
+    })
+    _write_publish_log(
+        version.expert, ExpertPublishLog.ACTION_UPDATE,
+        _current_operator(request), version, detail_log,
+    )
+    _audit(
+        request,
+        OPERATION_CONFIRM_UPLOAD,
+        target=f'{version.expert.slug}@{version.version}',
+        detail=detail_log,
+    )
+    return JsonResponse({'code': 0, 'data': AdminExpertVersionSerializer(version).data})
+
+
+def _cleanup(storage, object_key: str) -> None:
+    """失败时清理 OSS 上脏对象。"""
+    try:
+        storage.delete_object(object_key)
+    except StorageError as e:  # noqa: BLE001
+        logger.warning('清理脏对象失败: %s', e)
+
+
+# ============================================================
+# Phase 3：公开 manifest / download
+# ============================================================
+@require_http_methods(["GET"])
+def public_expert_version_manifest_view(request, slug: str, version: str):
+    """返回指定版本的 manifest（仅已发布版本可见）。"""
+    try:
+        expert = Expert.objects.get(slug=slug, status=Expert.STATUS_PUBLISHED)
+    except Expert.DoesNotExist:
+        return JsonResponse({'code': 404, 'message': '专家不存在'}, status=404)
+    v = expert.versions.filter(version=version, is_published=True, is_active=True).first()
+    if not v:
+        return JsonResponse({'code': 404, 'message': '版本不存在或未发布'}, status=404)
+    if not v.manifest_json:
+        return JsonResponse({'code': 0, 'data': None, 'message': 'manifest 尚未填充'})
+
+    # 拼接 DB 已知元信息（DB 字段是 snake_case，manifest 自身是 camelCase）
+    data = dict(v.manifest_json)
+    data.setdefault('version', {}).update({
+        'name': v.version,
+        'artifactSha256': v.artifact_sha256,
+        'artifactSize': v.artifact_size,
+    })
+    data.setdefault('expert', {}).update({
+        'slug': expert.slug,
+        'name': expert.name,
+        'kind': expert.kind,
+        'category': expert.category.slug,
+        'defaultLaunchTarget': expert.default_launch_target,
+    })
+    _audit(request, OPERATION_FETCH_EXPERT_MANIFEST, target=f'{expert.slug}@{v.version}')
+    return JsonResponse({'code': 0, 'data': data})
+
+
+@require_http_methods(["POST"])
+def public_expert_version_download_view(request, slug: str, version: str):
+    """签发下载 URL + 写下载日志。
+
+    要求：
+      - expert 已发布
+      - 版本已发布且 active
+      - 返回 download_url（OSS 原生签名 URL + 审计 HMAC 参数）
+    """
+    try:
+        expert = Expert.objects.get(slug=slug, status=Expert.STATUS_PUBLISHED)
+    except Expert.DoesNotExist:
+        _record_download(slug=slug, version_name=version, client_id='', result=DOWNLOAD_RESULT_REJECTED, ip=None)
+        return JsonResponse({'code': 404, 'message': '专家不存在'}, status=404)
+    v = expert.versions.filter(version=version, is_published=True, is_active=True).first()
+    if not v:
+        _record_download(slug=slug, version_name=version, client_id='', result=DOWNLOAD_RESULT_REJECTED, ip=None)
+        return JsonResponse({'code': 404, 'message': '版本不存在或未发布'}, status=404)
+    if not v.artifact_url or not v.artifact_sha256:
+        _record_download(
+            expert=expert, version=v, client_id='',
+            result=DOWNLOAD_RESULT_REJECTED, ip=get_client_ip(request),
+        )
+        return JsonResponse({'code': 400, 'message': '版本尚未上传资源'}, status=400)
+
+    payload, err = _parse_json(request)
+    client_id = ''
+    if not err and isinstance(payload, dict):
+        client_id = (payload.get('client_id') or '').strip()[:128]
+
+    storage = get_storage()
+    try:
+        signed = storage.generate_download_url(
+            object_key=v.artifact_url,
+            ttl_seconds=settings_attr('EXPERT_DOWNLOAD_TTL_SECONDS', 600),
+            response_content_disposition=f'attachment; filename="{expert.slug}-{v.version}.zip"',
+        )
+    except StorageError as e:
+        logger.error('generate_download_url 失败: %s', e)
+        return JsonResponse({'code': 500, 'message': '下载 URL 签发失败'}, status=500)
+
+    # 审计 HMAC（与 OSS 签名 URL 并存）
+    hmac_sig = sign_download_payload(
+        slug=expert.slug, version=v.version, client_id=client_id,
+    )
+    from urllib.parse import urlencode
+    sep = '&' if '?' in signed.url else '?'
+    full_url = (
+        signed.url
+        + sep
+        + urlencode({
+            'hmac': hmac_sig.signature,
+            'hmac_exp': hmac_sig.expires_at,
+            'client_id': hmac_sig.client_id,
+        })
+    )
+
+    _record_download(
+        expert=expert, version=v, client_id=client_id,
+        result=DOWNLOAD_RESULT_GRANTED, ip=get_client_ip(request),
+    )
+    _audit(
+        request,
+        OPERATION_DOWNLOAD_EXPERT_VERSION,
+        target=f'{expert.slug}@{v.version}',
+        detail={'client_id': client_id, 'expires_at': hmac_sig.expires_at},
+    )
+    return JsonResponse({
+        'code': 0,
+        'data': {
+            'download_url': full_url,
+            'sha256': v.artifact_sha256,
+            'size': v.artifact_size,
+            'expires_at': hmac_sig.expires_at,
+            'signature_algorithm': SIGNATURE_ALGORITHM,
+        },
+    })
+
+
+def _record_download(
+    *,
+    slug: str = '',
+    version_name: str = '',
+    client_id: str,
+    result: str,
+    ip: str | None,
+    expert: Expert | None = None,
+    version: ExpertVersion | None = None,
+) -> None:
+    """写 ExpertDownloadLog；expert/version 缺失时按 slug 兜底解析。"""
+    if expert is None or version is None:
+        if not slug or not version_name:
+            return
+        try:
+            expert = Expert.objects.get(slug=slug)
+        except Expert.DoesNotExist:
+            return
+        version = expert.versions.filter(version=version_name).first()
+        if version is None:
+            return
+    ExpertDownloadLog.objects.create(
+        expert=expert,
+        version=version,
+        client_id=client_id or '',
+        download_ip=ip or None,
+        result=result,
+    )
+
+
+# ============================================================
+# 内部辅助（避免循环 import）
+# ============================================================
+def settings_attr(name: str, default):
+    """惰性读取 settings，避免模块加载时硬依赖未配置项。"""
+    from django.conf import settings as _s
+    return getattr(_s, name, default)

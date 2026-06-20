@@ -14,6 +14,18 @@ urlpatterns = [
     path('api/dashboard/', include('apps.dashboard_app.urls')),
 ]
 
+# 仅在 STORAGE_BACKEND=local 时挂载本地存储中转（dev/test）
+if getattr(settings, 'STORAGE_BACKEND', 'local') == 'local':
+    from apps.expert_app.local_storage import local_storage_object_view
+
+    urlpatterns += [
+        path(
+            'api/internal/local-storage/<path:object_key>',
+            local_storage_object_view,
+            name='local-storage-object',
+        ),
+    ]
+
 # 提供前端静态文件（css / js / assets / lib）
 # 使用 django.views.static.serve 而非 django.conf.urls.static.static，
 # 是因为后者在 DEBUG=False 时不会注册任何 URL，会导致 CSS/JS/图片全部 404。
