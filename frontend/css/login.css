@@ -1,0 +1,502 @@
+/* ========================================
+   login.css - 登录页面 v4.0
+   暖色渐变背景 + 靛紫主色调 + 微动效
+   修复登录页异常闪动 / 增加视觉层次
+   ======================================== */
+
+/* 登录页面容器 - 修复闪动：默认带 opacity transition */
+.login-page {
+    /* 关键修复：fixed 覆盖视口，脱离文档流，避免与 admin-layout 互相挤压 */
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-overlay);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #EEF2FF 0%, #F5F3FF 50%, #FDF2F8 100%);
+    padding: var(--spacing-md);
+    overflow: hidden;
+    /* 修复闪动核心：opacity + visibility 平滑过渡 */
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 280ms cubic-bezier(0.4, 0, 0.2, 1),
+                visibility 280ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.login-page.is-ready {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* admin-layout 也用 fixed 覆盖视口，确保与 login-page 不互相挤压 */
+.admin-layout {
+    /* 关键修复：固定定位覆盖整个视口 */
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    /* 平滑过渡，避免硬切 */
+    transition: opacity 280ms cubic-bezier(0.4, 0, 0.2, 1),
+                visibility 280ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* admin-layout 显示态 */
+.admin-layout.is-ready {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* 背景装饰球 - 增加慢速浮动动画 */
+.login-page::before {
+    content: '';
+    position: absolute;
+    width: 520px;
+    height: 520px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(99, 102, 241, 0.08) 0%, transparent 70%);
+    top: -160px;
+    right: -160px;
+    pointer-events: none;
+    animation: login-float-1 18s ease-in-out infinite;
+    will-change: transform;
+}
+
+.login-page::after {
+    content: '';
+    position: absolute;
+    width: 380px;
+    height: 380px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(139, 92, 246, 0.07) 0%, transparent 70%);
+    bottom: -120px;
+    left: -120px;
+    pointer-events: none;
+    animation: login-float-2 22s ease-in-out infinite;
+    will-change: transform;
+}
+
+/* 第三个装饰球 - 增加层次 */
+.login-page .login-deco-orb {
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(236, 72, 153, 0.05) 0%, transparent 70%);
+    top: 35%;
+    left: 12%;
+    pointer-events: none;
+    animation: login-float-3 26s ease-in-out infinite;
+    will-change: transform;
+}
+
+@keyframes login-float-1 {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(-30px, 40px) scale(1.05); }
+    66% { transform: translate(20px, -25px) scale(0.95); }
+}
+
+@keyframes login-float-2 {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(35px, -30px) scale(1.08); }
+    66% { transform: translate(-25px, 20px) scale(0.92); }
+}
+
+@keyframes login-float-3 {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(40px, -30px); }
+}
+
+/* 登录卡片 */
+.login-card {
+    width: var(--login-card-width);
+    max-width: 90vw;
+    background: var(--color-card-bg);
+    border-radius: var(--radius-2xl);
+    box-shadow:
+        0 1px 2px rgba(15, 23, 42, 0.04),
+        0 30px 60px rgba(15, 23, 42, 0.08),
+        0 8px 24px rgba(99, 102, 241, 0.06);
+    padding: 44px 40px 36px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    z-index: 1;
+    /* 卡片入场动画 */
+    animation: login-card-enter 600ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+}
+
+@keyframes login-card-enter {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* 品牌区 */
+.login-brand {
+    text-align: center;
+    margin-bottom: 32px;
+}
+
+.login-brand-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: var(--radius-2xl);
+    background: linear-gradient(135deg, #6366F1 0%, #8B5CF6 50%, #EC4899 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+    font-size: 22px;
+    font-weight: 700;
+    color: #FFFFFF;
+    /* 多层阴影：品牌光晕 + 立体感 */
+    box-shadow:
+        0 4px 16px rgba(99, 102, 241, 0.35),
+        0 0 0 6px rgba(99, 102, 241, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    position: relative;
+    animation: login-icon-pulse 3s ease-in-out infinite;
+}
+
+@keyframes login-icon-pulse {
+    0%, 100% {
+        box-shadow:
+            0 4px 16px rgba(99, 102, 241, 0.35),
+            0 0 0 6px rgba(99, 102, 241, 0.06),
+            inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    50% {
+        box-shadow:
+            0 4px 16px rgba(99, 102, 241, 0.35),
+            0 0 0 10px rgba(99, 102, 241, 0.10),
+            inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+}
+
+.login-brand-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--color-text-title);
+    letter-spacing: var(--letter-spacing-tight);
+    background: linear-gradient(135deg, #1E293B 0%, #475569 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.login-brand-subtitle {
+    font-size: var(--font-body);
+    color: var(--color-text-muted);
+    margin-top: 6px;
+}
+
+/* 登录表单 */
+.login-form {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* 表单组 */
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.form-label {
+    font-size: var(--font-caption);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-secondary);
+    letter-spacing: var(--letter-spacing-wide);
+    text-transform: uppercase;
+}
+
+/* 输入框容器（含图标前缀） */
+.login-input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.login-input-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--color-text-muted);
+    pointer-events: none;
+    z-index: 1;
+    transition: color var(--transition-base);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.login-input-icon svg {
+    width: 18px;
+    height: 18px;
+}
+
+.login-input-wrapper:focus-within .login-input-icon {
+    color: var(--color-primary);
+}
+
+/* 输入框 */
+.login-input {
+    width: 100%;
+    height: var(--input-height);
+    padding: 0 14px;
+    border: 1.5px solid var(--color-input-border);
+    border-radius: var(--radius-lg);
+    font-size: var(--font-body);
+    color: var(--color-text-title);
+    outline: none;
+    transition: border-color var(--transition-base),
+                box-shadow var(--transition-base),
+                background-color var(--transition-base);
+    background-color: var(--color-bg-page);
+}
+
+/* 带图标的输入框 - 调整 padding */
+.login-input.has-icon {
+    padding-left: 42px;
+}
+
+.login-input::placeholder {
+    color: var(--color-text-placeholder);
+}
+
+.login-input:hover {
+    border-color: rgba(99, 102, 241, 0.35);
+    background-color: var(--color-card-bg);
+}
+
+.login-input:focus {
+    border-color: var(--color-input-focus);
+    background-color: var(--color-card-bg);
+    box-shadow: var(--shadow-input-focus);
+}
+
+.login-input.error {
+    border-color: var(--color-error);
+    background-color: var(--color-card-bg);
+}
+
+.login-input.error:focus {
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12);
+}
+
+/* 密码输入框容器 */
+.password-input-wrapper {
+    position: relative;
+}
+
+.password-input-wrapper .login-input {
+    padding-right: 42px;
+}
+
+/* 密码切换按钮 - 增强反馈 */
+.password-toggle {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--color-text-muted);
+    padding: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-md);
+    transition: color var(--transition-fast),
+                background-color var(--transition-fast),
+                transform var(--transition-fast);
+}
+
+.password-toggle:hover {
+    color: var(--color-primary);
+    background-color: var(--color-primary-lighter);
+}
+
+.password-toggle:active {
+    transform: translateY(-50%) scale(0.9);
+}
+
+.password-toggle svg {
+    width: 18px;
+    height: 18px;
+}
+
+/* 切换图标显隐：仅显示当前需要的图标 */
+.password-toggle .icon-hide,
+.password-toggle .icon-show {
+    display: none;
+}
+
+.password-toggle .icon-hide { display: inline-flex; }
+.password-toggle.is-revealed .icon-hide { display: none; }
+.password-toggle.is-revealed .icon-show { display: inline-flex; }
+
+/* 错误提示 - fade-in + 抖动 */
+.login-error {
+    font-size: var(--font-caption);
+    color: var(--color-error);
+    min-height: 0;
+    max-height: 0;
+    opacity: 0;
+    text-align: center;
+    padding: 0 12px;
+    background: transparent;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    transition: max-height 280ms cubic-bezier(0.4, 0, 0.2, 1),
+                padding 280ms cubic-bezier(0.4, 0, 0.2, 1),
+                opacity 220ms ease,
+                background-color 280ms ease;
+}
+
+.login-error.visible {
+    max-height: 80px;
+    opacity: 1;
+    padding: 10px 12px;
+    background: var(--color-error-light);
+    border: 1px solid rgba(239, 68, 68, 0.20);
+    animation: login-shake 380ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+@keyframes login-shake {
+    10%, 90% { transform: translateX(-1px); }
+    20%, 80% { transform: translateX(2px); }
+    30%, 50%, 70% { transform: translateX(-4px); }
+    40%, 60% { transform: translateX(4px); }
+}
+
+/* 登录按钮 - 增强渐变 + spinner */
+.btn-login {
+    width: 100%;
+    height: 44px;
+    background: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%);
+    color: #FFFFFF;
+    border: none;
+    border-radius: var(--radius-pill);
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-semibold);
+    cursor: pointer;
+    transition: box-shadow var(--transition-base),
+                transform var(--transition-base),
+                opacity var(--transition-base);
+    margin-top: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-sm);
+    letter-spacing: var(--letter-spacing-wide);
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(99, 102, 241, 0.30);
+}
+
+.btn-login::before {
+    /* 按钮光泽扫光效果 */
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.25) 50%,
+        transparent 100%
+    );
+    transition: left 600ms ease;
+}
+
+.btn-login:hover {
+    box-shadow: 0 6px 18px rgba(99, 102, 241, 0.40);
+    transform: translateY(-1px);
+}
+
+.btn-login:hover::before {
+    left: 100%;
+}
+
+.btn-login:active {
+    transform: translateY(0) scale(0.99);
+}
+
+.btn-login:disabled {
+    opacity: 0.75;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: 0 2px 6px rgba(99, 102, 241, 0.20);
+}
+
+.btn-login:disabled::before {
+    display: none;
+}
+
+/* 登录加载 Spinner */
+.btn-login-spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.30);
+    border-top-color: #FFFFFF;
+    border-radius: var(--radius-full);
+    animation: login-spin 0.6s linear infinite;
+}
+
+@keyframes login-spin {
+    to { transform: rotate(360deg); }
+}
+
+/* 登录页脚 */
+.login-footer {
+    margin-top: 24px;
+    font-size: var(--font-caption);
+    color: var(--color-text-muted);
+    text-align: center;
+    letter-spacing: var(--letter-spacing-wide);
+}
+
+/* 响应式优化 */
+@media (max-width: 480px) {
+    .login-card {
+        padding: 36px 28px 28px;
+    }
+
+    .login-brand-icon {
+        width: 52px;
+        height: 52px;
+        font-size: 20px;
+    }
+
+    .login-brand-title {
+        font-size: 19px;
+    }
+}
+
+/* 减弱动画模式 */
+@media (prefers-reduced-motion: reduce) {
+    .login-card,
+    .login-brand-icon,
+    .login-page::before,
+    .login-page::after,
+    .login-page .login-deco-orb {
+        animation: none !important;
+    }
+
+    .login-page {
+        transition: none !important;
+    }
+}

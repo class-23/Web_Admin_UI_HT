@@ -1,0 +1,256 @@
+/* ========================================
+   device-version.css - 设备版本管理 v3.0
+   简洁表格 + 药丸操作按钮
+   ======================================== */
+
+/* 版本管理头部 */
+.version-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-md);
+    margin-bottom: var(--spacing-lg);
+}
+
+/* 添加版本按钮 - 靛紫渐变药丸 */
+.btn-add-version {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 20px;
+    background: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%);
+    color: #FFFFFF;
+    border: none;
+    border-radius: var(--radius-pill);
+    font-size: var(--font-body);
+    font-weight: var(--font-weight-medium);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    box-shadow: var(--shadow-btn);
+}
+
+.btn-add-version:hover {
+    box-shadow: var(--shadow-btn-hover);
+    transform: translateY(-1px);
+}
+
+.btn-add-version:active {
+    transform: translateY(0);
+}
+
+.btn-add-version svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* 版本列表表格 */
+.version-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.version-table thead {
+    background: var(--color-table-header-bg);
+}
+
+.version-table th {
+    text-align: left;
+    padding: 12px var(--spacing-md);
+    font-size: var(--font-caption);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-secondary);
+    border-bottom: 2px solid var(--color-table-border);
+    white-space: nowrap;
+}
+
+.version-table td {
+    padding: 14px var(--spacing-md);
+    border-bottom: 1px solid var(--color-table-border);
+    color: var(--color-text-body);
+    font-size: var(--font-body);
+}
+
+.version-table tbody tr {
+    transition: background var(--transition-fast);
+}
+
+.version-table tbody tr:hover {
+    background: var(--color-table-row-hover);
+}
+
+/* 版本号列 */
+.version-number {
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-title);
+    font-feature-settings: "tnum";
+    font-variant-numeric: tabular-nums;
+}
+
+/* 版本链接列 - 标签芯片样式 */
+.version-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    background: var(--color-tag-indigo-bg);
+    border: 1px solid rgba(99, 102, 241, 0.12);
+    border-radius: var(--radius-pill);
+    color: var(--color-tag-indigo-text);
+    text-decoration: none;
+    font-size: var(--font-caption);
+    font-weight: var(--font-weight-medium);
+    transition: all var(--transition-fast);
+    max-width: 100%;
+    box-sizing: border-box;
+    cursor: pointer;
+}
+
+.version-link:hover {
+    background: var(--color-primary);
+    color: #FFFFFF;
+    text-decoration: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 2px 8px rgba(99, 102, 241, 0.25);
+    transform: translateY(-1px);
+}
+
+.version-link:active {
+    transform: translateY(0);
+    box-shadow: 0 1px 4px rgba(99, 102, 241, 0.2);
+}
+
+.version-link-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    opacity: 0.7;
+    transition: transform var(--transition-fast), opacity var(--transition-fast);
+    flex-shrink: 0;
+}
+
+.version-link:hover .version-link-icon {
+    transform: translateX(3px) scale(1.1);
+    opacity: 1;
+}
+
+.version-link-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+}
+
+.version-link-cell {
+    max-width: 0;
+    overflow: visible;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* 版本描述列 */
+.version-desc {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--color-text-secondary);
+    font-size: var(--font-caption);
+    cursor: default;
+}
+
+/* 操作列 */
+.version-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    justify-content: flex-end;
+}
+
+/* 发布按钮 - 绿色药丸（未发布状态） */
+.btn-publish {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 16px;
+    background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+    color: #FFFFFF;
+    border: none;
+    border-radius: var(--radius-pill);
+    font-size: var(--font-caption);
+    font-weight: var(--font-weight-medium);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    box-shadow: 0 2px 6px rgba(16, 185, 129, 0.2);
+}
+
+.btn-publish:hover {
+    box-shadow: 0 3px 10px rgba(16, 185, 129, 0.3);
+}
+
+/* 已发布状态 - 蓝色药丸，可点击切换回未发布 */
+.btn-publish.published {
+    background: linear-gradient(135deg, #6366F1 0%, #4F46E5 100%);
+    box-shadow: 0 2px 6px rgba(99, 102, 241, 0.2);
+    cursor: pointer;
+    opacity: 1;
+}
+
+.btn-publish.published:hover {
+    box-shadow: 0 3px 10px rgba(99, 102, 241, 0.3);
+}
+
+/* 删除按钮 */
+.btn-delete-version {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 12px;
+    background: none;
+    border: 1px solid var(--color-error);
+    color: var(--color-error);
+    border-radius: var(--radius-pill);
+    font-size: var(--font-caption);
+    font-weight: var(--font-weight-medium);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.btn-delete-version:hover {
+    background: var(--color-error-light);
+}
+
+/* 添加版本模态框 */
+.add-version-modal .modal {
+    width: var(--modal-width);
+}
+
+/* 版本号输入框前缀 */
+.version-input-wrapper {
+    position: relative;
+}
+
+.version-prefix {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: var(--font-body);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-muted);
+    pointer-events: none;
+}
+
+.version-input-wrapper .input {
+    padding-left: 28px;
+}
+
+/* 添加版本底部操作 */
+.add-version-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--spacing-sm);
+    padding-top: var(--spacing-md);
+    border-top: 1px solid var(--color-border);
+}
