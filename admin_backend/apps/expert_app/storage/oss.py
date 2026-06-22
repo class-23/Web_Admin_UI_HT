@@ -137,3 +137,16 @@ class OssStorage:
         except Exception as e:  # noqa: BLE001
             logger.warning("OSS delete_object 失败: %s", e)
             raise StorageError(f"OSS delete_object 失败: {e}") from e
+
+    # -------- 非生产用：服务端直接 PUT --------
+    # 生产流程是"客户端 PUT 到签名 URL"，本方法仅供管理命令（seed / 运维脚本）使用。
+    # 大文件请走 generate_upload_url() 流程。
+    def put_object(self, object_key: str, body: bytes, content_type: str = 'application/octet-stream') -> None:
+        try:
+            import oss2
+            self.bucket.put_object(
+                object_key, body,
+                headers={'Content-Type': content_type},
+            )
+        except Exception as e:  # noqa: BLE001
+            raise StorageError(f"OSS put_object 失败: {e}") from e

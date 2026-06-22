@@ -26,6 +26,8 @@ urlpatterns = [
     path('admin/versions/<int:version_id>/confirm-upload/', views.admin_expert_version_confirm_upload_view, name='admin-expert-version-confirm-upload'),
 
     path('admin/<int:expert_id>/publish-logs/', views.admin_expert_publish_logs_view, name='admin-expert-publish-logs'),
+    path('admin/<int:expert_id>/team-members/', views.admin_expert_team_members_view, name='admin-expert-team-members'),
+    path('admin/team-members/<int:member_id>/', views.admin_expert_team_member_delete_view, name='admin-expert-team-member-delete'),
 
     # ---------- 公开端 ----------
     path('catalog/', views.public_catalog_view, name='public-catalog'),

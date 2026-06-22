@@ -38,6 +38,10 @@ window.Api = (function () {
                 return Promise.reject(new Error('服务器错误'));
             }
             return response.json();
+        }, function (networkErr) {
+            // 真正的网络错误（连接失败 / 超时 / CORS）
+            showToast('网络连接失败，请检查网络', 'error');
+            throw networkErr;
         }).then(function (result) {
             // 统一响应拦截
             if (result.code === 0) {
@@ -67,12 +71,6 @@ window.Api = (function () {
             } else {
                 return Promise.reject(new Error(result.message || '未知错误', result));
             }
-        }).catch(function (err) {
-            // 网络错误
-            if (err.message === 'Failed to fetch' || err.name === 'TypeError') {
-                showToast('网络连接失败，请检查网络', 'error');
-            }
-            throw err;
         });
     }
 
@@ -359,6 +357,73 @@ window.Api = (function () {
         return apiRequest('/api/experts/admin/' + expertId + '/publish-logs/');
     }
 
+    /**
+     * 申请上传 URL（Phase 3）
+     * @param {number} versionId - 版本 ID
+     * @returns {Promise<{upload_url, method, headers, object_key, expires_at}>}
+     */
+    function expertRequestUploadUrl(versionId) {
+        return apiRequest('/api/experts/admin/versions/' + versionId + '/upload-url/', {
+            method: 'POST',
+            body: JSON.stringify({})
+        });
+    }
+
+    /**
+     * 确认上传完成（Phase 3，触发服务端 SHA256 重算 + manifest 校验）
+     * @param {number} versionId - 版本 ID
+     * @param {object} data - { client_sha256, client_size }
+     * @returns {Promise<object>} 更新后的版本数据
+     */
+    function expertConfirmUpload(versionId, data) {
+        return apiRequest('/api/experts/admin/versions/' + versionId + '/confirm-upload/', {
+            method: 'POST',
+            body: JSON.stringify(data || {})
+        });
+    }
+
+    /**
+     * XHR PUT 上传 ZIP 到签名 URL（带进度回调）
+     * @param {string} url - 签名 URL
+     * @param {object} headers - 必须携带的请求头（来自 upload-url 响应）
+     * @param {Blob} blob - 文件 Blob
+     * @param {function} onProgress - 进度回调 (0-100)
+     * @returns {Promise<{status, responseText}>}
+     */
+    function xhrPutWithProgress(url, headers, blob, onProgress) {
+        return new Promise(function (resolve, reject) {
+            var xhr = new XMLHttpRequest();
+            xhr.open('PUT', url, true);
+            xhr.withCredentials = false;  // OSS 是跨域直传，不带 cookie
+            // Content-Type 必传，oss2 sign_url 把它算进签名里
+            if (headers && headers['Content-Type']) {
+                xhr.setRequestHeader('Content-Type', headers['Content-Type']);
+            }
+            if (headers) {
+                Object.keys(headers).forEach(function (k) {
+                    if (k !== 'Content-Type' && k.toLowerCase() !== 'content-type') {
+                        try { xhr.setRequestHeader(k, headers[k]); } catch (e) { /* ignore */ }
+                    }
+                });
+            }
+            xhr.upload.onprogress = function (e) {
+                if (e.lengthComputable && typeof onProgress === 'function') {
+                    onProgress(Math.round((e.loaded / e.total) * 100));
+                }
+            };
+            xhr.onload = function () {
+                if (xhr.status >= 200 && xhr.status < 300) {
+                    resolve({ status: xhr.status, responseText: xhr.responseText });
+                } else {
+                    reject(new Error('HTTP ' + xhr.status + ': ' + (xhr.responseText || '').slice(0, 300)));
+                }
+            };
+            xhr.onerror = function () { reject(new Error('网络错误：上传到对象存储失败')); };
+            xhr.onabort = function () { reject(new Error('ABORTED')); };
+            xhr.send(blob);
+        });
+    }
+
     // ==================== 仪表盘 API ====================
 
     /**
@@ -437,8 +502,12 @@ window.Api = (function () {
             updateVersion: expertUpdateVersion,
             publishVersion: expertPublishVersion,
             unpublishVersion: expertUnpublishVersion,
-            publishLogs: expertPublishLogs
+            publishLogs: expertPublishLogs,
+            requestUploadUrl: expertRequestUploadUrl,
+            confirmUpload: expertConfirmUpload
         },
+        // 内部工具：XHR 上传（带进度）
+        xhrPutWithProgress: xhrPutWithProgress,
         // 仪表盘
         getOverview: getOverview,
         getDeviceStatus: getDeviceStatus,

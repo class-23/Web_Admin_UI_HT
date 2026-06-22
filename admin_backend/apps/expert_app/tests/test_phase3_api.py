@@ -77,6 +77,7 @@ def _valid_manifest_bytes(slug: str = 'fullstack-architect', version: str = '1.0
     STORAGE_BACKEND='local',
     EXPERT_DOWNLOAD_SIGN_KEY='test-key-12345678901234567890',
     EXPERT_DOWNLOAD_TTL_SECONDS=600,
+    OSS_KEY_PREFIX='expert-packages/',
 )
 class UploadAndConfirmFlowTests(TestCase):
     def setUp(self) -> None:
@@ -297,6 +298,7 @@ class ObjectKeyPrefixTests(TestCase):
     STORAGE_BACKEND='local',
     EXPERT_DOWNLOAD_SIGN_KEY='test-key-12345678901234567890',
     EXPERT_DOWNLOAD_TTL_SECONDS=600,
+    OSS_KEY_PREFIX='expert-packages/',
 )
 class PublicDownloadAndManifestTests(TestCase):
     def setUp(self) -> None:

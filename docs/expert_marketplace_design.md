@@ -1,8 +1,8 @@
 # QuantClaw 专家系统与专家团云端管理设计
 
-> 版本：v1.1  
+> 版本：v1.2  
 > 更新时间：2026-06-20  
-> 状态：设计定稿（v1.1 增量：对象存储 + 下载签名 + 角色收敛），待实施
+> 状态：v1.1 设计定稿已落地，v1.2 同步落地后的 4 处偏差
 
 ### 修订记录
 
@@ -10,6 +10,7 @@
 |------|------|----------|
 | v1.0 | 2026-06-17 | 首版设计定稿 |
 | v1.1 | 2026-06-20 | 资源统一走阿里云 OSS（`oss2` SDK）；下载接口启用 HMAC 签名 URL；管理员收敛为单一 `is_staff` 角色；专家团成员版本独立 |
+| v1.2 | 2026-06-20 | v1.1 落地后的 4 处偏差回写：① `storage.py` 拆为 `storage/` 包；② 下载响应合并（`download_url + signed_oss_url` → 单个 `download_url`，OSS 原生签名 + HMAC 审计参数并存）；③ 新增 `OSS_KEY_PREFIX` 业务前缀；④ 新增 `EXPERT_PACKAGE_MAX_BYTES=100 MiB` |
 
 ---
 
@@ -443,21 +444,32 @@ expert-package.zip
 
 返回带 HMAC 签名的下载地址、校验信息和有效期。
 
-建议响应字段：
+> **v1.2 变更**：原设计同时返回 `download_url`（CDN 域名 + 业务签名）和 `signed_oss_url`（OSS 原生签名）两个字段。落地后**合并为单个 `download_url`**，结构为 OSS 原生签名 URL 之后追加审计 HMAC query 参数。客户端逻辑最简。
+
+响应字段：
 
 ```json
 {
   "code": 0,
   "data": {
-    "download_url": "https://cdn.example.com/expert-packages/fullstack-architect/1.0.0/expert-package.zip?Expires=1718700000&Signature=abc%3D",
-    "signed_oss_url": "https://<bucket>.<endpoint>/expert-packages/fullstack-architect/1.0.0/expert-package.zip?OSSAccessKeyId=...&Expires=...&Signature=...",
-    "sha256": "sha256-value",
+    "download_url": "https://<bucket>.<endpoint>/<OSS_KEY_PREFIX>fullstack-architect/1.0.0/expert-package.zip?Expires=...&Signature=...&OSSAccessKeyId=...&hmac=...&hmac_exp=...&client_id=...",
+    "sha256": "64位小写十六进制",
     "size": 123456,
-    "expires_at": "2026-06-17T12:00:00+08:00",
+    "expires_at": 1718700000,
     "signature_algorithm": "HMAC-SHA256"
   }
 }
 ```
+
+`download_url` query 参数说明：
+
+| 参数 | 来源 | 用途 |
+|------|------|------|
+| `Expires` / `Signature` / `OSSAccessKeyId` | OSS SDK 签发 | OSS 访问合法性 |
+| `response-content-disposition` | 服务端附加 | 控制下载时浏览器文件名（可选） |
+| `hmac` | 服务端 HMAC-SHA256 签发 | 审计用，base64 URL-safe 编码 |
+| `hmac_exp` | 服务端 unix 时间戳 | HMAC 有效期 |
+| `client_id` | 调用方在请求 body 提供（≤128 字符） | 透传到 `ExpertDownloadLog` |
 
 签名规则：
 
@@ -465,6 +477,7 @@ expert-package.zip
 - `signature = base64(HMAC_SHA256(EXPERT_DOWNLOAD_SIGN_KEY, signature_payload))`
 - 服务端在签发时同步写入 `ExpertDownloadLog`（`result=granted`）；校验失败或过期写 `rejected/expired`
 - 客户端使用 `download_url` 时建议附带 `client_id` 便于审计
+- 客户端**不强制**校验 HMAC 参数（OSS 签名已保证链路安全），HMAC 主要用于服务端审计与未来撤销
 
 ---
 
@@ -546,6 +559,9 @@ frontend/css/expert-management.css
 - 资源 URL 域名限制到 OSS Bucket 对应 endpoint 或配置的 `OSS_CDN_DOMAIN` 白名单
 - `artifact_sha256` 必填，服务端在 confirm-upload 阶段重新计算并与前端声明值校对
 - `manifest_json` 必须做 schema 校验，失败拒绝入库
+- **v1.2 新增**：单个 ZIP 包最大尺寸 `EXPERT_PACKAGE_MAX_BYTES=100 MiB`，超出拒绝上传
+- **v1.2 新增**：业务前缀 `OSS_KEY_PREFIX` 启动期强校验非空，禁止落到 bucket 根目录
+- **v1.2 新增**：OSS 模式下 `EXPERT_DOWNLOAD_SIGN_KEY` 拒绝使用默认占位值
 - OSS 凭据（AccessKey / Secret）只能通过环境变量或 Vault 注入，禁止硬编码或写入仓库
 
 ### 9.3 审计要求

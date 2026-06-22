@@ -45,6 +45,7 @@ from apps.expert_app.models import (
     ExpertCategory,
     ExpertDownloadLog,
     ExpertPublishLog,
+    ExpertTeamMember,
     ExpertVersion,
 )
 from apps.expert_app.permissions import require_admin
@@ -279,6 +280,77 @@ def admin_expert_versions_view(request, expert_id: int):
     serializer = AdminExpertVersionSerializer(versions, many=True)
     _audit(request, OPERATION_VIEW_EXPERT_VERSIONS, target=expert.slug)
     return JsonResponse({'code': 0, 'data': {'versions': serializer.data}})
+
+
+# ============================================================
+# 团队成员管理（Phase 3 增补：支持 wizard 流程）
+# ============================================================
+@require_admin
+@require_http_methods(["GET", "POST"])
+@transaction.atomic
+def admin_expert_team_members_view(request, expert_id: int):
+    """GET 列表 / POST 新增 — 仅对 kind=team 有效。"""
+    try:
+        team = Expert.objects.get(pk=expert_id)
+    except Expert.DoesNotExist:
+        return JsonResponse({'code': 404, 'message': '专家不存在'}, status=404)
+    if team.kind != Expert.KIND_TEAM:
+        return JsonResponse({'code': 400, 'message': '只有专家团可配置成员'}, status=400)
+
+    if request.method == 'GET':
+        members = ExpertTeamMember.objects.filter(team_expert=team).select_related('member_expert').order_by('sort_order')
+        return JsonResponse({'code': 0, 'data': {
+            'members': [{
+                'id': m.id,
+                'team_expert_id': m.team_expert_id,
+                'member_expert_id': m.member_expert_id,
+                'member_slug': m.member_expert.slug,
+                'member_name': m.member_expert.name,
+                'role_name': m.role_name,
+                'sort_order': m.sort_order,
+                'is_captain': m.is_captain,
+            } for m in members],
+        }})
+
+    # POST: 新增
+    payload, err = _parse_json(request)
+    if err:
+        return err
+    member_id = (payload or {}).get('member_expert_id')
+    if not member_id:
+        return JsonResponse({'code': 400, 'message': 'member_expert_id 必填'}, status=400)
+    try:
+        member = Expert.objects.get(pk=member_id)
+    except Expert.DoesNotExist:
+        return JsonResponse({'code': 404, 'message': '成员专家不存在'}, status=404)
+    if member.kind != Expert.KIND_EXPERT:
+        return JsonResponse({'code': 400, 'message': '成员必须是单专家'}, status=400)
+    obj, created = ExpertTeamMember.objects.get_or_create(
+        team_expert=team, member_expert=member,
+        defaults={
+            'role_name': (payload or {}).get('role_name', ''),
+            'sort_order': (payload or {}).get('sort_order', 99),
+            'is_captain': bool((payload or {}).get('is_captain', False)),
+        },
+    )
+    if not created:
+        for f in ('role_name', 'sort_order', 'is_captain'):
+            if f in (payload or {}):
+                setattr(obj, f, payload[f])
+        obj.save()
+    return JsonResponse({'code': 0, 'data': {'id': obj.id, 'created': created}})
+
+
+@require_admin
+@require_http_methods(["DELETE"])
+@transaction.atomic
+def admin_expert_team_member_delete_view(request, member_id: int):
+    try:
+        m = ExpertTeamMember.objects.get(pk=member_id)
+    except ExpertTeamMember.DoesNotExist:
+        return JsonResponse({'code': 404, 'message': '成员记录不存在'}, status=404)
+    m.delete()
+    return JsonResponse({'code': 0, 'data': {'deleted': True}})
 
 
 @require_admin

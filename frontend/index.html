@@ -212,7 +212,7 @@
                 </div>
             </div>
             <nav class="nav-list">
-                <div class="nav-item active" data-panel="users" data-title="用户管理">
+                <div class="nav-item active" data-page="users" data-title="用户管理">
                     <span class="nav-icon">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="20" height="20">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
@@ -220,7 +220,7 @@
                     </span>
                     <span>用户管理</span>
                 </div>
-                <div class="nav-item" data-panel="devices" data-title="设备版本管理">
+                <div class="nav-item" data-page="devices" data-title="设备版本管理">
                     <span class="nav-icon">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="20" height="20">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 3v1.5M12 3v1.5m3.75-1.5V3M8.25 21v-1.5M12 21v-1.5m3.75 1.5V21M3 8.25h1.5M3 12h1.5M3 16.5h1.5M21 8.25h-1.5M21 12h-1.5M21 16.5h-1.5M5.25 3.75h13.5A1.5 1.5 0 0120.25 5.25v13.5a1.5 1.5 0 01-1.5 1.5H5.25a1.5 1.5 0 01-1.5-1.5V5.25a1.5 1.5 0 011.5-1.5z" />
@@ -228,7 +228,7 @@
                     </span>
                     <span>设备版本管理</span>
                 </div>
-                <div class="nav-item" data-panel="dashboard" data-title="用户仪表盘">
+                <div class="nav-item" data-page="dashboard" data-title="用户仪表盘">
                     <span class="nav-icon">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="20" height="20">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
@@ -236,7 +236,7 @@
                     </span>
                     <span>用户仪表盘</span>
                 </div>
-                <div class="nav-item" data-panel="experts" data-title="专家系统">
+                <div class="nav-item" data-page="experts" data-title="专家系统">
                     <span class="nav-icon">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="20" height="20">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456zM16.894 20.567L16.5 21.75l-.394-1.183a2.25 2.25 0 00-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 001.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 001.423 1.423l1.183.394-1.183.394a2.25 2.25 0 00-1.423 1.423z" />
@@ -590,6 +590,10 @@
                                 </button>
                             </div>
                             <div class="expert-toolbar-right">
+                                <button class="btn-secondary" id="btn-design-wizard" style="margin-right:8px;" title="4 步向导式创建，适合非技术运营">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="14" height="14" style="vertical-align:middle;margin-right:4px;"><path stroke-linecap="round" stroke-linejoin="round" d="M9.53 16.122a3 3 0 00-5.78 1.128 2.25 2.25 0 01-2.4 2.245 4.5 4.5 0 008.4-2.245c0-.399-.078-.78-.22-1.128zm0 0a15.998 15.998 0 003.388-1.62m-5.043-.025a15.994 15.994 0 011.622-3.395m3.42 3.42a15.995 15.995 0 004.764-4.648l3.876-5.814a1.151 1.151 0 00-1.597-1.597L14.146 6.32a15.996 15.996 0 00-4.649 4.763m3.42 3.42a6.776 6.776 0 00-3.42-3.42"/></svg>
+                                    设计新专家
+                                </button>
                                 <button class="btn-add-expert" id="btn-add-expert">
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="16" height="16"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
                                     新建专家
@@ -855,6 +859,207 @@
             <div class="modal-footer">
                 <button class="btn btn-secondary" id="version-modal-cancel">取消</button>
                 <button class="btn btn-primary" id="version-modal-save">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================
+         专家系统 - 设计向导（4 步，给非技术运营用）
+         ============================================ -->
+    <div class="modal-overlay expert-modal" id="design-wizard-modal">
+        <div class="modal" style="width:780px;max-width:95vw;">
+            <div class="modal-header">
+                <div class="modal-title">设计新专家 / 专家团</div>
+                <button class="modal-close-btn" id="design-wizard-close" aria-label="关闭">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="20" height="20"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="wizard-steps" id="wizard-steps">
+                <div class="wizard-step" data-step="1">
+                    <div class="wizard-step-num">1</div>
+                    <div class="wizard-step-label">基本信息</div>
+                </div>
+                <div class="wizard-step-connector"></div>
+                <div class="wizard-step" data-step="2">
+                    <div class="wizard-step-num">2</div>
+                    <div class="wizard-step-label">启动配置</div>
+                </div>
+                <div class="wizard-step-connector"></div>
+                <div class="wizard-step" data-step="3">
+                    <div class="wizard-step-num">3</div>
+                    <div class="wizard-step-label">资源上传</div>
+                </div>
+                <div class="wizard-step-connector"></div>
+                <div class="wizard-step" data-step="4">
+                    <div class="wizard-step-num">4</div>
+                    <div class="wizard-step-label">预览发布</div>
+                </div>
+            </div>
+            <div class="modal-body wizard-body" id="wizard-body" style="min-height:380px;">
+                <div class="wizard-panel" data-panel="1">
+                    <div class="wizard-hint">先告诉我们这个专家的基本信息。带 <span class="required">*</span> 是必填。</div>
+                    <div class="form-row">
+                        <label class="form-label">类型 <span class="required">*</span></label>
+                        <div class="wizard-radio-group">
+                            <label class="wizard-radio">
+                                <input type="radio" name="wiz-kind" value="expert" checked>
+                                <span>单专家</span>
+                            </label>
+                            <label class="wizard-radio">
+                                <input type="radio" name="wiz-kind" value="team">
+                                <span>专家团</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <label class="form-label" for="wiz-name">名称 <span class="required">*</span></label>
+                        <input class="form-input" id="wiz-name" placeholder="如：全栈架构专家" maxlength="100">
+                        <div class="form-hint">客户端展示的友好名称</div>
+                    </div>
+                    <div class="form-row">
+                        <label class="form-label" for="wiz-slug">slug <span class="required">*</span></label>
+                        <div style="display:flex;gap:8px;">
+                            <input class="form-input" id="wiz-slug" placeholder="如：fullstack-architect" maxlength="100">
+                            <button type="button" class="btn btn-secondary" id="wiz-slug-auto" style="white-space:nowrap;">从名称生成</button>
+                        </div>
+                        <div class="form-hint">英文小写 + 数字 + 连字符；客户端按此标识定位专家</div>
+                    </div>
+                    <div class="form-row">
+                        <label class="form-label" for="wiz-category">分类 <span class="required">*</span></label>
+                        <select class="form-input" id="wiz-category"></select>
+                    </div>
+                    <div class="form-row">
+                        <label class="form-label" for="wiz-summary">简介</label>
+                        <input class="form-input" id="wiz-summary" placeholder="一句话说明（≤255 字符）" maxlength="255">
+                    </div>
+                    <div class="form-row">
+                        <label class="form-label" for="wiz-description">详细说明</label>
+                        <textarea class="form-input" id="wiz-description" rows="3" placeholder="详细介绍这个专家的能力范围"></textarea>
+                    </div>
+                </div>
+                <div class="wizard-panel" data-panel="2" style="display:none;">
+                    <div class="wizard-hint">告诉系统专家在客户端如何被启动，以及它属于哪一类内容。</div>
+                    <div class="form-row">
+                        <label class="form-label" for="wiz-launch-target">默认启动目标</label>
+                        <select class="form-input" id="wiz-launch-target">
+                            <option value="chat">chat — 聊天</option>
+                        </select>
+                        <div class="form-hint">客户端打开专家后默认进入哪种界面</div>
+                    </div>
+                    <div class="form-row">
+                        <label class="wizard-radio">
+                            <input type="checkbox" id="wiz-featured">
+                            <span>标记为精选（在客户端展示中突出显示）</span>
+                        </label>
+                    </div>
+                    <div class="form-row" id="wiz-team-section" style="display:none;">
+                        <label class="form-label">团队成员 <span class="required">*</span></label>
+                        <div class="form-hint" style="margin-bottom:8px;">勾选这个专家团包含哪些已有专家，右侧填角色名</div>
+                        <div id="wiz-team-members" class="wizard-team-list"></div>
+                    </div>
+                </div>
+                <div class="wizard-panel" data-panel="3" style="display:none;">
+                    <div class="wizard-hint">上传 ZIP 包（含 <code>manifest.json</code> + prompts / assets 等）。如还没有，可以稍后在管理端补传。</div>
+                    <div class="form-row">
+                        <label class="form-label" for="wiz-version">版本号 <span class="required">*</span></label>
+                        <input class="form-input" id="wiz-version" placeholder="1.0.0" value="1.0.0" maxlength="32">
+                    </div>
+                    <div class="form-row">
+                        <label class="form-label" for="wiz-release-notes">发布说明</label>
+                        <textarea class="form-input" id="wiz-release-notes" rows="2" placeholder="首版内容（占位英文 system prompt）"></textarea>
+                    </div>
+                    <div class="form-row">
+                        <label class="form-label">ZIP 包</label>
+                        <div class="upload-dropzone" id="wiz-upload-dropzone" style="padding:20px;">
+                            <input type="file" id="wiz-upload-file" accept=".zip,application/zip" style="display:none;">
+                            <div id="wiz-upload-empty">
+                                <div style="font-size:13px;color:var(--color-text-muted);">点击选择 .zip 文件（最大 100 MiB）</div>
+                            </div>
+                            <div id="wiz-upload-info" style="display:none;text-align:left;">
+                                <div><span class="label">文件：</span><span id="wiz-upload-name">—</span></div>
+                                <div><span class="label">大小：</span><span id="wiz-upload-size">—</span></div>
+                                <div><span class="label">SHA256：</span><code id="wiz-upload-sha" style="font-size:11px;word-break:break-all;">—</code></div>
+                            </div>
+                        </div>
+                        <div class="wizard-progress" id="wiz-upload-progress" style="display:none;margin-top:8px;">
+                            <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--color-text-muted);margin-bottom:4px;">
+                                <span id="wiz-upload-progress-label">准备中...</span>
+                                <span id="wiz-upload-progress-pct">0%</span>
+                            </div>
+                            <div style="height:4px;background:var(--color-bg-soft);border-radius:2px;overflow:hidden;">
+                                <div id="wiz-upload-progress-bar" style="height:100%;background:var(--color-primary);width:0%;transition:width 0.2s;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="wizard-panel" data-panel="4" style="display:none;">
+                    <div class="wizard-hint">确认信息无误后即可发布。发布后客户端立即可见。</div>
+                    <div class="wizard-summary" id="wiz-summary">
+                        <div class="wizard-summary-row"><span class="lbl">类型</span><span id="wiz-sum-kind">—</span></div>
+                        <div class="wizard-summary-row"><span class="lbl">名称</span><span id="wiz-sum-name">—</span></div>
+                        <div class="wizard-summary-row"><span class="lbl">slug</span><span id="wiz-sum-slug">—</span></div>
+                        <div class="wizard-summary-row"><span class="lbl">分类</span><span id="wiz-sum-category">—</span></div>
+                        <div class="wizard-summary-row"><span class="lbl">版本</span><span id="wiz-sum-version">—</span></div>
+                        <div class="wizard-summary-row"><span class="lbl">资源</span><span id="wiz-sum-artifact">未上传</span></div>
+                        <div class="wizard-summary-row" id="wiz-sum-team-row" style="display:none;"><span class="lbl">成员</span><span id="wiz-sum-team">—</span></div>
+                    </div>
+                    <div class="wizard-errors" id="wiz-errors" style="display:none;"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="wiz-prev" style="display:none;">上一步</button>
+                <div style="flex:1;"></div>
+                <button class="btn btn-secondary" id="wiz-cancel">取消</button>
+                <button class="btn btn-primary" id="wiz-next">下一步</button>
+                <button class="btn btn-primary" id="wiz-publish" style="display:none;">发布</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================
+         专家系统 - 资源上传模态框（Phase 3）
+         ============================================ -->
+    <div class="modal-overlay expert-modal" id="upload-modal">
+        <div class="modal" style="width:560px;">
+            <div class="modal-header">
+                <div class="modal-title" id="upload-modal-title">上传专家包</div>
+                <button class="modal-close-btn" id="upload-modal-close" aria-label="关闭">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="20" height="20"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="upload-meta" id="upload-meta" style="font-size:var(--font-body);color:var(--color-text-muted);margin-bottom:12px;"></div>
+
+                <div class="upload-dropzone" id="upload-dropzone">
+                    <input type="file" id="upload-file" accept=".zip,application/zip" style="display:none;">
+                    <div class="upload-dropzone-text" id="upload-dropzone-text">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="36" height="36" style="opacity:0.5;"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+                        <div style="margin-top:8px;">点击或拖拽 ZIP 文件到此处</div>
+                        <div style="font-size:12px;opacity:0.6;margin-top:4px;">最大 100 MiB</div>
+                    </div>
+                </div>
+
+                <div class="upload-info" id="upload-info" style="display:none;margin-top:12px;font-size:var(--font-body);">
+                    <div><span class="label">文件：</span><span id="upload-info-name">—</span></div>
+                    <div><span class="label">大小：</span><span id="upload-info-size">—</span></div>
+                    <div><span class="label">SHA256（本地计算）：</span><code id="upload-info-sha" style="font-size:11px;word-break:break-all;">—</code></div>
+                </div>
+
+                <div class="upload-progress" id="upload-progress" style="display:none;margin-top:12px;">
+                    <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--color-text-muted);margin-bottom:4px;">
+                        <span id="upload-progress-label">准备中...</span>
+                        <span id="upload-progress-pct">0%</span>
+                    </div>
+                    <div style="height:6px;background:var(--color-bg-soft);border-radius:3px;overflow:hidden;">
+                        <div id="upload-progress-bar" style="height:100%;background:var(--color-primary);width:0%;transition:width 0.2s;"></div>
+                    </div>
+                </div>
+
+                <div class="upload-log" id="upload-log" style="margin-top:12px;max-height:120px;overflow-y:auto;font-size:12px;color:var(--color-text-muted);background:var(--color-bg-soft);padding:8px;border-radius:4px;display:none;"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="upload-modal-cancel">关闭</button>
+                <button class="btn btn-primary" id="upload-modal-start" disabled>开始上传</button>
             </div>
         </div>
     </div>
@@ -1222,7 +1427,7 @@
             } else {
                 // 手动激活用户管理
                 document.querySelectorAll('.nav-item').forEach(function (item) { item.classList.remove('active'); });
-                var usersNav = document.querySelector('.nav-item[data-panel="users"]');
+                var usersNav = document.querySelector('.nav-item[data-page="users"]');
                 if (usersNav) usersNav.classList.add('active');
                 document.querySelectorAll('.content-panel').forEach(function (p) { p.classList.remove('active'); });
                 var panel = document.getElementById('panel-users');
@@ -1341,7 +1546,7 @@
                 document.querySelectorAll('.nav-item').forEach(function (item) {
                     item.classList.remove('active');
                 });
-                var navItem = document.querySelector('.nav-item[data-panel="' + panelId + '"]');
+                var navItem = document.querySelector('.nav-item[data-page="' + panelId + '"]');
                 if (navItem) navItem.classList.add('active');
 
                 // 更新标题
@@ -1414,7 +1619,7 @@
         // 导航点击事件
         document.querySelectorAll('.nav-item').forEach(function (item) {
             item.addEventListener('click', function () {
-                var panel = this.getAttribute('data-panel');
+                var panel = this.getAttribute('data-page');
                 window.Router.navigate(panel);
                 // 移动端关闭侧栏
                 closeSidebarMobile();
