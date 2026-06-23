@@ -193,7 +193,14 @@ def admin_expert_create_view(request):
             {'code': 400, 'message': '参数校验失败', 'errors': serializer.errors},
             status=400,
         )
-    expert = serializer.save()
+    try:
+        expert = serializer.save()
+    except Exception as e:
+        logger.error('创建专家失败: %s', e, exc_info=True)
+        return JsonResponse(
+            {'code': 500, 'message': f'创建失败: {e}'},
+            status=500,
+        )
     _write_publish_log(
         expert=expert,
         action=ExpertPublishLog.ACTION_CREATE,
@@ -852,6 +859,20 @@ def admin_expert_wizard_publish_view(request, expert_id: int):
     version.is_published = True
     version.published_at = timezone.now()
     version.save(update_fields=['is_published', 'published_at'])
+
+    # 保存资源 OSS key 到 expert 记录，供后续编辑复用
+    if icon_key:
+        expert.icon_url = icon_key
+    if cover_key:
+        expert.cover_url = cover_key
+    # ★★★ 关键修复：发布成功后更新专家状态 ★★★
+    expert.status = Expert.STATUS_PUBLISHED
+    update_fields = ['status']
+    if icon_key:
+        update_fields.append('icon_url')
+    if cover_key:
+        update_fields.append('cover_url')
+    expert.save(update_fields=update_fields)
 
     detail_log = {
         'object_key': object_key,

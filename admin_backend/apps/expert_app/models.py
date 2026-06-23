@@ -95,6 +95,8 @@ class Expert(models.Model):
     category = models.ForeignKey(
         ExpertCategory,
         on_delete=models.PROTECT,
+        null=True,
+        blank=True,
         related_name='experts',
         help_text='所属分类',
     )

@@ -120,9 +120,11 @@ window.ExpertManagement = (function () {
     // ============================================================
     function loadCategories() {
         return window.Api.experts.listCategories().then(function (data) {
-            state.categories = data.categories || [];
+            var cats = data.categories || [];
+            state.categories = cats;
             renderCategorySelect();
-        }).catch(function () { state.categories = []; });
+            return cats;
+        }).catch(function () { state.categories = []; return []; });
     }
 
     function loadExperts() {
@@ -563,6 +565,8 @@ window.ExpertManagement = (function () {
     // ============================================================
     // 编辑 modal 暂存的"新资源"：{ file, objectKey, uploaded }
     var _editAsset = { icon: null, cover: null };
+    // 编辑 modal 暂存的当前 expert 对象
+    var _editState = { expert: null };
 
     function openExpertModal(expertId) {
         var modal = document.getElementById('expert-modal');
@@ -574,8 +578,10 @@ window.ExpertManagement = (function () {
         document.getElementById('expert-form-errors').innerHTML = '';
         _editAsset.icon = null;
         _editAsset.cover = null;
-        // 复位上传卡片
+        // 复位上传卡片（清除 file input 残留 + 重置 UI）
         ['icon', 'cover'].forEach(function (p) {
+            var fi = document.getElementById('edit-' + p + '-file');
+            if (fi) fi.value = '';
             var emptyEl = document.getElementById('edit-' + p + '-empty');
             var previewEl = document.getElementById('edit-' + p + '-preview');
             if (emptyEl) emptyEl.style.display = '';
@@ -586,18 +592,12 @@ window.ExpertManagement = (function () {
 
         if (expertId) {
             title.textContent = '编辑专家';
-            // 拉详情 + 拉最新版本（含 system_prompt 提示词）
             Promise.all([
                 window.Api.experts.get(expertId),
                 window.Api.experts.listVersions(expertId),
             ]).then(function (results) {
                 var e = results[0];
                 var versions = (results[1] && results[1].versions) || [];
-                var latest = versions[0] || null;
-                var systemPrompt = '';
-                if (latest && latest.manifest_json) {
-                    systemPrompt = '(system_prompt 在 OSS 包的 prompts/system.md 中，请到详情抽屉查看)';
-                }
                 form.querySelector('[name=id]').value = e.id;
                 form.querySelector('[name=slug]').value = e.slug;
                 form.querySelector('[name=name]').value = e.name;
@@ -607,24 +607,32 @@ window.ExpertManagement = (function () {
                 form.querySelector('[name=description]').value = e.description || '';
                 form.querySelector('[name=default_launch_target]').value = e.default_launch_target || 'chat';
                 form.querySelector('[name=is_featured]').checked = !!e.is_featured;
-                form.querySelector('[name=system_prompt]').value = systemPrompt;
-                // 显示已有 icon/cover
-                if (e.icon_url) {
-                    var imgEl = document.getElementById('edit-icon-img');
-                    var emptyEl = document.getElementById('edit-icon-empty');
-                    var previewEl = document.getElementById('edit-icon-preview');
-                    if (imgEl) imgEl.src = e.icon_url;
-                    if (emptyEl) emptyEl.style.display = 'none';
-                    if (previewEl) previewEl.style.display = '';
+                var ta = form.querySelector('[name=system_prompt]');
+                if (ta) {
+                    ta.value = '';
+                    ta.placeholder = '填写新的系统提示词以创建新版本（留空则不更新）';
                 }
-                if (e.cover_url) {
-                    var imgEl = document.getElementById('edit-cover-img');
-                    var emptyEl = document.getElementById('edit-cover-empty');
-                    var previewEl = document.getElementById('edit-cover-preview');
-                    if (imgEl) imgEl.src = e.cover_url;
-                    if (emptyEl) emptyEl.style.display = 'none';
+                // 显示已有 icon/cover（OSS key 不能直接用作 img src，加判断）
+                ['icon', 'cover'].forEach(function (purpose) {
+                    var url = e[purpose + '_url'];
+                    if (!url) return;
+                    var previewEl = document.getElementById('edit-' + purpose + '-preview');
+                    var emptyEl = document.getElementById('edit-' + purpose + '-empty');
                     if (previewEl) previewEl.style.display = '';
-                }
+                    if (emptyEl) emptyEl.style.display = 'none';
+                    var imgEl = document.getElementById('edit-' + purpose + '-img');
+                    var nameEl = document.getElementById('edit-' + purpose + '-name');
+                    if (/^https?:\/\//.test(url)) {
+                        if (imgEl) imgEl.src = url;
+                        if (nameEl) nameEl.textContent = '已有资源';
+                    } else {
+                        // OSS object key → 清除 src 避免 404 错误
+                        if (imgEl) { imgEl.src = ''; imgEl.style.display = 'none'; }
+                        if (nameEl) nameEl.textContent = '已有资源（已上传）';
+                    }
+                });
+                // 保存当前 expert 数据以便 submit 时使用 icon_url/cover_url
+                _editState.expert = e;
                 toggleKindFields();
                 (e.team_members || []).forEach(function (m) {
                     addTeamMemberRow(m.member_expert, m.role_name, m.sort_order, m.is_captain);
@@ -633,6 +641,7 @@ window.ExpertManagement = (function () {
         } else {
             title.textContent = '新建专家';
             form.querySelector('[name=id]').value = '';
+            _editState.expert = null;
             toggleKindFields();
         }
         modal.classList.add('active');
@@ -705,14 +714,23 @@ window.ExpertManagement = (function () {
         var asset = _editAsset[purpose];
         if (!asset || !asset.file) return Promise.resolve(null);
         if (asset.uploaded) return Promise.resolve(asset.objectKey);
+        var objectKey;
         return window.Api.experts.assetUploadUrl(expertId, purpose, asset.file.type || 'image/png')
             .then(function (sign) {
                 asset.objectKey = sign.object_key;
+                objectKey = sign.object_key;
                 return window.Api.xhrPutWithProgress(sign.upload_url, sign.headers, asset.file, null);
             })
             .then(function () {
                 asset.uploaded = true;
-                return asset.objectKey;
+                // 上传成功后立即持久化 OSS key 到 expert 记录
+                var field = purpose === 'icon' ? 'icon_url' : 'cover_url';
+                var updatePayload = {};
+                updatePayload[field] = objectKey;
+                return window.Api.experts.update(expertId, updatePayload);
+            })
+            .then(function () {
+                return objectKey;
             });
     }
 
@@ -734,7 +752,7 @@ window.ExpertManagement = (function () {
             slug: form.querySelector('[name=slug]').value.trim(),
             name: form.querySelector('[name=name]').value.trim(),
             kind: kind,
-            category: parseInt(form.querySelector('[name=category]').value, 10),
+            category: parseInt(form.querySelector('[name=category]').value, 10) || null,
             summary: form.querySelector('[name=summary]').value.trim(),
             description: form.querySelector('[name=description]').value.trim(),
             default_launch_target: form.querySelector('[name=default_launch_target]').value.trim() || 'chat',
@@ -753,78 +771,112 @@ window.ExpertManagement = (function () {
         }
 
         var saveBtn = document.getElementById('expert-modal-save');
+        var errorsBox = document.getElementById('expert-form-errors');
         saveBtn.disabled = true;
         saveBtn.textContent = '保存中...';
+        errorsBox.style.display = 'none';
+        errorsBox.innerHTML = '';
 
-        // 第一步：保存元数据
-        var p = id
+        // 编译即将使用的 system_prompt & 新资源
+        var sysPrompt = (form.querySelector('[name=system_prompt]') || {}).value || '';
+        sysPrompt = sysPrompt.trim();
+        var hasNewIcon = !!_editAsset.icon;
+        var hasNewCover = !!_editAsset.cover;
+        // 版控所需字段：新增资源 OR 已有记录中的 OSS key
+        var cachedExpert = _editState.expert || {};
+        var hasIcon = hasNewIcon || !!cachedExpert.icon_url;
+        var hasCover = hasNewCover || !!cachedExpert.cover_url;
+
+        // ---- 阶段 A：保存元数据（总是执行）----
+        var metaPromise = id
             ? window.Api.experts.update(id, payload)
             : window.Api.experts.create(payload);
 
-        p.then(function (saved) {
-            var expertId = id || (saved && saved.id) || state.experts.find(function (x) { return x.slug === payload.slug; }).id;
-            // 第二步：检查是否需要发新版本（编辑时改动 system_prompt/icon/cover）
-            var sysPrompt = form.querySelector('[name=system_prompt]').value.trim();
-            var realSysPrompt = sysPrompt && !sysPrompt.startsWith('(') ? sysPrompt : '';
-            var hasAssetChange = _editAsset.icon || _editAsset.cover;
-            if (id && (realSysPrompt || hasAssetChange)) {
+        metaPromise.then(function (saved) {
+            var expertId = id || (saved && saved.id);
+            showToast('基本信息已保存', 'success');
+
+            // ---- 阶段 B：有内容变更时尝试创建新版本 ----
+            if (sysPrompt || hasNewIcon || hasNewCover) {
+                // 编辑才有意义（新建专家走 wizard）
+                if (!id) {
+                    return loadExperts();
+                }
+                // 版控前置校验
+                if (!sysPrompt) {
+                    errorsBox.style.display = '';
+                    errorsBox.innerHTML = '请填写系统提示词以发布新版本';
+                    return loadExperts();
+                }
+                if (!hasIcon || !hasCover) {
+                    var missingParts = [];
+                    if (!hasIcon) missingParts.push('图标');
+                    if (!hasCover) missingParts.push('封面');
+                    errorsBox.style.display = '';
+                    errorsBox.innerHTML = '缺少' + missingParts.join('和') + '，请在编辑弹窗中上传后再保存，以发布新版本';
+                    return loadExperts();
+                }
+
                 // 上传新资源（如果有）
                 var iconKey = null, coverKey = null;
                 var uploadChain = Promise.resolve();
-                if (_editAsset.icon) {
+                if (hasNewIcon) {
                     uploadChain = uploadChain.then(function () {
                         return _editUploadAsset(expertId, 'icon');
                     }).then(function (k) { iconKey = k; });
                 }
-                if (_editAsset.cover) {
+                if (hasNewCover) {
                     uploadChain = uploadChain.then(function () {
                         return _editUploadAsset(expertId, 'cover');
                     }).then(function (k) { coverKey = k; });
                 }
-                return uploadChain.then(function () {
-                    return window.Api.experts.listVersions(expertId);
-                }).then(function (versionsResp) {
-                    var versions = (versionsResp && versionsResp.versions) || [];
-                    var versionName = _nextPatchVersion(versions);
-                    var expert = state.experts.find(function (x) { return x.id === expertId; }) || {};
-                    var fallbackIcon = expert.icon_url || '';
-                    var fallbackCover = expert.cover_url || '';
-                    var realIconKey = iconKey || fallbackIcon;
-                    var realCoverKey = coverKey || fallbackCover;
-                    var releaseNotes = (realSysPrompt ? '更新系统提示词' : '') +
-                                       (iconKey ? (realSysPrompt ? '、' : '') + '更新图标' : '') +
-                                       (coverKey ? ((realSysPrompt || iconKey) ? '、' : '') + '更新封面' : '');
-                    // 注意：用户没填 system_prompt 时不要重打（避免覆盖现有提示词）
-                    if (!realSysPrompt && !iconKey && !coverKey) return null;
-                    return window.Api.experts.wizardPublish(expertId, {
-                        version: versionName,
-                        system_prompt: realSysPrompt || (latestSystemPrompt(versions) || ''),
-                        release_notes: releaseNotes || '小修订',
-                        icon_asset_key: realIconKey,
-                        cover_asset_key: realCoverKey,
-                        starter_prompts: [],
-                        default_skills: [],
+
+                // 再次拉取最新 expert 数据（图标 key 可能在 A 阶段就被持久化了）
+                var reFetchPromise = window.Api.experts.get(expertId).then(function (latestE) {
+                    return uploadChain.then(function () {
+                        var finalIcon = iconKey || latestE.icon_url || '';
+                        var finalCover = coverKey || latestE.cover_url || '';
+                        var releaseNotes = (sysPrompt ? '更新系统提示词' : '') +
+                            (iconKey ? (sysPrompt ? '、' : '') + '更新图标' : '') +
+                            (coverKey ? ((sysPrompt || iconKey) ? '、' : '') + '更新封面' : '');
+                        if (!releaseNotes) releaseNotes = '小修订';
+                        return window.Api.experts.listVersions(expertId).then(function (versionsResp) {
+                            var versions = (versionsResp && versionsResp.versions) || [];
+                            var verName = _nextPatchVersion(versions);
+                            return window.Api.experts.wizardPublish(expertId, {
+                                version: verName,
+                                system_prompt: sysPrompt,
+                                release_notes: releaseNotes,
+                                icon_asset_key: finalIcon,
+                                cover_asset_key: finalCover,
+                                starter_prompts: [],
+                                default_skills: [],
+                            });
+                        });
                     });
                 });
+
+                return reFetchPromise.then(function () {
+                    showToast('版本已发布', 'success');
+                    closeExpertModal();
+                }).catch(function (e) {
+                    // 版本创建失败，但元数据已保存
+                    var msg = (e && e.message) ? e.message : String(e);
+                    if (window.console) console.error('[submitExpertForm] 版本创建失败:', msg);
+                    showToast('基本信息已保存，但版本创建失败: ' + msg, 'warning');
+                    // 不关闭 modal，让用户修正
+                });
             }
-        }).then(function () {
-            showToast(id ? '专家已更新' : '专家已创建', 'success');
+            // 没有需要版本化的内容变更 → 关闭
             closeExpertModal();
-            return loadExperts();
         }).catch(function (err) {
-            var box = document.getElementById('expert-form-errors');
-            box.style.display = '';
-            box.innerHTML = (err && err.message) || '保存失败';
+            errorsBox.style.display = '';
+            errorsBox.innerHTML = (err && err.message) || '保存失败';
         }).then(function () {
             saveBtn.disabled = false;
             saveBtn.textContent = '保存';
+            return loadExperts();
         });
-    }
-
-    function latestSystemPrompt(versions) {
-        // 现有版本里拿不到 system_prompt（它在 OSS zip 内）
-        // 简单处理：让用户重新填，避免出错
-        return '';
     }
 
     function archiveExpert(id) {
@@ -1250,11 +1302,11 @@ window.ExpertManagement = (function () {
 
     function _slugify(s) {
         if (!s) return '';
-        return String(s).toLowerCase()
-            .replace(/[\s\u3000]+/g, '-')           // 空白 → -
-            .replace(/[^a-z0-9_\-]/g, '')           // 保留 a-z 0-9 _ -
-            .replace(/^-+|-+$/g, '')                // 去首尾 -
-            .substring(0, 100);
+        // 尽量从名称中提取拉丁字符、数字作为 slug 基础
+        var alnum = String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+        if (alnum && alnum.length >= 1) return alnum.substring(0, 100);
+        // 纯中文/emoji 等 → 无法自动生成有意义的 slug → 留空让用户填写
+        return '';
     }
 
     function openDesignWizard() {
@@ -1279,6 +1331,15 @@ window.ExpertManagement = (function () {
             // 隐藏进度条
             var p = document.getElementById('wiz-upload-progress');
             if (p) p.style.display = 'none';
+            // 重置上传卡片 UI
+            ['icon', 'cover'].forEach(function (p) {
+                var fi = document.getElementById('wiz-' + p + '-file');
+                if (fi) fi.value = '';
+                var emptyEl = document.getElementById('wiz-' + p + '-empty');
+                var previewEl = document.getElementById('wiz-' + p + '-preview');
+                if (emptyEl) emptyEl.style.display = '';
+                if (previewEl) previewEl.style.display = 'none';
+            });
             _wizPopulateCategories();
             _wizRenderTeamMembers();
             _wizShowStep(1);
@@ -1459,7 +1520,7 @@ window.ExpertManagement = (function () {
         var d = wizardState.data;
         var payload = {
             slug: d.slug, name: d.name, kind: d.kind,
-            category: parseInt(d.category, 10) || 0,
+            category: parseInt(d.category, 10) || null,
             summary: d.summary, description: d.description,
             default_launch_target: d.launch_target,
             is_featured: d.is_featured,
@@ -1553,11 +1614,13 @@ window.ExpertManagement = (function () {
         if (!asset || !asset.file) return Promise.reject(new Error('请先选择' + (purpose === 'icon' ? '图标' : '封面')));
         if (asset.uploaded) return Promise.resolve(asset.objectKey);
 
+        var objectKey;
         return window.Api.experts.assetUploadUrl(
             wizardState.createdExpertId, purpose, asset.file.type || 'image/png'
         ).then(function (sign) {
             // 把后端返回的 object_key 存到 asset
             asset.objectKey = sign.object_key;
+            objectKey = sign.object_key;
             _wizSetProgress('上传' + (purpose === 'icon' ? '图标' : '封面') + '...', 5);
             return window.Api.xhrPutWithProgress(
                 sign.upload_url, sign.headers, asset.file,
@@ -1565,7 +1628,14 @@ window.ExpertManagement = (function () {
             );
         }).then(function () {
             asset.uploaded = true;
-            return asset.objectKey;
+            // ★★★ 关键修复：上传后立即将 OSS key 持久化到 expert 记录 ★★★
+            // 这样即使向导中途关闭，编辑时也能复用已有图标/封面 OSS key
+            var field = purpose === 'icon' ? 'icon_url' : 'cover_url';
+            var updatePayload = {};
+            updatePayload[field] = objectKey;
+            return window.Api.experts.update(wizardState.createdExpertId, updatePayload);
+        }).then(function () {
+            return objectKey;
         });
     }
 
