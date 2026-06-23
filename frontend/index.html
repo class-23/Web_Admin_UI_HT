@@ -1522,7 +1522,7 @@
         'use strict';
 
         var currentPanel = null;
-        var validPanels = ['users', 'devices', 'dashboard'];
+        var validPanels = ['users', 'devices', 'dashboard', 'experts'];
 
         function getPanelFromHash() {
             var hash = window.location.hash;
@@ -1606,6 +1606,8 @@
                     window.DeviceVersion.loadVersions();
                 } else if (panelId === 'dashboard' && window.Dashboard) {
                     window.Dashboard.loadAll();
+                } else if (panelId === 'experts' && window.ExpertManagement) {
+                    window.ExpertManagement.init();
                 }
             },
 

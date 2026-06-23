@@ -999,9 +999,7 @@ window.ExpertManagement = (function () {
             }
             openExpertModal();
         });
-        document.getElementById('btn-add-version-from-list').addEventListener('click', function () {
-            showToast('请在详情抽屉中为指定专家创建版本', 'info');
-        });
+        // btn-add-version-from-list 已移除，版本管理通过抽屉操作
 
         // 抽屉关闭
         document.getElementById('expert-drawer-overlay').addEventListener('click', closeDrawer);
