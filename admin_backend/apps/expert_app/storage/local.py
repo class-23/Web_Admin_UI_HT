@@ -134,7 +134,7 @@ class LocalStorage:
             raise StorageError(f"delete_object 失败: {e}") from e
 
     # -------- 内部写 --------
-    def put_object(self, object_key: str, body: bytes) -> None:
+    def put_object(self, object_key: str, body: bytes, content_type: str = 'application/octet-stream') -> None:
         """仅供 local-storage 中转 view 调用：原子写入。"""
         p = self._abs_path(object_key)
         p.parent.mkdir(parents=True, exist_ok=True)

@@ -169,3 +169,45 @@ def check_manifest_consistency(
         raise ManifestInvalid(
             f"manifest.version.name={version.get('name')!r} 与 URL version={expected_version!r} 不一致"
         )
+
+
+# ============================================================
+# 服务端从 Expert 模型自动构建 manifest（向导发布用）
+# ============================================================
+def build_manifest_from_expert(
+    *,
+    expert,
+    version_name: str,
+    icon_path: str,
+    cover_path: str,
+    starter_prompts: list[str] | None = None,
+    default_skills: list[str] | None = None,
+) -> dict:
+    """从 Expert ORM 实例构建一份 manifest.json（不再走 schema 校验，因为
+    sha256/size 由后端在打包时计算，调用方在打包完成后无需再 validate）。
+
+    返回结构与 schema 完全一致（除了 version.artifactSha256/Size 占位为 0，
+    由调用方覆盖）。
+    """
+    return {
+        'expert': {
+            'slug': expert.slug,
+            'name': expert.name,
+            'kind': expert.kind,
+            'category': expert.category.slug,
+            'summary': expert.summary or '',
+            'defaultLaunchTarget': expert.default_launch_target or 'chat',
+        },
+        'version': {
+            'name': version_name,
+            'artifactSha256': '',  # 占位 - 调用方在打包后回填
+            'artifactSize': 0,
+        },
+        'profileTemplate': {
+            'displayName': expert.name,
+            'systemPromptPath': 'prompts/system.md',
+            'avatarPath': icon_path,
+            'starterPrompts': list(starter_prompts or []),
+            'defaultSkills': list(default_skills or []),
+        },
+    }

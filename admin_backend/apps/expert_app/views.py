@@ -721,6 +721,215 @@ def _cleanup(storage, object_key: str) -> None:
 
 
 # ============================================================
+# Phase 4: 向导一键发布（前端不打包）
+# ============================================================
+import hashlib
+import io as _io
+import zipfile as _zipfile
+
+from apps.expert_app.manifest import build_manifest_from_expert  # type: ignore  # noqa: E402
+from apps.expert_app.storage import get_storage as _get_storage  # type: ignore  # noqa: E402
+
+
+@require_admin
+@require_http_methods(["POST"])
+@transaction.atomic
+def admin_expert_wizard_publish_view(request, expert_id: int):
+    """向导一键发布。
+
+    接收前端 form 字段：
+      - version              (str, semver)
+      - system_prompt        (str, content of prompts/system.md)
+      - release_notes        (str, optional)
+      - icon_asset_key       (str, OSS object_key of uploaded icon, optional)
+      - cover_asset_key      (str, OSS object_key of uploaded cover, optional)
+      - starter_prompts      (list[str], optional)
+      - default_skills       (list[str], optional)
+
+    服务端自动：
+      1. 构造 manifest.json
+      2. 从 OSS 拉取 icon/cover 作为 assets/
+      3. 用 zipfile 打包 → 计算 sha256/size
+      4. 落 OSS
+      5. 创建 ExpertVersion → publish
+    """
+    payload, err = _parse_json(request)
+    if err:
+        return err
+    if not payload:
+        return JsonResponse({'code': 400, 'message': '请求体为空'}, status=400)
+
+    try:
+        expert = (
+            Expert.objects.select_related('category')
+            .get(pk=expert_id)
+        )
+    except Expert.DoesNotExist:
+        return JsonResponse({'code': 404, 'message': '专家不存在'}, status=404)
+
+    version_name = (payload.get('version') or '').strip()
+    system_prompt = payload.get('system_prompt') or ''
+    release_notes = payload.get('release_notes') or ''
+    icon_key = (payload.get('icon_asset_key') or '').strip()
+    cover_key = (payload.get('cover_asset_key') or '').strip()
+    starter_prompts = payload.get('starter_prompts') or []
+    default_skills = payload.get('default_skills') or []
+
+    if not version_name:
+        return JsonResponse({'code': 400, 'message': '版本号必填'}, status=400)
+    if not system_prompt.strip():
+        return JsonResponse({'code': 400, 'message': 'system_prompt 必填'}, status=400)
+    if not icon_key:
+        return JsonResponse({'code': 400, 'message': '图标必传'}, status=400)
+    if not cover_key:
+        return JsonResponse({'code': 400, 'message': '封面必传'}, status=400)
+
+    if expert.versions.filter(version=version_name).exists():
+        return JsonResponse(
+            {'code': 400, 'message': f'版本 {version_name} 已存在'},
+            status=400,
+        )
+
+    storage = _get_storage()
+    assets: dict[str, bytes] = {}
+    try:
+        assets['assets/icon.png'] = storage.get_object_bytes(icon_key)
+        assets['assets/cover.png'] = storage.get_object_bytes(cover_key)
+    except ObjectNotFound as e:
+        return JsonResponse(
+            {'code': 400, 'message': f'资源文件缺失: {e}'}, status=400,
+        )
+    except StorageError as e:
+        logger.error('拉取 wizard 资源失败: %s', e)
+        return JsonResponse(
+            {'code': 500, 'message': '资源拉取失败'}, status=500,
+        )
+
+    # 构造 manifest
+    manifest = build_manifest_from_expert(
+        expert=expert,
+        version_name=version_name,
+        icon_path='assets/icon.png',
+        cover_path='assets/cover.png',
+        starter_prompts=starter_prompts,
+        default_skills=default_skills,
+    )
+    manifest['version']['releaseNotes'] = release_notes
+    manifest_bytes = json.dumps(manifest, ensure_ascii=False, indent=2).encode('utf-8')
+
+    # 打包
+    zip_buffer = _io.BytesIO()
+    with _zipfile.ZipFile(zip_buffer, 'w', _zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr('manifest.json', manifest_bytes)
+        zf.writestr('prompts/system.md', system_prompt)
+        for path, data in assets.items():
+            zf.writestr(path, data)
+    zip_bytes = zip_buffer.getvalue()
+    sha256 = hashlib.sha256(zip_bytes).hexdigest()
+    size = len(zip_bytes)
+
+    # 落 OSS
+    object_key = _object_key_for(expert.slug, version_name)
+    try:
+        storage.put_object(object_key, zip_bytes, content_type='application/zip')
+    except StorageError as e:
+        logger.error('wizard 落 OSS 失败: %s', e)
+        return JsonResponse({'code': 500, 'message': '包存储失败'}, status=500)
+
+    # 创建 version
+    version = ExpertVersion.objects.create(
+        expert=expert,
+        version=version_name,
+        artifact_url=object_key,
+        artifact_sha256=sha256,
+        artifact_size=size,
+        manifest_json=manifest,
+        release_notes=release_notes,
+        is_active=True,
+    )
+
+    # 发布
+    version.is_published = True
+    version.published_at = timezone.now()
+    version.save(update_fields=['is_published', 'published_at'])
+
+    detail_log = {
+        'object_key': object_key,
+        'sha256': sha256,
+        'size': size,
+        'wizard': True,
+    }
+    _write_publish_log(
+        expert, ExpertPublishLog.ACTION_PUBLISH,
+        _current_operator(request), version, detail_log,
+    )
+    _audit(
+        request,
+        OPERATION_PUBLISH_EXPERT_VERSION,
+        target=f'{expert.slug}@{version_name}',
+        detail=detail_log,
+    )
+
+    return JsonResponse({
+        'code': 0,
+        'data': {
+            'version': AdminExpertVersionSerializer(version).data,
+            'object_key': object_key,
+            'sha256': sha256,
+            'size': size,
+        },
+    })
+
+
+@require_admin
+@require_http_methods(["POST"])
+def admin_expert_asset_upload_url_view(request, expert_id: int):
+    """向导：签发图标/封面的上传 URL。
+
+    Body: {"purpose": "icon"|"cover", "content_type": "image/png"}
+    Returns: upload_url/object_key/headers
+    """
+    payload, err = _parse_json(request)
+    if err:
+        return err
+    purpose = (payload or {}).get('purpose', '').strip()
+    content_type = (payload or {}).get('content_type', 'image/png').strip()
+    if purpose not in ('icon', 'cover'):
+        return JsonResponse({'code': 400, 'message': 'purpose 必须为 icon 或 cover'}, status=400)
+
+    try:
+        expert = Expert.objects.get(pk=expert_id)
+    except Expert.DoesNotExist:
+        return JsonResponse({'code': 404, 'message': '专家不存在'}, status=404)
+
+    from django.conf import settings as _s
+    prefix = _s.OSS_KEY_PREFIX.rstrip('/') + '/'
+    object_key = f"{prefix}{expert.slug}/assets/{purpose}.png"
+
+    storage = _get_storage()
+    try:
+        signed = storage.generate_upload_url(
+            object_key=object_key,
+            content_type=content_type,
+            ttl_seconds=settings_attr('EXPERT_DOWNLOAD_TTL_SECONDS', 600),
+        )
+    except StorageError as e:
+        logger.error('asset upload URL 签发失败: %s', e)
+        return JsonResponse({'code': 500, 'message': '上传 URL 签发失败'}, status=500)
+
+    return JsonResponse({
+        'code': 0,
+        'data': {
+            'upload_url': signed.url,
+            'method': signed.method,
+            'headers': signed.headers,
+            'object_key': signed.object_key,
+            'expires_at': signed.expires_at,
+        },
+    })
+
+
+# ============================================================
 # Phase 3：公开 manifest / download
 # ============================================================
 @require_http_methods(["GET"])

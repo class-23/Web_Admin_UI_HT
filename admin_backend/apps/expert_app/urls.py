@@ -25,6 +25,10 @@ urlpatterns = [
     path('admin/versions/<int:version_id>/upload-url/', views.admin_expert_version_upload_url_view, name='admin-expert-version-upload-url'),
     path('admin/versions/<int:version_id>/confirm-upload/', views.admin_expert_version_confirm_upload_view, name='admin-expert-version-confirm-upload'),
 
+    # ---------- 向导一键发布（Phase 4） ----------
+    path('admin/<int:expert_id>/wizard-publish/', views.admin_expert_wizard_publish_view, name='admin-expert-wizard-publish'),
+    path('admin/<int:expert_id>/asset-upload-url/', views.admin_expert_asset_upload_url_view, name='admin-expert-asset-upload-url'),
+
     path('admin/<int:expert_id>/publish-logs/', views.admin_expert_publish_logs_view, name='admin-expert-publish-logs'),
     path('admin/<int:expert_id>/team-members/', views.admin_expert_team_members_view, name='admin-expert-team-members'),
     path('admin/team-members/<int:member_id>/', views.admin_expert_team_member_delete_view, name='admin-expert-team-member-delete'),

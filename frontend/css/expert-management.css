@@ -93,36 +93,6 @@
     box-shadow: var(--shadow-input-focus);
 }
 
-/* 添加专家按钮 - 沿用靛紫渐变药丸 */
-.btn-add-expert {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 8px 18px;
-    background: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%);
-    color: #FFFFFF;
-    border: none;
-    border-radius: var(--radius-pill);
-    font-size: var(--font-body);
-    font-weight: var(--font-weight-medium);
-    cursor: pointer;
-    transition: all var(--transition-fast);
-    box-shadow: var(--shadow-btn);
-}
-
-.btn-add-expert:hover {
-    box-shadow: var(--shadow-btn-hover);
-    transform: translateY(-1px);
-}
-
-.btn-add-expert:active {
-    transform: translateY(0);
-}
-
-.btn-add-expert svg {
-    width: 16px;
-    height: 16px;
-}
 
 /* ============================================
    专家列表表格
@@ -1098,6 +1068,65 @@
     from { opacity: 0; transform: translateY(4px); }
     to { opacity: 1; transform: translateY(0); }
 }
+
+/* 向导表单（共用 modal 风格） */
+.form-row {
+    margin-bottom: 16px;
+}
+.form-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-text-title, #18181b);
+    margin-bottom: 6px;
+}
+.form-label .required { color: #ef4444; margin-left: 2px; }
+.form-input {
+    display: block;
+    width: 100%;
+    height: 36px;
+    padding: 0 10px;
+    font-size: 14px;
+    color: var(--color-text-body, #3f3f46);
+    background: #fff;
+    border: 1px solid var(--color-border, #e4e4e7);
+    border-radius: 6px;
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    box-sizing: border-box;
+    line-height: 1.2;
+}
+textarea.form-input {
+    height: auto;
+    min-height: 72px;
+    padding: 8px 10px;
+    line-height: 1.5;
+    resize: vertical;
+}
+select.form-input {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748B' stroke-width='1.5'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19.5 8.25l-7.5 7.5-7.5-7.5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+    background-size: 16px;
+    padding-right: 28px;
+}
+.form-input:focus {
+    outline: none;
+    border-color: var(--color-input-focus, #3b82f6);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+}
+.form-hint {
+    font-size: 12px;
+    color: var(--color-text-muted, #94A3B8);
+    margin-top: 4px;
+    line-height: 1.4;
+}
+.form-hint code {
+    background: #f4f4f5;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 11.5px;
+}
 .wizard-hint {
     color: var(--color-text-muted);
     font-size: 13px;
@@ -1122,6 +1151,254 @@
     border-radius: 6px;
     background: var(--color-bg, #fff);
     font-size: 14px;
+}
+
+/* ============================================
+   专家卡片列表（替代原 table 布局）
+   ============================================ */
+.expert-card-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.expert-card {
+    background: var(--color-bg-section, #fff);
+    border: 1px solid var(--color-border, #e4e4e7);
+    border-radius: 10px;
+    padding: 14px 18px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto;
+    column-gap: 16px;
+    row-gap: 8px;
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
+    cursor: pointer;
+}
+
+.expert-card:hover {
+    border-color: var(--color-primary, #3b82f6);
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.08);
+    transform: translateY(-1px);
+}
+
+.expert-card-main {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    min-width: 0;
+    grid-column: 1;
+    grid-row: 1;
+}
+
+.expert-card .expert-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    font-size: 16px;
+}
+
+.expert-card-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    flex: 1;
+}
+
+.expert-card-name-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.expert-card-name {
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--color-text-title, #18181b);
+    line-height: 1.3;
+}
+
+.expert-card-slug {
+    font-size: 12px;
+    color: var(--color-text-muted, #71717a);
+    font-family: 'SFMono-Regular', Consolas, monospace;
+    letter-spacing: -0.01em;
+}
+
+.expert-card-summary {
+    font-size: 13px;
+    color: var(--color-text-body, #3f3f46);
+    margin-top: 4px;
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.expert-card-meta {
+    grid-column: 1;
+    grid-row: 2;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 12.5px;
+    color: var(--color-text-muted, #71717a);
+    padding-left: 54px;
+}
+
+.meta-label { color: var(--color-text-muted, #71717a); }
+.meta-value { color: var(--color-text-body, #3f3f46); font-weight: 500; }
+.meta-sep {
+    display: inline-block;
+    width: 1px;
+    height: 12px;
+    background: var(--color-border, #e4e4e7);
+    margin: 0 4px;
+}
+
+.expert-card-footer {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.expert-card-time {
+    font-size: 11.5px;
+    color: var(--color-text-muted, #71717a);
+    white-space: nowrap;
+}
+
+.expert-card-actions {
+    display: flex;
+    gap: 6px;
+}
+
+/* 精选徽章 */
+.featured-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 8px;
+    background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+    color: #b45309;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.6;
+    border: 1px solid #fcd34d;
+}
+.featured-badge svg { display: inline-block; vertical-align: -1px; }
+
+/* 状态药丸补充色：draft / archived */
+.status-pill.draft {
+    background: #fff7ed;
+    color: #c2410c;
+}
+.status-pill.draft .dot { background: #f97316; }
+
+.status-pill.archived {
+    background: #f4f4f5;
+    color: #71717a;
+}
+.status-pill.archived .dot { background: #a1a1aa; }
+
+/* 操作按钮（icon-only） */
+.action-chip.icon-only {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* 响应式：窄屏堆叠 */
+@media (max-width: 768px) {
+    .expert-card {
+        grid-template-columns: 1fr;
+    }
+    .expert-card-footer {
+        grid-column: 1;
+        grid-row: 3;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .expert-card-meta { padding-left: 0; }
+}
+
+/* ============================================
+   "创建专家" 主按钮 - 解决 + 号和文字布局突兀的问题
+   ============================================ */
+.btn-create-expert {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px 8px 12px;       /* 左侧 12px 让 + 号更靠内 */
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    border-radius: var(--radius-lg, 8px);
+    letter-spacing: 0.02em;
+}
+
+.btn-create-expert-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.18);   /* 玻璃感底 */
+    flex-shrink: 0;
+}
+
+.btn-create-expert-icon svg {
+    display: block;            /* 去掉 inline 元素基线对齐问题 */
+    margin: 0;
+}
+
+.btn-create-expert-label {
+    display: inline-block;
+    line-height: 1;
+    padding-right: 2px;        /* 视觉右内边距补偿 */
+}
+
+/* 紧凑版上传卡片（编辑 modal 用） */
+.upload-card-compact {
+    min-height: 90px;
+    padding: 10px;
+}
+
+/* modal 表单分段 */
+.modal-form-section-divider {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 24px 0 12px;
+    padding-top: 16px;
+    border-top: 1px dashed var(--color-border, #e4e4e7);
+    color: var(--color-text-secondary, #475569);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+.modal-form-section-hint {
+    color: var(--color-text-muted, #94A3B8);
+    font-size: 11.5px;
+    font-weight: 400;
+}
+
     transition: all 150ms;
 }
 .wizard-radio:has(input:checked) {
@@ -1130,6 +1407,27 @@
     color: var(--color-primary, #3b82f6);
 }
 .wizard-radio input { margin: 0; cursor: pointer; }
+
+/* 上传卡片（图标/封面）- 替换原 dropzone */
+.upload-card {
+    border: 1.5px dashed var(--color-border, #d4d4d8);
+    border-radius: 8px;
+    padding: 16px;
+    min-height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    background: var(--color-bg-soft, #fafafa);
+    transition: border-color 0.15s, background 0.15s;
+    text-align: center;
+}
+.upload-card:hover {
+    border-color: var(--color-primary, #3b82f6);
+    background: var(--color-primary-soft, #eff6ff);
+}
+.upload-card-empty { color: var(--color-text-muted, #71717a); }
+.upload-card-preview { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .wizard-team-list {
     border: 1px solid var(--color-border, #e4e4e7);
     border-radius: 4px;

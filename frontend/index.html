@@ -24,7 +24,7 @@
     <link rel="stylesheet" href="css/admin-management.css">
     <link rel="stylesheet" href="css/device-version.css">
     <link rel="stylesheet" href="css/dashboard.css">
-    <link rel="stylesheet" href="css/expert-management.css">
+    <link rel="stylesheet" href="css/expert-management.css?v=2">
     <link rel="stylesheet" href="css/responsive.css">
 
     <style>
@@ -571,32 +571,30 @@
                                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="16" height="16"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                                     </button>
                                 </div>
-                                <select class="expert-filter-select" id="expert-kind-filter">
+                                <select class="expert-filter-select" id="expert-kind-filter" title="类型">
                                     <option value="">全部类型</option>
                                     <option value="expert">单专家</option>
                                     <option value="team">专家团</option>
                                 </select>
-                                <select class="expert-filter-select" id="expert-status-filter">
+                                <select class="expert-filter-select" id="expert-status-filter" title="状态">
                                     <option value="">全部状态</option>
                                     <option value="draft">草稿</option>
                                     <option value="published">已发布</option>
                                     <option value="archived">已归档</option>
                                 </select>
-                                <select class="expert-filter-select" id="expert-category-filter">
+                                <select class="expert-filter-select" id="expert-category-filter" title="分类">
                                     <option value="">全部分类</option>
                                 </select>
-                                <button class="action-chip" id="expert-reload-btn" title="刷新">
+                                <button class="action-chip icon-only" id="expert-reload-btn" title="刷新">
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="14" height="14"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
                                 </button>
                             </div>
                             <div class="expert-toolbar-right">
-                                <button class="btn-secondary" id="btn-design-wizard" style="margin-right:8px;" title="4 步向导式创建，适合非技术运营">
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="14" height="14" style="vertical-align:middle;margin-right:4px;"><path stroke-linecap="round" stroke-linejoin="round" d="M9.53 16.122a3 3 0 00-5.78 1.128 2.25 2.25 0 01-2.4 2.245 4.5 4.5 0 008.4-2.245c0-.399-.078-.78-.22-1.128zm0 0a15.998 15.998 0 003.388-1.62m-5.043-.025a15.994 15.994 0 011.622-3.395m3.42 3.42a15.995 15.995 0 004.764-4.648l3.876-5.814a1.151 1.151 0 00-1.597-1.597L14.146 6.32a15.996 15.996 0 00-4.649 4.763m3.42 3.42a6.776 6.776 0 00-3.42-3.42"/></svg>
-                                    设计新专家
-                                </button>
-                                <button class="btn-add-expert" id="btn-add-expert">
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="16" height="16"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
-                                    新建专家
+                                <button class="btn-primary btn-create-expert" id="btn-design-wizard" title="创建专家并上传发布">
+                                    <span class="btn-create-expert-icon">
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" width="14" height="14"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+                                    </span>
+                                    <span class="btn-create-expert-label">创建专家</span>
                                 </button>
                             </div>
                         </div>
@@ -613,9 +611,16 @@
                         <div class="content-card" id="expert-list-container" style="display:none;"></div>
 
                         <div class="content-card text-center" id="expert-empty-state" style="display:none;">
-                            <div class="card-body empty-state">
-                                <p class="empty-state-text">暂无专家数据</p>
-                                <button class="btn btn-primary btn-sm" onclick="ExpertManagement.openExpertModal()" style="margin-top:12px;">新建专家</button>
+                            <div class="card-body empty-state" style="padding:48px 24px;">
+                                <div style="margin-bottom:12px;color:#94A3B8;">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1" stroke="currentColor" width="56" height="56"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456zM16.894 20.567L16.5 21.75l-.394-1.183a2.25 2.25 0 00-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 001.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 001.423 1.423l1.183.394-1.183.394a2.25 2.25 0 00-1.423 1.423z"/></svg>
+                                </div>
+                                <p class="empty-state-text" style="font-size:15px;color:#475569;margin-bottom:4px;">还没有专家数据</p>
+                                <p class="empty-state-hint" style="font-size:13px;color:#94A3B8;margin-bottom:20px;">点击下方按钮，按 4 步向导创建一个专家</p>
+                                <button class="btn btn-primary" onclick="ExpertManagement.openDesignWizard()">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" width="16" height="16" style="vertical-align:middle;margin-right:4px;"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+                                    创建第一个专家
+                                </button>
                             </div>
                         </div>
 
@@ -776,14 +781,46 @@
                         <label class="modal-form-label" for="expert-form-description">详细说明</label>
                         <textarea class="input" name="description" id="expert-form-description" placeholder="Markdown 文本，详细介绍该专家/专家团"></textarea>
                     </div>
+
+                    <div class="modal-form-section-divider">
+                        <span>提示词与资源</span>
+                        <span class="modal-form-section-hint">改动这些字段会发布一个新版本（1.0.x）</span>
+                    </div>
+
+                    <div class="modal-form-group">
+                        <label class="modal-form-label" for="expert-form-system-prompt">系统提示词（system prompt）</label>
+                        <textarea class="input" name="system_prompt" id="expert-form-system-prompt" rows="6" placeholder="告诉这个专家它是谁、能做什么、说话风格是什么"></textarea>
+                        <div class="modal-form-hint">这段内容会自动成为专家包内的 <code>prompts/system.md</code>。留空则不触发新版本。</div>
+                    </div>
+
                     <div class="modal-form-row">
                         <div class="modal-form-group">
-                            <label class="modal-form-label" for="expert-form-icon-url">图标 URL</label>
-                            <input type="text" class="input" name="icon_url" id="expert-form-icon-url" placeholder="expert-packages/<slug>/.../avatar.png 或完整 URL">
+                            <label class="modal-form-label">图标</label>
+                            <div class="upload-card upload-card-compact" id="edit-icon-card">
+                                <input type="file" id="edit-icon-file" accept="image/png,image/jpeg,image/webp" style="display:none;">
+                                <div class="upload-card-empty" id="edit-icon-empty">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="24" height="24" style="opacity:0.5;"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3.75 21h16.5A2.25 2.25 0 0022.5 18.75V5.25A2.25 2.25 0 0020.25 3H3.75A2.25 2.25 0 001.5 5.25v13.5A2.25 2.25 0 003.75 21z"/></svg>
+                                    <div style="font-size:12px;margin-top:4px;">点击上传</div>
+                                </div>
+                                <div class="upload-card-preview" id="edit-icon-preview" style="display:none;">
+                                    <img id="edit-icon-img" alt="icon" style="max-width:60px;max-height:60px;border-radius:6px;">
+                                    <div style="font-size:10.5px;color:var(--color-text-muted);margin-top:2px;" id="edit-icon-name">—</div>
+                                </div>
+                            </div>
                         </div>
                         <div class="modal-form-group">
-                            <label class="modal-form-label" for="expert-form-cover-url">封面 URL</label>
-                            <input type="text" class="input" name="cover_url" id="expert-form-cover-url" placeholder="expert-packages/<slug>/.../cover.png">
+                            <label class="modal-form-label">封面</label>
+                            <div class="upload-card upload-card-compact" id="edit-cover-card">
+                                <input type="file" id="edit-cover-file" accept="image/png,image/jpeg,image/webp" style="display:none;">
+                                <div class="upload-card-empty" id="edit-cover-empty">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="24" height="24" style="opacity:0.5;"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3.75 21h16.5A2.25 2.25 0 0022.5 18.75V5.25A2.25 2.25 0 0020.25 3H3.75A2.25 2.25 0 001.5 5.25v13.5A2.25 2.25 0 003.75 21z"/></svg>
+                                    <div style="font-size:12px;margin-top:4px;">点击上传</div>
+                                </div>
+                                <div class="upload-card-preview" id="edit-cover-preview" style="display:none;">
+                                    <img id="edit-cover-img" alt="cover" style="max-width:100px;max-height:50px;border-radius:4px;object-fit:cover;">
+                                    <div style="font-size:10.5px;color:var(--color-text-muted);margin-top:2px;" id="edit-cover-name">—</div>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -816,49 +853,13 @@
     <div class="modal-overlay expert-modal" id="version-modal">
         <div class="modal">
             <div class="modal-header">
-                <div class="modal-title" id="version-modal-title">新建版本</div>
-                <button class="modal-close-btn" id="version-modal-close" aria-label="关闭">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="20" height="20"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                </button>
+                <div class="modal-title" id="version-modal-title">新建版本（已废弃，使用编辑专家 modal）</div>
             </div>
             <div class="modal-body">
-                <form id="version-form" autocomplete="off">
-                    <input type="hidden" name="id">
-                    <input type="hidden" name="expert_id">
-                    <div class="modal-form-row">
-                        <div class="modal-form-group">
-                            <label class="modal-form-label" for="version-form-version">版本号 <span class="required">*</span></label>
-                            <input type="text" class="input" name="version" id="version-form-version" placeholder="1.0.0" required>
-                            <div class="modal-form-hint">编辑时不可修改</div>
-                        </div>
-                        <div class="modal-form-group">
-                            <label class="modal-form-label" for="version-form-size">包大小（字节）</label>
-                            <input type="number" class="input" name="artifact_size" id="version-form-size" min="0" placeholder="123456">
-                        </div>
-                    </div>
-                    <div class="modal-form-group">
-                        <label class="modal-form-label" for="version-form-url">Artifact URL <span class="required">*</span></label>
-                        <input type="text" class="input" name="artifact_url" id="version-form-url" placeholder="expert-packages/<slug>/<version>/expert-package.zip" required>
-                    </div>
-                    <div class="modal-form-group">
-                        <label class="modal-form-label" for="version-form-sha">SHA256 <span class="required">*</span></label>
-                        <input type="text" class="input" name="artifact_sha256" id="version-form-sha" placeholder="64 位十六进制" pattern="[0-9a-fA-F]{64}" required>
-                    </div>
-                    <div class="modal-form-group">
-                        <label class="modal-form-label" for="version-form-notes">版本说明</label>
-                        <textarea class="input" name="release_notes" id="version-form-notes" placeholder="本次发布的更新内容"></textarea>
-                    </div>
-                    <div class="modal-form-group">
-                        <label style="display:flex;align-items:center;gap:8px;font-size:var(--font-body);color:var(--color-text-body);">
-                            <input type="checkbox" name="is_active" checked> 启用（取消勾选可软下线）
-                        </label>
-                    </div>
-                    <div class="modal-form-error" id="version-form-errors" style="display:none;"></div>
-                </form>
+                <p style="color:#94A3B8;font-size:13px;">此弹窗已废弃。请使用「编辑专家」弹窗内的"系统提示词 + 图标/封面"字段保存，系统会自动发布新版本。</p>
             </div>
             <div class="modal-footer">
-                <button class="btn btn-secondary" id="version-modal-cancel">取消</button>
-                <button class="btn btn-primary" id="version-modal-save">保存</button>
+                <button class="btn btn-secondary" onclick="document.getElementById('version-modal').classList.remove('active')">关闭</button>
             </div>
         </div>
     </div>
@@ -959,48 +960,72 @@
                     </div>
                 </div>
                 <div class="wizard-panel" data-panel="3" style="display:none;">
-                    <div class="wizard-hint">上传 ZIP 包（含 <code>manifest.json</code> + prompts / assets 等）。如还没有，可以稍后在管理端补传。</div>
+                    <div class="wizard-hint">设置版本号，写一段 system prompt，再上传一张图标 + 一张封面。系统会自动为你打包、算哈希、传到对象存储，全程你不需要接触任何技术概念。</div>
                     <div class="form-row">
                         <label class="form-label" for="wiz-version">版本号 <span class="required">*</span></label>
                         <input class="form-input" id="wiz-version" placeholder="1.0.0" value="1.0.0" maxlength="32">
+                        <div class="form-hint">使用 semver 格式（如 1.0.0 / 1.0.1）</div>
+                    </div>
+                    <div class="form-row">
+                        <label class="form-label" for="wiz-system-prompt">系统提示词（system prompt）<span class="required">*</span></label>
+                        <textarea class="form-input" id="wiz-system-prompt" rows="6" placeholder="告诉这个专家它是谁、能做什么、说话风格是什么。例如：你是一位资深的全栈架构师..."></textarea>
+                        <div class="form-hint">这段内容会自动成为专家包内的 <code>prompts/system.md</code></div>
+                    </div>
+                    <div class="form-row" style="display:flex;gap:16px;">
+                        <div style="flex:1;">
+                            <label class="form-label">图标 <span class="required">*</span></label>
+                            <div class="upload-card" id="wiz-icon-card">
+                                <input type="file" id="wiz-icon-file" accept="image/png,image/jpeg,image/webp" style="display:none;">
+                                <div class="upload-card-empty" id="wiz-icon-empty">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="32" height="32" style="opacity:0.5;"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3.75 21h16.5A2.25 2.25 0 0022.5 18.75V5.25A2.25 2.25 0 0020.25 3H3.75A2.25 2.25 0 001.5 5.25v13.5A2.25 2.25 0 003.75 21z"/></svg>
+                                    <div style="font-size:12px;margin-top:4px;">点击上传图标</div>
+                                </div>
+                                <div class="upload-card-preview" id="wiz-icon-preview" style="display:none;">
+                                    <img id="wiz-icon-img" alt="icon" style="max-width:80px;max-height:80px;border-radius:8px;">
+                                    <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;" id="wiz-icon-name">—</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="flex:1;">
+                            <label class="form-label">封面 <span class="required">*</span></label>
+                            <div class="upload-card" id="wiz-cover-card">
+                                <input type="file" id="wiz-cover-file" accept="image/png,image/jpeg,image/webp" style="display:none;">
+                                <div class="upload-card-empty" id="wiz-cover-empty">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="32" height="32" style="opacity:0.5;"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3.75 21h16.5A2.25 2.25 0 0022.5 18.75V5.25A2.25 2.25 0 0020.25 3H3.75A2.25 2.25 0 001.5 5.25v13.5A2.25 2.25 0 003.75 21z"/></svg>
+                                    <div style="font-size:12px;margin-top:4px;">点击上传封面</div>
+                                </div>
+                                <div class="upload-card-preview" id="wiz-cover-preview" style="display:none;">
+                                    <img id="wiz-cover-img" alt="cover" style="max-width:120px;max-height:60px;border-radius:6px;object-fit:cover;">
+                                    <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;" id="wiz-cover-name">—</div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                     <div class="form-row">
                         <label class="form-label" for="wiz-release-notes">发布说明</label>
-                        <textarea class="form-input" id="wiz-release-notes" rows="2" placeholder="首版内容（占位英文 system prompt）"></textarea>
+                        <textarea class="form-input" id="wiz-release-notes" rows="2" placeholder="首版发布（可选）"></textarea>
                     </div>
-                    <div class="form-row">
-                        <label class="form-label">ZIP 包</label>
-                        <div class="upload-dropzone" id="wiz-upload-dropzone" style="padding:20px;">
-                            <input type="file" id="wiz-upload-file" accept=".zip,application/zip" style="display:none;">
-                            <div id="wiz-upload-empty">
-                                <div style="font-size:13px;color:var(--color-text-muted);">点击选择 .zip 文件（最大 100 MiB）</div>
-                            </div>
-                            <div id="wiz-upload-info" style="display:none;text-align:left;">
-                                <div><span class="label">文件：</span><span id="wiz-upload-name">—</span></div>
-                                <div><span class="label">大小：</span><span id="wiz-upload-size">—</span></div>
-                                <div><span class="label">SHA256：</span><code id="wiz-upload-sha" style="font-size:11px;word-break:break-all;">—</code></div>
-                            </div>
+                    <div class="wizard-progress" id="wiz-upload-progress" style="display:none;margin-top:8px;">
+                        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--color-text-muted);margin-bottom:4px;">
+                            <span id="wiz-upload-progress-label">准备中...</span>
+                            <span id="wiz-upload-progress-pct">0%</span>
                         </div>
-                        <div class="wizard-progress" id="wiz-upload-progress" style="display:none;margin-top:8px;">
-                            <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--color-text-muted);margin-bottom:4px;">
-                                <span id="wiz-upload-progress-label">准备中...</span>
-                                <span id="wiz-upload-progress-pct">0%</span>
-                            </div>
-                            <div style="height:4px;background:var(--color-bg-soft);border-radius:2px;overflow:hidden;">
-                                <div id="wiz-upload-progress-bar" style="height:100%;background:var(--color-primary);width:0%;transition:width 0.2s;"></div>
-                            </div>
+                        <div style="height:4px;background:var(--color-bg-soft);border-radius:2px;overflow:hidden;">
+                            <div id="wiz-upload-progress-bar" style="height:100%;background:var(--color-primary);width:0%;transition:width 0.2s;"></div>
                         </div>
                     </div>
                 </div>
                 <div class="wizard-panel" data-panel="4" style="display:none;">
-                    <div class="wizard-hint">确认信息无误后即可发布。发布后客户端立即可见。</div>
+                    <div class="wizard-hint">确认信息无误后即可发布。系统会自动打包、算哈希、上传到云存储，发布后客户端立即可见。</div>
                     <div class="wizard-summary" id="wiz-summary">
                         <div class="wizard-summary-row"><span class="lbl">类型</span><span id="wiz-sum-kind">—</span></div>
                         <div class="wizard-summary-row"><span class="lbl">名称</span><span id="wiz-sum-name">—</span></div>
                         <div class="wizard-summary-row"><span class="lbl">slug</span><span id="wiz-sum-slug">—</span></div>
                         <div class="wizard-summary-row"><span class="lbl">分类</span><span id="wiz-sum-category">—</span></div>
-                        <div class="wizard-summary-row"><span class="lbl">版本</span><span id="wiz-sum-version">—</span></div>
-                        <div class="wizard-summary-row"><span class="lbl">资源</span><span id="wiz-sum-artifact">未上传</span></div>
+                        <div class="wizard-summary-row"><span class="lbl">版本号</span><span id="wiz-sum-version">—</span></div>
+                        <div class="wizard-summary-row"><span class="lbl">系统提示词</span><span id="wiz-sum-prompt">—</span></div>
+                        <div class="wizard-summary-row"><span class="lbl">图标</span><span id="wiz-sum-icon">未上传</span></div>
+                        <div class="wizard-summary-row"><span class="lbl">封面</span><span id="wiz-sum-cover">未上传</span></div>
                         <div class="wizard-summary-row" id="wiz-sum-team-row" style="display:none;"><span class="lbl">成员</span><span id="wiz-sum-team">—</span></div>
                     </div>
                     <div class="wizard-errors" id="wiz-errors" style="display:none;"></div>
@@ -1089,14 +1114,14 @@
          JS 文件引用
          ============================================ -->
     <script src="js/utils.js?v=2"></script>
-    <script src="js/api.js?v=2"></script>
+    <script src="js/api.js?v=3"></script>
     <script src="js/components.js?v=2"></script>
     <script src="js/auth.js?v=2"></script>
     <script src="js/user-management.js?v=2"></script>
     <script src="js/admin-management.js?v=2"></script>
     <script src="js/device-version.js?v=2"></script>
     <script src="js/dashboard.js?v=2"></script>
-    <script src="js/expert-management.js?v=1"></script>
+    <script src="js/expert-management.js?v=9"></script>
 
     <script>
     // ============================================

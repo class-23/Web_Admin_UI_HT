@@ -30,6 +30,7 @@ window.ExpertManagement = (function () {
 
     // 已知专家 ID -> 名称映射（用于团队成员展示）
     var nameCache = {};
+    var _eventsBound = false;
 
     // ============================================================
     // 工具：基于 slug 派生的渐变色（稳定）
@@ -103,14 +104,14 @@ window.ExpertManagement = (function () {
             okBtn.className = 'btn ' + (opts.danger ? 'btn-danger' : 'btn-primary');
 
             function cleanup(result) {
-                modal.classList.remove('open');
+                modal.classList.remove('active');
                 okBtn.onclick = null;
                 cancelBtn.onclick = null;
                 resolve(result);
             }
             okBtn.onclick = function () { cleanup(true); };
             cancelBtn.onclick = function () { cleanup(false); };
-            modal.classList.add('open');
+            modal.classList.add('active');
         });
     }
 
@@ -237,60 +238,65 @@ window.ExpertManagement = (function () {
         if (empty) empty.style.display = 'none';
         container.style.display = '';
 
-        var rows = state.experts.map(function (e) {
+        // 卡片式布局：每条专家一个独立 card
+        var cards = state.experts.map(function (e) {
             var kindLabel = e.kind === 'team' ? '专家团' : '专家';
             var statusLabel = { draft: '草稿', published: '已发布', archived: '已归档' }[e.status] || e.status;
-            var latestVer = '—';
+            var latestVer = null;
             if (e.versions && e.versions.length) {
-                latestVer = e.versions[0].version;
+                latestVer = e.versions[0];
             }
-            return '<tr data-expert-id="' + e.id + '">' +
-                '<td>' +
-                    '<div class="expert-name-cell">' +
-                        '<div class="expert-avatar" style="background:' + avatarColors(e.slug) + '">' + escapeHtml(avatarLetter(e.name)) + '</div>' +
-                        '<div class="expert-name-text">' +
-                            '<span class="name">' + escapeHtml(e.name) + '</span>' +
-                            '<span class="slug">' + escapeHtml(e.slug) + '</span>' +
+            var verHtml = latestVer
+                ? '<span class="version-tag">v' + escapeHtml(latestVer.version) + '</span>'
+                : '<span class="version-tag none">暂无版本</span>';
+
+            var summaryHtml = e.summary
+                ? '<div class="expert-card-summary">' + escapeHtml(e.summary) + '</div>'
+                : '';
+
+            return '' +
+            '<div class="expert-card" data-expert-id="' + e.id + '">' +
+                '<div class="expert-card-main">' +
+                    '<div class="expert-avatar" style="background:' + avatarColors(e.slug) + '">' + escapeHtml(avatarLetter(e.name)) + '</div>' +
+                    '<div class="expert-card-info">' +
+                        '<div class="expert-card-name-row">' +
+                            '<span class="expert-card-name">' + escapeHtml(e.name) + '</span>' +
+                            (e.is_featured ? '<span class="featured-badge" title="精选"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="12" height="12"><path d="M11.645 20.91l-.007-.003-.022-.012a15.247 15.247 0 01-.383-.218 25.18 25.18 0 01-4.244-3.17C4.688 15.36 2.25 12.174 2.25 8.25 2.25 5.322 4.714 3 7.688 3A5.5 5.5 0 0112 5.052 5.5 5.5 0 0116.313 3c2.973 0 5.437 2.322 5.437 5.25 0 3.925-2.438 7.111-4.739 9.256a25.175 25.175 0 01-4.244 3.17 15.247 15.247 0 01-.383.219l-.022.012-.007.004-.003.001a.752.752 0 01-.704 0l-.003-.001z"/></svg>精选</span>' : '') +
                         '</div>' +
+                        '<div class="expert-card-slug">' + escapeHtml(e.slug) + '</div>' +
+                        summaryHtml +
                     '</div>' +
-                '</td>' +
-                '<td><span class="kind-pill ' + e.kind + '">' + kindLabel + '</span></td>' +
-                '<td>' + escapeHtml(e.category || '—') + '</td>' +
-                '<td>' + (latestVer === '—' ? '<span class="version-tag none">暂无版本</span>' : '<span class="version-tag">v' + escapeHtml(latestVer) + '</span>') + '</td>' +
-                '<td><span class="status-pill ' + e.status + '"><span class="dot"></span>' + statusLabel + '</span></td>' +
-                '<td class="timestamp-cell">' + formatDateTime(e.updated_at) + '</td>' +
-                '<td><div class="expert-actions">' +
-                    '<button class="action-chip" data-action="edit">编辑</button>' +
-                    '<button class="action-chip" data-action="versions">版本</button>' +
-                    (e.status !== 'archived' ? '<button class="action-chip danger" data-action="archive">归档</button>' : '') +
-                '</div></td>' +
-            '</tr>';
+                '</div>' +
+                '<div class="expert-card-meta">' +
+                    '<span class="kind-pill ' + e.kind + '">' + kindLabel + '</span>' +
+                    '<span class="meta-sep"></span>' +
+                    '<span class="meta-label">分类</span>' +
+                    '<span class="meta-value">' + escapeHtml(e.category || '—') + '</span>' +
+                    '<span class="meta-sep"></span>' +
+                    '<span class="meta-label">最新版本</span>' +
+                    verHtml +
+                    '<span class="meta-sep"></span>' +
+                    '<span class="status-pill ' + e.status + '"><span class="dot"></span>' + statusLabel + '</span>' +
+                '</div>' +
+                '<div class="expert-card-footer">' +
+                    '<span class="expert-card-time" title="' + escapeHtml(e.updated_at) + '">' + formatDateTime(e.updated_at) + '</span>' +
+                    '<div class="expert-card-actions">' +
+                        (e.status !== 'archived' ? '<button class="action-chip" data-action="edit" title="编辑基本信息并发布新版本">编辑</button><button class="action-chip danger" data-action="archive" title="归档（不删除）">归档</button>' : '<button class="action-chip" data-action="edit" title="编辑基本信息">编辑</button>') +
+                    '</div>' +
+                '</div>' +
+            '</div>';
         }).join('');
 
-        container.innerHTML =
-            '<div style="overflow-x:auto;">' +
-            '<table class="expert-table">' +
-            '<thead><tr>' +
-                '<th>专家 / 团</th>' +
-                '<th style="width:80px;">类型</th>' +
-                '<th style="width:120px;">分类</th>' +
-                '<th style="width:120px;">最新版本</th>' +
-                '<th style="width:100px;">状态</th>' +
-                '<th style="width:160px;">更新时间</th>' +
-                '<th style="width:200px;text-align:right;">操作</th>' +
-            '</tr></thead>' +
-            '<tbody>' + rows + '</tbody>' +
-            '</table>' +
-            '</div>';
+        container.innerHTML = '<div class="expert-card-list">' + cards + '</div>';
 
         bindRowEvents();
     }
 
     function bindRowEvents() {
-        var rows = document.querySelectorAll('#expert-list-container tr[data-expert-id]');
-        rows.forEach(function (row) {
-            var id = parseInt(row.getAttribute('data-expert-id'), 10);
-            row.addEventListener('click', function (ev) {
+        var cards = document.querySelectorAll('.expert-card[data-expert-id]');
+        cards.forEach(function (card) {
+            var id = parseInt(card.getAttribute('data-expert-id'), 10);
+            card.addEventListener('click', function (ev) {
                 var btn = ev.target.closest('[data-action]');
                 if (btn) {
                     ev.stopPropagation();
@@ -555,6 +561,9 @@ window.ExpertManagement = (function () {
     // ============================================================
     // 专家 CRUD
     // ============================================================
+    // 编辑 modal 暂存的"新资源"：{ file, objectKey, uploaded }
+    var _editAsset = { icon: null, cover: null };
+
     function openExpertModal(expertId) {
         var modal = document.getElementById('expert-modal');
         var title = document.getElementById('expert-modal-title');
@@ -563,13 +572,32 @@ window.ExpertManagement = (function () {
         document.getElementById('expert-form-team-rows').innerHTML = '';
         document.getElementById('expert-form-errors').style.display = 'none';
         document.getElementById('expert-form-errors').innerHTML = '';
+        _editAsset.icon = null;
+        _editAsset.cover = null;
+        // 复位上传卡片
+        ['icon', 'cover'].forEach(function (p) {
+            var emptyEl = document.getElementById('edit-' + p + '-empty');
+            var previewEl = document.getElementById('edit-' + p + '-preview');
+            if (emptyEl) emptyEl.style.display = '';
+            if (previewEl) previewEl.style.display = 'none';
+        });
 
-        // 分类下拉框由 renderCategorySelect 在 loadCategories 中统一填充
         renderCategorySelect();
 
         if (expertId) {
             title.textContent = '编辑专家';
-            window.Api.experts.get(expertId).then(function (e) {
+            // 拉详情 + 拉最新版本（含 system_prompt 提示词）
+            Promise.all([
+                window.Api.experts.get(expertId),
+                window.Api.experts.listVersions(expertId),
+            ]).then(function (results) {
+                var e = results[0];
+                var versions = (results[1] && results[1].versions) || [];
+                var latest = versions[0] || null;
+                var systemPrompt = '';
+                if (latest && latest.manifest_json) {
+                    systemPrompt = '(system_prompt 在 OSS 包的 prompts/system.md 中，请到详情抽屉查看)';
+                }
                 form.querySelector('[name=id]').value = e.id;
                 form.querySelector('[name=slug]').value = e.slug;
                 form.querySelector('[name=name]').value = e.name;
@@ -578,9 +606,25 @@ window.ExpertManagement = (function () {
                 form.querySelector('[name=summary]').value = e.summary || '';
                 form.querySelector('[name=description]').value = e.description || '';
                 form.querySelector('[name=default_launch_target]').value = e.default_launch_target || 'chat';
-                form.querySelector('[name=icon_url]').value = e.icon_url || '';
-                form.querySelector('[name=cover_url]').value = e.cover_url || '';
                 form.querySelector('[name=is_featured]').checked = !!e.is_featured;
+                form.querySelector('[name=system_prompt]').value = systemPrompt;
+                // 显示已有 icon/cover
+                if (e.icon_url) {
+                    var imgEl = document.getElementById('edit-icon-img');
+                    var emptyEl = document.getElementById('edit-icon-empty');
+                    var previewEl = document.getElementById('edit-icon-preview');
+                    if (imgEl) imgEl.src = e.icon_url;
+                    if (emptyEl) emptyEl.style.display = 'none';
+                    if (previewEl) previewEl.style.display = '';
+                }
+                if (e.cover_url) {
+                    var imgEl = document.getElementById('edit-cover-img');
+                    var emptyEl = document.getElementById('edit-cover-empty');
+                    var previewEl = document.getElementById('edit-cover-preview');
+                    if (imgEl) imgEl.src = e.cover_url;
+                    if (emptyEl) emptyEl.style.display = 'none';
+                    if (previewEl) previewEl.style.display = '';
+                }
                 toggleKindFields();
                 (e.team_members || []).forEach(function (m) {
                     addTeamMemberRow(m.member_expert, m.role_name, m.sort_order, m.is_captain);
@@ -591,11 +635,11 @@ window.ExpertManagement = (function () {
             form.querySelector('[name=id]').value = '';
             toggleKindFields();
         }
-        modal.classList.add('open');
+        modal.classList.add('active');
     }
 
     function closeExpertModal() {
-        document.getElementById('expert-modal').classList.remove('open');
+        document.getElementById('expert-modal').classList.remove('active');
     }
 
     function toggleKindFields() {
@@ -634,6 +678,54 @@ window.ExpertManagement = (function () {
         container.appendChild(row);
     }
 
+    // 编辑 modal：选择了一个新资源文件
+    function _editOnAssetPicked(purpose, file) {
+        if (!file) return;
+        if (!/^image\//.test(file.type)) {
+            showToast('请选择图片文件（PNG / JPG / WEBP）', 'warning');
+            return;
+        }
+        if (file.size > 5 * 1024 * 1024) {
+            showToast('图片不能超过 5 MiB', 'warning');
+            return;
+        }
+        _editAsset[purpose] = { file: file, objectKey: null, uploaded: false };
+        var imgEl = document.getElementById('edit-' + purpose + '-img');
+        var nameEl = document.getElementById('edit-' + purpose + '-name');
+        var emptyEl = document.getElementById('edit-' + purpose + '-empty');
+        var previewEl = document.getElementById('edit-' + purpose + '-preview');
+        if (imgEl) imgEl.src = URL.createObjectURL(file);
+        if (nameEl) nameEl.textContent = file.name + ' (' + formatBytes(file.size) + ')';
+        if (emptyEl) emptyEl.style.display = 'none';
+        if (previewEl) previewEl.style.display = '';
+    }
+
+    // 编辑 modal：把新资源（icon/cover）上传到 OSS
+    function _editUploadAsset(expertId, purpose) {
+        var asset = _editAsset[purpose];
+        if (!asset || !asset.file) return Promise.resolve(null);
+        if (asset.uploaded) return Promise.resolve(asset.objectKey);
+        return window.Api.experts.assetUploadUrl(expertId, purpose, asset.file.type || 'image/png')
+            .then(function (sign) {
+                asset.objectKey = sign.object_key;
+                return window.Api.xhrPutWithProgress(sign.upload_url, sign.headers, asset.file, null);
+            })
+            .then(function () {
+                asset.uploaded = true;
+                return asset.objectKey;
+            });
+    }
+
+    // 从已有版本号 + 1 patch；如果没有版本，使用 1.0.0
+    function _nextPatchVersion(versions) {
+        if (!versions || !versions.length) return '1.0.0';
+        // 取最新版本的 semver，patch + 1
+        var v = versions[0].version;
+        var m = /^(\d+)\.(\d+)\.(\d+)$/.exec(v || '');
+        if (!m) return '1.0.0';
+        return m[1] + '.' + m[2] + '.' + (parseInt(m[3], 10) + 1);
+    }
+
     function submitExpertForm() {
         var form = document.getElementById('expert-form');
         var id = form.querySelector('[name=id]').value;
@@ -646,8 +738,6 @@ window.ExpertManagement = (function () {
             summary: form.querySelector('[name=summary]').value.trim(),
             description: form.querySelector('[name=description]').value.trim(),
             default_launch_target: form.querySelector('[name=default_launch_target]').value.trim() || 'chat',
-            icon_url: form.querySelector('[name=icon_url]').value.trim(),
-            cover_url: form.querySelector('[name=cover_url]').value.trim(),
             is_featured: form.querySelector('[name=is_featured]').checked
         };
         if (kind === 'team') {
@@ -662,11 +752,62 @@ window.ExpertManagement = (function () {
             }).filter(function (m) { return m.member_expert; });
         }
 
+        var saveBtn = document.getElementById('expert-modal-save');
+        saveBtn.disabled = true;
+        saveBtn.textContent = '保存中...';
+
+        // 第一步：保存元数据
         var p = id
             ? window.Api.experts.update(id, payload)
             : window.Api.experts.create(payload);
 
-        p.then(function () {
+        p.then(function (saved) {
+            var expertId = id || (saved && saved.id) || state.experts.find(function (x) { return x.slug === payload.slug; }).id;
+            // 第二步：检查是否需要发新版本（编辑时改动 system_prompt/icon/cover）
+            var sysPrompt = form.querySelector('[name=system_prompt]').value.trim();
+            var realSysPrompt = sysPrompt && !sysPrompt.startsWith('(') ? sysPrompt : '';
+            var hasAssetChange = _editAsset.icon || _editAsset.cover;
+            if (id && (realSysPrompt || hasAssetChange)) {
+                // 上传新资源（如果有）
+                var iconKey = null, coverKey = null;
+                var uploadChain = Promise.resolve();
+                if (_editAsset.icon) {
+                    uploadChain = uploadChain.then(function () {
+                        return _editUploadAsset(expertId, 'icon');
+                    }).then(function (k) { iconKey = k; });
+                }
+                if (_editAsset.cover) {
+                    uploadChain = uploadChain.then(function () {
+                        return _editUploadAsset(expertId, 'cover');
+                    }).then(function (k) { coverKey = k; });
+                }
+                return uploadChain.then(function () {
+                    return window.Api.experts.listVersions(expertId);
+                }).then(function (versionsResp) {
+                    var versions = (versionsResp && versionsResp.versions) || [];
+                    var versionName = _nextPatchVersion(versions);
+                    var expert = state.experts.find(function (x) { return x.id === expertId; }) || {};
+                    var fallbackIcon = expert.icon_url || '';
+                    var fallbackCover = expert.cover_url || '';
+                    var realIconKey = iconKey || fallbackIcon;
+                    var realCoverKey = coverKey || fallbackCover;
+                    var releaseNotes = (realSysPrompt ? '更新系统提示词' : '') +
+                                       (iconKey ? (realSysPrompt ? '、' : '') + '更新图标' : '') +
+                                       (coverKey ? ((realSysPrompt || iconKey) ? '、' : '') + '更新封面' : '');
+                    // 注意：用户没填 system_prompt 时不要重打（避免覆盖现有提示词）
+                    if (!realSysPrompt && !iconKey && !coverKey) return null;
+                    return window.Api.experts.wizardPublish(expertId, {
+                        version: versionName,
+                        system_prompt: realSysPrompt || (latestSystemPrompt(versions) || ''),
+                        release_notes: releaseNotes || '小修订',
+                        icon_asset_key: realIconKey,
+                        cover_asset_key: realCoverKey,
+                        starter_prompts: [],
+                        default_skills: [],
+                    });
+                });
+            }
+        }).then(function () {
             showToast(id ? '专家已更新' : '专家已创建', 'success');
             closeExpertModal();
             return loadExperts();
@@ -674,7 +815,16 @@ window.ExpertManagement = (function () {
             var box = document.getElementById('expert-form-errors');
             box.style.display = '';
             box.innerHTML = (err && err.message) || '保存失败';
+        }).then(function () {
+            saveBtn.disabled = false;
+            saveBtn.textContent = '保存';
         });
+    }
+
+    function latestSystemPrompt(versions) {
+        // 现有版本里拿不到 system_prompt（它在 OSS zip 内）
+        // 简单处理：让用户重新填，避免出错
+        return '';
     }
 
     function archiveExpert(id) {
@@ -694,72 +844,22 @@ window.ExpertManagement = (function () {
     }
 
     // ============================================================
-    // 版本 CRUD
+    // 版本 CRUD（已废弃：版本通过编辑专家 modal 内"系统提示词 + 资源"自动发布）
+    // 保留 openVersionModal 作兼容入口，但直接跳到编辑 modal
     // ============================================================
     function openVersionModal(expertId, versionId) {
-        var modal = document.getElementById('version-modal');
-        var title = document.getElementById('version-modal-title');
-        var form = document.getElementById('version-form');
-        form.reset();
-        document.getElementById('version-form-errors').style.display = 'none';
-        document.getElementById('version-form-errors').innerHTML = '';
-
-        if (versionId) {
-            title.textContent = '编辑版本';
-            window.Api.experts.listVersions(expertId).then(function (data) {
-                var v = (data.versions || []).find(function (x) { return x.id === versionId; });
-                if (!v) return;
-                form.querySelector('[name=id]').value = v.id;
-                form.querySelector('[name=expert_id]').value = v.expert;
-                form.querySelector('[name=version]').value = v.version;
-                form.querySelector('[name=artifact_url]').value = v.artifact_url;
-                form.querySelector('[name=artifact_sha256]').value = v.artifact_sha256;
-                form.querySelector('[name=artifact_size]').value = v.artifact_size || 0;
-                form.querySelector('[name=release_notes]').value = v.release_notes || '';
-                form.querySelector('[name=is_active]').checked = v.is_active;
-                form.querySelector('[name=version]').readOnly = true;
-            });
-        } else {
-            title.textContent = '新建版本';
-            form.querySelector('[name=id]').value = '';
-            form.querySelector('[name=expert_id]').value = expertId;
-            form.querySelector('[name=is_active]').checked = true;
-            form.querySelector('[name=version]').readOnly = false;
-        }
-        modal.classList.add('open');
+        // 直接打开编辑专家 modal（版本改动在这里做）
+        openExpertModal(expertId);
     }
 
     function closeVersionModal() {
-        document.getElementById('version-modal').classList.remove('open');
+        document.getElementById('version-modal').classList.remove('active');
     }
 
     function submitVersionForm() {
-        var form = document.getElementById('version-form');
-        var id = form.querySelector('[name=id]').value;
-        var expertId = parseInt(form.querySelector('[name=expert_id]').value, 10);
-        var payload = {
-            version: form.querySelector('[name=version]').value.trim(),
-            artifact_url: form.querySelector('[name=artifact_url]').value.trim(),
-            artifact_sha256: form.querySelector('[name=artifact_sha256]').value.trim().toLowerCase(),
-            artifact_size: parseInt(form.querySelector('[name=artifact_size]').value, 10) || 0,
-            release_notes: form.querySelector('[name=release_notes]').value.trim(),
-            is_active: form.querySelector('[name=is_active]').checked
-        };
-        var p = id
-            ? window.Api.experts.updateVersion(id, payload)
-            : window.Api.experts.createVersion(expertId, payload);
-        p.then(function () {
-            showToast(id ? '版本已更新' : '版本已创建', 'success');
-            closeVersionModal();
-            if (state.current && state.current.id === expertId) {
-                return loadVersions(expertId);
-            }
-            return loadExperts();
-        }).catch(function (err) {
-            var box = document.getElementById('version-form-errors');
-            box.style.display = '';
-            box.innerHTML = (err && err.message) || '保存失败';
-        });
+        // 已废弃：保留 stub 避免残留调用崩溃
+        showToast('此入口已停用，请使用「编辑专家」发布新版本', 'warning');
+        closeVersionModal();
     }
 
     // ============================================================
@@ -800,14 +900,14 @@ window.ExpertManagement = (function () {
         document.getElementById('upload-log').innerHTML = '';
         document.getElementById('upload-modal-start').disabled = true;
 
-        document.getElementById('upload-modal').classList.add('open');
+        document.getElementById('upload-modal').classList.add('active');
     }
 
     function closeUploadModal() {
         if (uploadCtx.busy) {
             if (!confirm('正在上传中，确定要关闭吗？')) return;
         }
-        document.getElementById('upload-modal').classList.remove('open');
+        document.getElementById('upload-modal').classList.remove('active');
     }
 
     function _appendUploadLog(msg, kind) {
@@ -963,6 +1063,8 @@ window.ExpertManagement = (function () {
     // 事件绑定
     // ============================================================
     function bindEvents() {
+        if (_eventsBound) return;
+        _eventsBound = true;
         // 过滤器
         document.getElementById('expert-kind-filter').addEventListener('change', function (e) {
             state.filters.kind = e.target.value;
@@ -991,14 +1093,7 @@ window.ExpertManagement = (function () {
             renderList();
         });
 
-        // 头部按钮
-        document.getElementById('btn-add-expert').addEventListener('click', function () {
-            if (!state.categories.length) {
-                showToast('请先创建至少一个分类', 'warning');
-                return;
-            }
-            openExpertModal();
-        });
+        // btn-add-expert 已合并到 btn-design-wizard（向导式创建）
         // btn-add-version-from-list 已移除，版本管理通过抽屉操作
 
         // 抽屉关闭
@@ -1016,14 +1111,22 @@ window.ExpertManagement = (function () {
         document.getElementById('expert-form-add-member').addEventListener('click', function () {
             addTeamMemberRow();
         });
+
+        // 编辑 modal：图标/封面上传卡片
+        _bindEditAssetCard('edit-icon-card', 'edit-icon-file', 'icon');
+        _bindEditAssetCard('edit-cover-card', 'edit-cover-file', 'cover');
+
+        // 专家表单 save/close
         document.getElementById('expert-modal-cancel').addEventListener('click', closeExpertModal);
         document.getElementById('expert-modal-save').addEventListener('click', submitExpertForm);
         document.getElementById('expert-modal-close').addEventListener('click', closeExpertModal);
-
-        // 版本表单
-        document.getElementById('version-modal-cancel').addEventListener('click', closeVersionModal);
-        document.getElementById('version-modal-save').addEventListener('click', submitVersionForm);
-        document.getElementById('version-modal-close').addEventListener('click', closeVersionModal);
+        // 版本表单（已废弃）元素可能已被移除，加保护
+        var vc = document.getElementById('version-modal-cancel');
+        if (vc) vc.addEventListener('click', closeVersionModal);
+        var vs = document.getElementById('version-modal-save');
+        if (vs) vs.addEventListener('click', submitVersionForm);
+        var vx = document.getElementById('version-modal-close');
+        if (vx) vx.addEventListener('click', closeVersionModal);
 
         // 抽屉内"创建版本"
         document.getElementById('expert-drawer-add-version').addEventListener('click', function () {
@@ -1071,7 +1174,6 @@ window.ExpertManagement = (function () {
         document.getElementById('wiz-publish').addEventListener('click', wizardPublish);
         document.getElementById('wiz-slug-auto').addEventListener('click', wizardAutoSlug);
         document.getElementById('wiz-name').addEventListener('input', function () {
-            // 名称变了自动填 slug（仅当 slug 还没手动改过）
             if (!wizardState.slugManuallyEdited) {
                 document.getElementById('wiz-slug').value = _slugify(document.getElementById('wiz-name').value);
             }
@@ -1079,32 +1181,44 @@ window.ExpertManagement = (function () {
         document.getElementById('wiz-slug').addEventListener('input', function () {
             wizardState.slugManuallyEdited = true;
         });
-        // 类型切换：影响 team-section 显示
         document.querySelectorAll('input[name="wiz-kind"]').forEach(function (r) {
             r.addEventListener('change', wizardOnKindChange);
         });
-        // step 3 文件
-        var wizDropzone = document.getElementById('wiz-upload-dropzone');
-        var wizFileInput = document.getElementById('wiz-upload-file');
-        wizDropzone.addEventListener('click', function () { wizFileInput.click(); });
-        wizFileInput.addEventListener('change', function () {
-            wizardOnFilePicked(wizFileInput.files && wizFileInput.files[0]);
+        _bindAssetCard('wiz-icon-card', 'wiz-icon-file', 'icon');
+        _bindAssetCard('wiz-cover-card', 'wiz-cover-file', 'cover');
+    }
+
+    function _bindEditAssetCard(cardId, inputId, purpose) {
+        var card = document.getElementById(cardId);
+        var fileInput = document.getElementById(inputId);
+        if (!card || !fileInput) return;
+        card.addEventListener('click', function (e) {
+            if (e.target.tagName === 'IMG') return;
+            fileInput.click();
         });
-        wizDropzone.addEventListener('dragover', function (e) {
-            e.preventDefault();
-            wizDropzone.style.borderColor = 'var(--color-primary)';
+        fileInput.addEventListener('change', function () {
+            _editOnAssetPicked(purpose, fileInput.files && fileInput.files[0]);
         });
-        wizDropzone.addEventListener('dragleave', function () { wizDropzone.style.borderColor = ''; });
-        wizDropzone.addEventListener('drop', function (e) {
-            e.preventDefault();
-            wizDropzone.style.borderColor = '';
-            var file = e.dataTransfer.files && e.dataTransfer.files[0];
-            if (file) wizardOnFilePicked(file);
+    }
+
+    function _bindAssetCard(cardId, inputId, purpose) {
+        var card = document.getElementById(cardId);
+        var fileInput = document.getElementById(inputId);
+        if (!card || !fileInput) return;
+        card.addEventListener('click', function (e) {
+            // 防止点预览图时重新打开选择
+            if (e.target.tagName === 'IMG') return;
+            fileInput.click();
+        });
+        fileInput.addEventListener('change', function () {
+            wizardOnAssetPicked(purpose, fileInput.files && fileInput.files[0]);
         });
     }
 
     // ============================================================
     // 设计向导（4 步：基本信息 → 启动配置 → 资源上传 → 预览发布）
+    // 资源上传步骤不再要求用户打包 ZIP，只要求上传图标 + 封面，
+    // 由后端自动组装 manifest.json + prompts/system.md + assets/* 并打包。
     // ============================================================
     var wizardState = {
         step: 1,
@@ -1122,13 +1236,14 @@ window.ExpertManagement = (function () {
             is_featured: false,
             version: '1.0.0',
             release_notes: '',
+            system_prompt: '',
             team_members: [],   // [{expert_id, role_name, is_captain, sort_order}]
+            // 资源（OSS object_key，由前端上传到 OSS 后写入）
+            icon: { file: null, objectKey: null, uploaded: false },
+            cover: { file: null, objectKey: null, uploaded: false },
         },
         // 服务端结果
         createdExpertId: null,
-        createdVersionId: null,
-        uploadDone: false,
-        uploading: false,
         published: false,
         slugManuallyEdited: false,
     };
@@ -1154,26 +1269,37 @@ window.ExpertManagement = (function () {
                 kind: 'expert', name: '', slug: '', category: '',
                 summary: '', description: '', launch_target: 'chat',
                 is_featured: false, version: '1.0.0', release_notes: '',
-                team_members: [],
+                system_prompt: '', team_members: [],
+                icon: { file: null, objectKey: null, uploaded: false },
+                cover: { file: null, objectKey: null, uploaded: false },
             };
             wizardState.createdExpertId = null;
-            wizardState.createdVersionId = null;
-            wizardState.uploadDone = false;
-            wizardState.uploading = false;
             wizardState.published = false;
             wizardState.slugManuallyEdited = false;
+            // 隐藏进度条
+            var p = document.getElementById('wiz-upload-progress');
+            if (p) p.style.display = 'none';
             _wizPopulateCategories();
             _wizRenderTeamMembers();
             _wizShowStep(1);
-            document.getElementById('design-wizard-modal').classList.add('open');
+            var modal = document.getElementById('design-wizard-modal');
+            if (modal) {
+                modal.classList.add('active');
+            } else {
+                showToast('加载向导弹窗失败，请刷新重试', 'error');
+            }
+        }).catch(function (err) {
+            if (window.console) console.error('[openDesignWizard]', err);
+            showToast('打开创建向导失败: ' + (err && err.message ? err.message : String(err)), 'error');
         });
     }
 
     function closeDesignWizard() {
-        if (wizardState.uploading) {
-            if (!confirm('正在上传资源中，确定要关闭吗？')) return;
+        var d = wizardState.data || {};
+        if ((d.icon && d.icon.file && !d.icon.uploaded) || (d.cover && d.cover.file && !d.cover.uploaded)) {
+            if (!confirm('资源尚未上传完成，确定要关闭吗？')) return;
         }
-        document.getElementById('design-wizard-modal').classList.remove('open');
+        document.getElementById('design-wizard-modal').classList.remove('active');
     }
 
     function loadAvailableExperts() {
@@ -1188,7 +1314,7 @@ window.ExpertManagement = (function () {
     function _wizPopulateCategories() {
         var sel = document.getElementById('wiz-category');
         sel.innerHTML = (wizardState.categories || []).map(function (c) {
-            return '<option value="' + escapeHtml(c.slug) + '">' + escapeHtml(c.name) + '</option>';
+            return '<option value="' + c.id + '">' + escapeHtml(c.name) + '</option>';
         }).join('');
     }
 
@@ -1274,8 +1400,11 @@ window.ExpertManagement = (function () {
             }
         } else if (n === 3) {
             var ver = document.getElementById('wiz-version').value.trim();
+            var sp = document.getElementById('wiz-system-prompt').value.trim();
             if (!ver) errors.push('请输入版本号');
-            // ZIP 可选（如果跳过资源上传，可在 step 4 直接创建版本行；这里允许空）
+            if (!sp) errors.push('请填写系统提示词（system prompt）');
+            if (!wizardState.data.icon || !wizardState.data.icon.file) errors.push('请上传图标');
+            if (!wizardState.data.cover || !wizardState.data.cover.file) errors.push('请上传封面');
         }
         if (errors.length) { _wizShowErrors(errors); return false; }
         _wizShowErrors([]);
@@ -1321,6 +1450,8 @@ window.ExpertManagement = (function () {
         } else if (n === 3) {
             wizardState.data.version = document.getElementById('wiz-version').value.trim();
             wizardState.data.release_notes = document.getElementById('wiz-release-notes').value.trim();
+            wizardState.data.system_prompt = document.getElementById('wiz-system-prompt').value;
+            // 图标/封面在 wizardOnAssetPicked 中已经写到 d.icon / d.cover.file
         }
     }
 
@@ -1328,21 +1459,20 @@ window.ExpertManagement = (function () {
         var d = wizardState.data;
         var payload = {
             slug: d.slug, name: d.name, kind: d.kind,
-            category_slug: d.category,
+            category: parseInt(d.category, 10) || 0,
             summary: d.summary, description: d.description,
             default_launch_target: d.launch_target,
             is_featured: d.is_featured,
         };
         return window.Api.experts.create(payload).then(function (created) {
             wizardState.createdExpertId = created.id;
-            // 团队成员
+            // 团队成员（通过 team-members 端点逐一添加）
             if (d.kind === 'team' && d.team_members.length) {
                 return Promise.all(d.team_members.map(function (tm) {
-                    return window.Api.fetch('/api/experts/admin/teams/', {
+                    return window.Api.apiRequest('/api/experts/admin/' + created.id + '/team-members/', {
                         method: 'POST',
                         body: JSON.stringify({
-                            team_expert_id: created.id,
-                            member_expert_id: tm.expert_id,
+                            member_expert: tm.expert_id,
                             role_name: tm.role_name,
                             sort_order: tm.sort_order,
                             is_captain: tm.is_captain,
@@ -1354,27 +1484,30 @@ window.ExpertManagement = (function () {
         });
     }
 
-    function wizardOnFilePicked(file) {
+    function wizardOnAssetPicked(purpose, file) {
         if (!file) return;
-        if (!/\.zip$/i.test(file.name) && file.type !== 'application/zip') {
-            showToast('请选择 .zip 文件', 'warning'); return;
+        if (!/^image\//.test(file.type)) {
+            showToast('请选择图片文件（PNG / JPG / WEBP）', 'warning');
+            return;
         }
-        if (file.size > 100 * 1024 * 1024) { showToast('文件超过 100 MiB', 'warning'); return; }
-        wizardState.uploadFile = file;
-        document.getElementById('wiz-upload-empty').style.display = 'none';
-        document.getElementById('wiz-upload-info').style.display = '';
-        document.getElementById('wiz-upload-name').textContent = file.name;
-        document.getElementById('wiz-upload-size').textContent = formatBytes(file.size) + ' (' + file.size.toLocaleString() + ' bytes)';
-        document.getElementById('wiz-upload-sha').textContent = '计算中...';
-        var fr = new FileReader();
-        fr.onload = function () {
-            crypto.subtle.digest('SHA-256', fr.result).then(function (buf) {
-                var hex = Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
-                wizardState.uploadSha256 = hex;
-                document.getElementById('wiz-upload-sha').textContent = hex;
-            });
-        };
-        fr.readAsArrayBuffer(file);
+        if (file.size > 5 * 1024 * 1024) {
+            showToast('图片不能超过 5 MiB', 'warning');
+            return;
+        }
+        var d = wizardState.data;
+        d[purpose] = { file: file, objectKey: null, uploaded: false };
+
+        // 显示本地预览
+        var emptyEl = document.getElementById('wiz-' + purpose + '-empty');
+        var previewEl = document.getElementById('wiz-' + purpose + '-preview');
+        var imgEl = document.getElementById('wiz-' + purpose + '-img');
+        var nameEl = document.getElementById('wiz-' + purpose + '-name');
+        if (emptyEl) emptyEl.style.display = 'none';
+        if (previewEl) previewEl.style.display = '';
+        if (imgEl) {
+            imgEl.src = URL.createObjectURL(file);
+        }
+        if (nameEl) nameEl.textContent = file.name + ' (' + formatBytes(file.size) + ')';
     }
 
     function _wizSetProgress(label, pct) {
@@ -1389,15 +1522,18 @@ window.ExpertManagement = (function () {
         document.getElementById('wiz-sum-kind').textContent = d.kind === 'team' ? '专家团' : '单专家';
         document.getElementById('wiz-sum-name').textContent = d.name;
         document.getElementById('wiz-sum-slug').textContent = d.slug;
-        var catName = (wizardState.categories || []).find(function (c) { return c.slug === d.category; });
+        var catName = (wizardState.categories || []).find(function (c) { return c.id === parseInt(d.category, 10); });
         document.getElementById('wiz-sum-category').textContent = catName ? catName.name : d.category;
         document.getElementById('wiz-sum-version').textContent = d.version;
-        if (wizardState.uploadDone) {
-            document.getElementById('wiz-sum-artifact').textContent =
-                '已上传 (sha256=' + (wizardState.uploadSha256 || '').slice(0, 12) + '...)';
-        } else {
-            document.getElementById('wiz-sum-artifact').textContent = '未上传（稍后可在管理端补传）';
+        var promptEl = document.getElementById('wiz-sum-prompt');
+        if (promptEl) {
+            var p = d.system_prompt || '';
+            promptEl.textContent = p ? (p.length > 60 ? p.slice(0, 60) + '…' : p) : '（未填）';
         }
+        var iconEl = document.getElementById('wiz-sum-icon');
+        if (iconEl) iconEl.textContent = d.icon && d.icon.file ? d.icon.file.name : '未上传';
+        var coverEl = document.getElementById('wiz-sum-cover');
+        if (coverEl) coverEl.textContent = d.cover && d.cover.file ? d.cover.file.name : '未上传';
         if (d.kind === 'team') {
             document.getElementById('wiz-sum-team-row').style.display = '';
             var names = (d.team_members || []).map(function (tm) {
@@ -1410,71 +1546,82 @@ window.ExpertManagement = (function () {
         }
     }
 
+    // 上传一个资源（icon / cover）：调 asset-upload-url 拿签名 URL → xhrPutWithProgress
+    function _wizUploadAsset(purpose) {
+        var d = wizardState.data;
+        var asset = d[purpose];
+        if (!asset || !asset.file) return Promise.reject(new Error('请先选择' + (purpose === 'icon' ? '图标' : '封面')));
+        if (asset.uploaded) return Promise.resolve(asset.objectKey);
+
+        return window.Api.experts.assetUploadUrl(
+            wizardState.createdExpertId, purpose, asset.file.type || 'image/png'
+        ).then(function (sign) {
+            // 把后端返回的 object_key 存到 asset
+            asset.objectKey = sign.object_key;
+            _wizSetProgress('上传' + (purpose === 'icon' ? '图标' : '封面') + '...', 5);
+            return window.Api.xhrPutWithProgress(
+                sign.upload_url, sign.headers, asset.file,
+                function (pct) { _wizSetProgress('上传' + (purpose === 'icon' ? '图标' : '封面') + '...', pct); }
+            );
+        }).then(function () {
+            asset.uploaded = true;
+            return asset.objectKey;
+        });
+    }
+
     function wizardPublish() {
         if (!wizardState.createdExpertId) {
             _wizShowErrors(['尚未创建专家，请回到上一步']);
+            return;
+        }
+        var d = wizardState.data;
+        if (!d.system_prompt || !d.system_prompt.trim()) {
+            _wizShowErrors(['请填写系统提示词（system prompt）']);
+            return;
+        }
+        if (!d.icon || !d.icon.file) {
+            _wizShowErrors(['请上传图标']);
+            return;
+        }
+        if (!d.cover || !d.cover.file) {
+            _wizShowErrors(['请上传封面']);
             return;
         }
         var btn = document.getElementById('wiz-publish');
         btn.disabled = true; btn.textContent = '处理中...';
         _wizShowErrors([]);
 
-        // 1) 创建 version（先空版本，再上传再 confirm）
-        window.Api.fetch('/api/experts/admin/' + wizardState.createdExpertId + '/versions/create/', {
-            method: 'POST',
-            body: JSON.stringify({
-                version: wizardState.data.version,
-                release_notes: wizardState.data.release_notes,
-            }),
-        }).then(function (resp) {
-            return resp.json();
-        }).then(function (j) {
-            if (j.code !== 0) throw new Error(j.message || '创建版本失败');
-            wizardState.createdVersionId = j.data.id;
-            // 2) 如果有文件：上传 + confirm
-            if (wizardState.uploadFile) {
-                return _wizUploadAndConfirm();
-            }
-            return null;
-        }).then(function () {
-            // 3) 发布
-            return window.Api.experts.publishVersion(wizardState.createdVersionId);
-        }).then(function () {
-            wizardState.published = true;
-            showToast('发布成功！', 'success');
-            // 关闭 + 刷新列表
-            document.getElementById('design-wizard-modal').classList.remove('open');
-            if (state && typeof loadExperts === 'function') loadExperts();
-        }).catch(function (err) {
-            _wizShowErrors([err.message || String(err)]);
-        }).then(function () {
-            btn.disabled = false; btn.textContent = '发布';
-        });
-    }
-
-    function _wizUploadAndConfirm() {
-        var vid = wizardState.createdVersionId;
-        wizardState.uploading = true;
-        return window.Api.experts.requestUploadUrl(vid).then(function (data) {
-            _wizSetProgress('上传到对象存储...', 5);
-            return window.Api.xhrPutWithProgress(
-                data.upload_url, data.headers, wizardState.uploadFile,
-                function (pct) { _wizSetProgress('上传到对象存储...', Math.max(5, pct * 0.85)); }
-            );
-        }).then(function () {
-            _wizSetProgress('服务端校验...', 92);
-            return window.Api.experts.confirmUpload(vid, {
-                client_sha256: wizardState.uploadSha256,
-                client_size: wizardState.uploadFile.size,
+        var iconKey, coverKey;
+        // 1) 上传 icon
+        _wizUploadAsset('icon')
+            .then(function (k) { iconKey = k; return _wizUploadAsset('cover'); })
+            .then(function (k) { coverKey = k; })
+            .then(function () {
+                _wizSetProgress('服务端打包中...', 10);
+                // 2) 调 wizard-publish：后端自动打包 + 入库 + 发布
+                return window.Api.experts.wizardPublish(wizardState.createdExpertId, {
+                    version: d.version,
+                    system_prompt: d.system_prompt,
+                    release_notes: d.release_notes,
+                    icon_asset_key: iconKey,
+                    cover_asset_key: coverKey,
+                    starter_prompts: [],
+                    default_skills: [],
+                });
+            })
+            .then(function (resp) {
+                _wizSetProgress('完成', 100);
+                wizardState.published = true;
+                showToast('发布成功！' + (resp && resp.size ? ' (' + formatBytes(resp.size) + ')' : ''), 'success');
+                document.getElementById('design-wizard-modal').classList.remove('active');
+                if (state && typeof loadExperts === 'function') loadExperts();
+            })
+            .catch(function (err) {
+                _wizShowErrors([err && err.message ? err.message : String(err)]);
+            })
+            .then(function () {
+                btn.disabled = false; btn.textContent = '发布';
             });
-        }).then(function () {
-            _wizSetProgress('完成', 100);
-            wizardState.uploadDone = true;
-            wizardState.uploading = false;
-        }).catch(function (e) {
-            wizardState.uploading = false;
-            throw e;
-        });
     }
 
     // ============================================================
@@ -1495,6 +1642,7 @@ window.ExpertManagement = (function () {
         // 暴露给 inline 处理器
         loadExperts: loadExperts,
         openDrawer: openDrawer,
-        openExpertModal: openExpertModal
+        openExpertModal: openExpertModal,
+        openDesignWizard: openDesignWizard
     };
 })();

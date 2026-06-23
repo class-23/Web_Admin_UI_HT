@@ -382,6 +382,38 @@ window.Api = (function () {
         });
     }
 
+    // ============================================================
+    // Phase 4：向导一键发布（前端不需要打包 ZIP）
+    // ============================================================
+    /**
+     * 签发图标/封面的 OSS 直传 URL
+     * @param {number} expertId
+     * @param {string} purpose - 'icon' | 'cover'
+     * @param {string} contentType
+     * @returns {Promise<{upload_url, method, headers, object_key, expires_at}>}
+     */
+    function expertAssetUploadUrl(expertId, purpose, contentType) {
+        return apiRequest('/api/experts/admin/' + expertId + '/asset-upload-url/', {
+            method: 'POST',
+            body: JSON.stringify({ purpose: purpose, content_type: contentType || 'image/png' })
+        });
+    }
+
+    /**
+     * 向导一键发布：前端无需打包，后端自动拉资源 + 打包 + 入库
+     * @param {number} expertId
+     * @param {object} payload
+     *   { version, system_prompt, release_notes, icon_asset_key, cover_asset_key,
+     *     starter_prompts, default_skills }
+     * @returns {Promise<{version, object_key, sha256, size}>}
+     */
+    function expertWizardPublish(expertId, payload) {
+        return apiRequest('/api/experts/admin/' + expertId + '/wizard-publish/', {
+            method: 'POST',
+            body: JSON.stringify(payload || {})
+        });
+    }
+
     /**
      * XHR PUT 上传 ZIP 到签名 URL（带进度回调）
      * @param {string} url - 签名 URL
@@ -504,7 +536,10 @@ window.Api = (function () {
             unpublishVersion: expertUnpublishVersion,
             publishLogs: expertPublishLogs,
             requestUploadUrl: expertRequestUploadUrl,
-            confirmUpload: expertConfirmUpload
+            confirmUpload: expertConfirmUpload,
+            // Phase 4: 向导一键发布
+            assetUploadUrl: expertAssetUploadUrl,
+            wizardPublish: expertWizardPublish
         },
         // 内部工具：XHR 上传（带进度）
         xhrPutWithProgress: xhrPutWithProgress,
