@@ -26,7 +26,7 @@
 | SPEC-05 公开 API（catalog/detail/latest/manifest） | ✅ |
 | SPEC-06 下载接口与签名 URL | ✅ |
 | SPEC-07 列表页 | ✅ |
-| SPEC-08 详情 + 版本管理 UI | 🟡 70%（**缺 upload-url / confirm-upload 前端对接**） |
+| SPEC-08 | 详情 + 版本管理 UI | ✅ 100%（含 upload-url / confirm-upload 前端闭环） |
 
 ---
 

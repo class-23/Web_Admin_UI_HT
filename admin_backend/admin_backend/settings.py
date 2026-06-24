@@ -182,13 +182,20 @@ if STORAGE_BACKEND == 'oss':
         )
 
 # 下载签名：HMAC-SHA256 密钥 + TTL
+# dev / test 环境也需要非空值；production 请配置 ≥ 32 字节的强随机 key
 EXPERT_DOWNLOAD_SIGN_KEY = os.environ.get(
     'EXPERT_DOWNLOAD_SIGN_KEY',
-    'insecure-dev-only-please-override-in-production',
+    '',
 )
-if STORAGE_BACKEND == 'oss' and EXPERT_DOWNLOAD_SIGN_KEY.startswith('insecure-dev-only'):
-    # 生产模式不允许用默认占位 key
-    raise RuntimeError('EXPERT_DOWNLOAD_SIGN_KEY 不可使用默认值，请配置随机密钥')
+if not EXPERT_DOWNLOAD_SIGN_KEY:
+    raise RuntimeError(
+        'EXPERT_DOWNLOAD_SIGN_KEY 不可为空，.env 中必须配置（dev/test 可用固定值，'
+        'production 请用 `openssl rand -hex 32` 生成）'
+    )
+if len(EXPERT_DOWNLOAD_SIGN_KEY.encode('utf-8')) < 32:
+    raise RuntimeError(
+        f'EXPERT_DOWNLOAD_SIGN_KEY 长度不足 32 字节（当前 {len(EXPERT_DOWNLOAD_SIGN_KEY.encode("utf-8"))} 字节）'
+    )
 
 try:
     EXPERT_DOWNLOAD_TTL_SECONDS = int(os.environ.get('EXPERT_DOWNLOAD_TTL_SECONDS', '600'))
