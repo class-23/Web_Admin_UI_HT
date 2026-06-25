@@ -1,4 +1,4 @@
-﻿# apps/auth_app/views.py
+# apps/auth_app/views.py
 import json
 import logging
 
@@ -26,13 +26,14 @@ from django.db import IntegrityError, transaction
 
 logger = logging.getLogger(__name__)
 
-# 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
-# 閫氱敤宸ュ叿
-# 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+
+# ==========================================================================
+# Common utilities
+# ==========================================================================
 
 
 def _json_response(code=0, message='ok', data=None, status=200):
-    """鏋勯€犳爣鍑?API 鍝嶅簲"""
+    """Build a standard API response."""
     return JsonResponse({
         'code': code,
         'message': message,
@@ -41,7 +42,7 @@ def _json_response(code=0, message='ok', data=None, status=200):
 
 
 def _build_admin_user_data(admin_user: AdminUser) -> dict:
-    """浠?AdminUser 鏋勫缓杩斿洖缁欏墠绔殑鏁版嵁瀛楀吀"""
+    """Build the data dict returned to the frontend from an AdminUser."""
     return {
         'username': admin_user.username,
         'role': admin_user.role,
@@ -51,37 +52,38 @@ def _build_admin_user_data(admin_user: AdminUser) -> dict:
     }
 
 
-# 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
-# 璁よ瘉瑙嗗浘
-# 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+# ==========================================================================
+# Authentication views
+# ==========================================================================
 
 
 @ensure_csrf_cookie
 def login_view(request):
-    """鐢ㄦ埛鐧诲綍 - GET 鑾峰彇 CSRF Cookie锛孭OST 鎵ц鐧诲綍"""
+    """User login. GET retrieves CSRF cookie, POST performs the login."""
     if request.method == 'GET':
         return _json_response(data={'csrf_required': True})
 
     if request.method != 'POST':
-        return _json_response(405, '涓嶆敮鎸佺殑璇锋眰鏂规硶', status=405)
+        return _json_response(405, 'Unsupported request method', status=405)
 
     try:
         body = json.loads(request.body)
     except (json.JSONDecodeError, AttributeError):
-        return _json_response(400, '璇锋眰鏁版嵁鏍煎紡閿欒', status=400)
+        return _json_response(400, 'Request body is not valid JSON', status=400)
 
     username = body.get('username', '').strip()
     password = body.get('password', '')
 
     if not username or not password:
-        return _json_response(400, '鐢ㄦ埛鍚嶅拰瀵嗙爜涓嶈兘涓虹┖', status=400)
+        return _json_response(400, 'Username and password are required', status=400)
 
     admin_user = authenticate(request, username=username, password=password)
 
     if admin_user is None:
-        return _json_response(401, '鐢ㄦ埛鍚嶆垨瀵嗙爜閿欒', status=401)
+        return _json_response(401, 'Username or password is incorrect', status=401)
 
-    # 灏嗙鐞嗗憳韬唤淇℃伅鍐欏叆 Session锛堜緵 AdminAuthMiddleware 璇诲彇锛?    request.session['admin_user'] = {
+    # Write admin identity to Session (consumed by AdminAuthMiddleware).
+    request.session['admin_user'] = {
         'username': admin_user.username,
         'role': admin_user.role,
         'user_id': admin_user.user_id,
@@ -90,7 +92,7 @@ def login_view(request):
 
     ip = get_client_ip(request)
     logger.info(
-        '绠＄悊鍛樼櫥褰曟垚鍔?| username=%s role=%s ip=%s',
+        'Admin login success | username=%s role=%s ip=%s',
         admin_user.username, admin_user.role, ip,
     )
     write_operation_log(
@@ -104,11 +106,11 @@ def login_view(request):
 
 @require_http_methods(['POST'])
 def logout_view(request):
-    """鐢ㄦ埛鐧诲嚭"""
+    """User logout."""
     if request.admin_user:
         ip = get_client_ip(request)
         logger.info(
-            '绠＄悊鍛樼櫥鍑?| username=%s role=%s ip=%s',
+            'Admin logout | username=%s role=%s ip=%s',
             request.admin_user.username, request.admin_user.role, ip,
         )
         write_operation_log(
@@ -122,26 +124,29 @@ def logout_view(request):
 
 @require_http_methods(['GET'])
 def me_view(request):
-    """鑾峰彇褰撳墠鐧诲綍绠＄悊鍛樹俊鎭?""
+    """Return the currently logged-in admin's information."""
     admin_user = getattr(request, 'admin_user', None)
     if not admin_user:
-        return _json_response(401, '鏈櫥褰?, status=401)
+        return _json_response(401, 'Not logged in', status=401)
 
     data = _build_admin_user_data(admin_user)
 
-    # 濡傛灉鏄暟鎹簱绠＄悊鍛橈紝闄勫甫 User 鐨勯澶栦俊鎭?    if admin_user.user_id:
+    # If this admin is a database user, attach the User's extra fields.
+    if admin_user.user_id:
         try:
             user = User.objects.get(id=admin_user.user_id)
             data['id'] = user.id
             data['phone'] = user.phone
             data['username'] = user.username
-            # 閫氳繃 phone 鍙嶆帹鐪熷疄褰掑睘鐨勮澶囷紙搴旂敤灞傜籂姝?devices.user_id 閿欎贡锛?            data['devices'] = DeviceDetailSerializer(
+            # Look up devices actually owned by this user via the phone field
+            # (the app layer sidesteps the broken devices.user_id).
+            data['devices'] = DeviceDetailSerializer(
                 user.real_devices, many=True
             ).data
         except User.DoesNotExist:
             pass
     else:
-        # 瓒呯骇绠＄悊鍛樻病鏈夊搴旂殑 User 璁板綍锛岃ˉ鍏呭熀纭€瀛楁
+        # Super admin has no User row; fill in placeholder base fields.
         data['id'] = None
         data['phone'] = ''
         data['devices'] = []
@@ -149,16 +154,16 @@ def me_view(request):
     return _json_response(data=data)
 
 
-# 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
-# 鐢ㄦ埛绠＄悊瑙嗗浘
-# 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+# ==========================================================================
+# User management views
+# ==========================================================================
 
 
 @require_http_methods(['GET'])
 @require_admin
 def user_list_view(request):
-    """鑾峰彇鐢ㄦ埛鍒楄〃锛堝惈璁惧绠€瑕佷俊鎭級锛屾敮鎸佸垎椤?""
-    # 鍙傛暟鍋ュ．鎬э細闃叉 page=abc 绛夐潪娉曞€煎鑷?500
+    """Return the user list (with brief device info), supports pagination."""
+    # Defensive parsing: prevent non-numeric page=abc from raising 500.
     try:
         page = int(request.GET.get('page', 1))
     except (TypeError, ValueError):
@@ -176,7 +181,9 @@ def user_list_view(request):
     search = request.GET.get('search', '').strip()
     role = request.GET.get('role', '').strip()
 
-    # 鍒楄〃涓庢墍鏈夎鐢熸暟鎹紙鎼滅储/绛涢€?瀵煎嚭锛夊缁堜笉灞曠ず瓒呯骇绠＄悊鍛樿处鍙?    queryset = User.objects.exclude(role=ROLE_SUPER_ADMIN)
+    # List excludes super admin; super admin account is never displayed
+    # regardless of search/role filter.
+    queryset = User.objects.exclude(role=ROLE_SUPER_ADMIN)
 
     if search:
         queryset = queryset.filter(
@@ -192,8 +199,10 @@ def user_list_view(request):
     end = start + page_size
     page_queryset = list(queryset[start:end])
 
-    # 鎵归噺棰勫彇锛氶€氳繃 phone 瀛楁涓€娆℃€ф煡鍑烘墍鏈夌浉鍏宠澶囷紝閬垮厤 N+1 鏌ヨ
-    # 娉ㄦ剰锛氫笉鑳界敤 prefetch_related('devices')锛屽洜璁惧褰掑睘浠?phone 涓哄噯鑰岄潪澶栭敭
+    # Batch prefetch: resolve all related devices in one query via the phone
+    # field, avoiding the N+1 problem.
+    # Note: we cannot use prefetch_related('devices') because device
+    # ownership is keyed by phone, not by FK.
     phones = [u.phone for u in page_queryset if u.phone]
     devices_by_phone: dict = {p: [] for p in phones}
     if phones:
@@ -204,12 +213,16 @@ def user_list_view(request):
 
     serializer = UserListSerializer(page_queryset, many=True)
 
-    # KPI 姒傝锛堜粠鍏ㄩ泦璁＄畻锛屼笌褰撳墠绛涢€夋潯浠朵笉缁戝畾锛岀‘淇?KPI 鍏ㄥ眬绋冲畾锛?    # 鎺掗櫎瓒呯鍚庯細鍏ㄩ噺绠＄悊鍛樻暟 / 鍏ㄩ噺璁惧鏁?/ 鍏ㄩ噺鍦ㄧ嚎璁惧鏁?    admin_count = User.objects.filter(role=ROLE_ADMIN).count()
+    # KPI summary (computed from the full set, independent of the current
+    # filter so KPIs remain stable).
+    # Excludes super admin: total admin count / total device count / online device count.
+    admin_count = User.objects.filter(role=ROLE_ADMIN).count()
     device_total = Device.objects.count()
     device_online = Device.objects.filter(status='online').count()
     online_rate = round((device_online / device_total) * 100) if device_total else 0
 
-    # 鍐欐搷浣滄棩蹇?    admin_user = getattr(request, 'admin_user', None)
+    # Write operation log.
+    admin_user = getattr(request, 'admin_user', None)
     if admin_user:
         from apps.common.constants import OPERATION_VIEW_USERS
         write_operation_log(
@@ -238,17 +251,18 @@ def user_list_view(request):
 @require_http_methods(['GET'])
 @require_admin
 def user_detail_view(request, user_id):
-    """鑾峰彇鍗曚釜鐢ㄦ埛璇︽儏锛堝惈瀹屾暣璁惧淇℃伅锛?""
+    """Return a single user's detail (with full device info)."""
     try:
         user = User.objects.get(id=user_id)
     except User.DoesNotExist:
-        return _json_response(404, '鐢ㄦ埛涓嶅瓨鍦?, status=404)
+        return _json_response(404, 'User does not exist', status=404)
 
-    # 瓒呯骇绠＄悊鍛樿处鍙峰湪浠讳綍鐢ㄦ埛璇︽儏鍏ュ彛涓嬪潎涓嶅彲瑙?    if user.role == ROLE_SUPER_ADMIN:
-        return _json_response(404, '鐢ㄦ埛涓嶅瓨鍦?, status=404)
+    # Super admin accounts are invisible on every user-detail entry point.
+    if user.role == ROLE_SUPER_ADMIN:
+        return _json_response(404, 'User does not exist', status=404)
 
-    # 棰勫彇璇ョ敤鎴风殑鎵€鏈夎澶囷紝閬垮厤 UserDetailSerializer.to_representation
-    # 璋冪敤 instance.real_devices 鏃堕€愪釜鏌ュ簱鐨?N+1 闂
+    # Prefetch this user's devices to avoid the N+1 problem when
+    # UserDetailSerializer.to_representation calls instance.real_devices.
     if user.phone:
         user._prefetched_real_devices = list(Device.objects.filter(phone=user.phone))
     else:
@@ -256,7 +270,8 @@ def user_detail_view(request, user_id):
 
     serializer = UserDetailSerializer(user)
 
-    # 鍐欐搷浣滄棩蹇?    admin_user = getattr(request, 'admin_user', None)
+    # Write operation log.
+    admin_user = getattr(request, 'admin_user', None)
     if admin_user:
         from apps.common.constants import OPERATION_VIEW_USER_DETAIL
         write_operation_log(
@@ -274,32 +289,33 @@ def user_detail_view(request, user_id):
 @require_http_methods(['PUT'])
 @require_superadmin
 def user_role_update_view(request, user_id):
-    """淇敼鐢ㄦ埛瑙掕壊锛堜粎瓒呯骇绠＄悊鍛橈級"""
+    """Change a user's role (super admin only)."""
     try:
         body = json.loads(request.body)
     except (json.JSONDecodeError, AttributeError):
-        return _json_response(400, '璇锋眰鏁版嵁鏍煎紡閿欒', status=400)
+        return _json_response(400, 'Request body is not valid JSON', status=400)
 
     serializer = UserRoleUpdateSerializer(data=body)
     if not serializer.is_valid():
-        return _json_response(400, '瑙掕壊鍊兼棤鏁?, status=400)
+        return _json_response(400, 'Role value is invalid', status=400)
 
     try:
         user = User.objects.get(id=user_id)
     except User.DoesNotExist:
-        return _json_response(404, '鐢ㄦ埛涓嶅瓨鍦?, status=404)
+        return _json_response(404, 'User does not exist', status=404)
 
-    # 瓒呯骇绠＄悊鍛樿鑹蹭粎鏉ユ簮浜?settings.SUPER_ADMINS 纭紪鐮侊紝绂佹閫氳繃鎺ュ彛鍐欏叆
+    # Super admin role is fixed in settings.SUPER_ADMINS, not writable via the API.
     if user.role == ROLE_SUPER_ADMIN:
         logger.warning(
-            '灏濊瘯淇敼瓒呯骇绠＄悊鍛樿鑹茶鎷掔粷 | operator=%s target_user_id=%s',
+            'Attempted to modify super admin role was rejected | operator=%s target_user_id=%s',
             request.admin_user.username, user.id,
         )
-        return _json_response(403, '鏉冮檺涓嶈冻锛氳秴绾х鐞嗗憳瑙掕壊涓嶅彲淇敼', status=403)
+        return _json_response(403, 'Insufficient permission: super admin role cannot be changed', status=403)
 
-    # 闃叉瓒呯骇绠＄悊鍛樿灏嗚嚜宸遍檷绾э紙鏁版嵁搴撶鐞嗗憳鐢ㄦ埛锛?    operator = getattr(request, 'admin_user', None)
+    # Prevent a super admin from demoting themselves (a database admin user).
+    operator = getattr(request, 'admin_user', None)
     if operator and operator.user_id and operator.user_id == user.id:
-        return _json_response(400, '涓嶅厑璁镐慨鏀硅嚜宸辩殑瑙掕壊', status=400)
+        return _json_response(400, 'You are not allowed to change your own role', status=400)
 
     old_role = user.role
     new_role = serializer.validated_data['role']
@@ -318,7 +334,7 @@ def user_role_update_view(request, user_id):
 
     ip = get_client_ip(request)
     logger.info(
-        '鐢ㄦ埛瑙掕壊鍙樻洿 | operator=%s target_user_id=%s old_role=%s new_role=%s ip=%s',
+        'User role change | operator=%s target_user_id=%s old_role=%s new_role=%s ip=%s',
         request.admin_user.username, user.id, old_role, new_role, ip,
     )
     from apps.common.constants import OPERATION_CHANGE_ROLE
@@ -339,19 +355,19 @@ def user_role_update_view(request, user_id):
     })
 
 
-# 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
-# 璁惧 CRUD 瑙嗗浘
-# 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+# ==========================================================================
+# Device CRUD views
+# ==========================================================================
 
 
 def _get_target_user_or_404(user_id):
-    """鑾峰彇鐩爣鐢ㄦ埛锛岃秴绾х鐞嗗憳璐﹀彿涓嶅厑璁歌鎿嶄綔璁惧"""
+    """Return the target user. Super admin accounts cannot be operated on."""
     try:
         user = User.objects.get(id=user_id)
     except User.DoesNotExist:
-        return None, _json_response(404, '鐢ㄦ埛涓嶅瓨鍦?, status=404)
+        return None, _json_response(404, 'User does not exist', status=404)
     if user.role == ROLE_SUPER_ADMIN:
-        return None, _json_response(404, '鐢ㄦ埛涓嶅瓨鍦?, status=404)
+        return None, _json_response(404, 'User does not exist', status=404)
     return user, None
 
 
@@ -359,7 +375,7 @@ def _get_target_user_or_404(user_id):
 @require_http_methods(['POST'])
 @require_admin
 def user_device_create_view(request, user_id):
-    """涓烘寚瀹氱敤鎴锋坊鍔犺澶?""
+    """Add a device for the specified user."""
     target_user, err = _get_target_user_or_404(user_id)
     if err:
         return err
@@ -367,24 +383,25 @@ def user_device_create_view(request, user_id):
     try:
         body = json.loads(request.body)
     except (json.JSONDecodeError, AttributeError):
-        return _json_response(400, '璇锋眰鏁版嵁鏍煎紡閿欒', status=400)
+        return _json_response(400, 'Request body is not valid JSON', status=400)
 
     serializer = DeviceCreateSerializer(data=body)
     if not serializer.is_valid():
-        # 鍙栫涓€鏉￠敊璇俊鎭悜涓婃姏
+        # Surface only the first error message to the client.
         first_err = next(iter(serializer.errors.values()))
         msg = first_err[0] if isinstance(first_err, list) and first_err else str(first_err)
-        return _json_response(400, f'鍙傛暟閿欒锛歿msg}', status=400)
+        return _json_response(400, f'Invalid parameters: {msg}', status=400)
     data = serializer.validated_data
 
     now = timezone.now()
     try:
-        # nested atomic + savepoint锛欼ntegrityError 鍙洖婊氬唴閮ㄥ潡锛屼笉褰卞搷澶栭儴 session 浜嬪姟
+        # Nested atomic + savepoint: roll back only the inner block on
+        # IntegrityError, leaving the outer session transaction untouched.
         with transaction.atomic():
             device = Device.objects.create(
                 user=target_user,
                 user_id=target_user.id,
-                phone=target_user.phone or '',  # 淇 user_id 閿欎贡锛氬悓姝ュ啓鍏?phone
+                phone=target_user.phone or '',  # Compensate for the broken user_id: write phone in lockstep.
                 device_name=data.get('device_name', ''),
                 mac=data['mac'],
                 hostname=data.get('hostname', ''),
@@ -405,12 +422,12 @@ def user_device_create_view(request, user_id):
                 updated_at=now,
             )
     except IntegrityError as e:
-        logger.warning('璁惧鍒涘缓鍞竴鎬у啿绐?| user_id=%s mac=%s err=%s', target_user.id, data['mac'], e)
-        return _json_response(400, '璇?MAC 鍦板潃宸插瓨鍦?, status=400)
+        logger.warning('Device create uniqueness conflict | user_id=%s mac=%s err=%s', target_user.id, data['mac'], e)
+        return _json_response(400, 'This MAC address already exists', status=400)
 
     ip = get_client_ip(request)
     logger.info(
-        '璁惧娣诲姞 | operator=%s target_user_id=%s device_id=%s mac=%s ip=%s',
+        'Device added | operator=%s target_user_id=%s device_id=%s mac=%s ip=%s',
         request.admin_user.username, target_user.id, device.id, device.mac, ip,
     )
     from apps.common.constants import OPERATION_ADD_DEVICE
@@ -429,7 +446,7 @@ def user_device_create_view(request, user_id):
 @require_http_methods(['PUT'])
 @require_admin
 def user_device_update_view(request, user_id, device_id):
-    """淇敼鎸囧畾鐢ㄦ埛鐨勮澶囦俊鎭紙璁惧蹇呴』褰掑睘璇ョ敤鎴凤級"""
+    """Update the specified user's device info (device must belong to that user)."""
     target_user, err = _get_target_user_or_404(user_id)
     if err:
         return err
@@ -437,20 +454,21 @@ def user_device_update_view(request, user_id, device_id):
     try:
         body = json.loads(request.body)
     except (json.JSONDecodeError, AttributeError):
-        return _json_response(400, '璇锋眰鏁版嵁鏍煎紡閿欒', status=400)
+        return _json_response(400, 'Request body is not valid JSON', status=400)
 
     serializer = DeviceUpdateSerializer(data=body, partial=True)
     if not serializer.is_valid():
         first_err = next(iter(serializer.errors.values()))
         msg = first_err[0] if isinstance(first_err, list) and first_err else str(first_err)
-        return _json_response(400, f'鍙傛暟閿欒锛歿msg}', status=400)
+        return _json_response(400, f'Invalid parameters: {msg}', status=400)
     data = serializer.validated_data
 
-    # 闄愬畾鍙兘淇敼褰掑睘璇ョ敤鎴风殑璁惧锛堢敤 phone 鍙嶆帹鐪熷疄褰掑睘锛?    device = Device.objects.filter(id=device_id, phone=target_user.phone).first()
+    # Only allow editing devices actually owned by this user (matched by phone).
+    device = Device.objects.filter(id=device_id, phone=target_user.phone).first()
     if not device:
-        return _json_response(404, '璁惧涓嶅瓨鍦ㄦ垨涓嶅睘浜庤鐢ㄦ埛', status=404)
+        return _json_response(404, 'Device does not exist or does not belong to this user', status=404)
 
-    # 搴旂敤灞傜籂姝ｏ細鍚屾鏇存柊 user_id 瀛楁锛堜慨澶嶅巻鍙叉暟鎹敊涔憋級
+    # App-layer fix: synchronously update user_id too (repairing legacy data errors).
     update_fields = []
     for field, value in data.items():
         setattr(device, field, value)
@@ -460,15 +478,15 @@ def user_device_update_view(request, user_id, device_id):
         device.updated_at = timezone.now()
         update_fields = list(set(update_fields + ['user_id', 'updated_at']))
         try:
-            # nested atomic + savepoint锛欼ntegrityError 鍙洖婊氬唴閮ㄥ潡
+            # Nested atomic + savepoint: roll back only the inner block on IntegrityError.
             with transaction.atomic():
                 device.save(update_fields=update_fields)
         except IntegrityError:
-            return _json_response(400, '璇?MAC 鍦板潃宸茶鍏朵粬璁惧鍗犵敤', status=400)
+            return _json_response(400, 'This MAC address is already used by another device', status=400)
 
     ip = get_client_ip(request)
     logger.info(
-        '璁惧鏇存柊 | operator=%s target_user_id=%s device_id=%s fields=%s ip=%s',
+        'Device updated | operator=%s target_user_id=%s device_id=%s fields=%s ip=%s',
         request.admin_user.username, target_user.id, device.id, list(data.keys()), ip,
     )
     from apps.common.constants import OPERATION_UPDATE_DEVICE
@@ -487,14 +505,15 @@ def user_device_update_view(request, user_id, device_id):
 @require_http_methods(['DELETE'])
 @require_admin
 def user_device_delete_view(request, user_id, device_id):
-    """鍒犻櫎鎸囧畾鐢ㄦ埛鐨勮澶囷紙璁惧蹇呴』褰掑睘璇ョ敤鎴凤級"""
+    """Delete the specified user's device (device must belong to that user)."""
     target_user, err = _get_target_user_or_404(user_id)
     if err:
         return err
 
-    # 闄愬畾鍙兘鍒犻櫎褰掑睘璇ョ敤鎴风殑璁惧锛堢敤 phone 鍙嶆帹鐪熷疄褰掑睘锛?    device = Device.objects.filter(id=device_id, phone=target_user.phone).first()
+    # Only allow deleting devices actually owned by this user (matched by phone).
+    device = Device.objects.filter(id=device_id, phone=target_user.phone).first()
     if not device:
-        return _json_response(404, '璁惧涓嶅瓨鍦ㄦ垨涓嶅睘浜庤鐢ㄦ埛', status=404)
+        return _json_response(404, 'Device does not exist or does not belong to this user', status=404)
 
     snapshot = {
         'device_id': device.id,
@@ -505,7 +524,7 @@ def user_device_delete_view(request, user_id, device_id):
 
     ip = get_client_ip(request)
     logger.info(
-        '璁惧鍒犻櫎 | operator=%s target_user_id=%s device_id=%s mac=%s ip=%s',
+        'Device deleted | operator=%s target_user_id=%s device_id=%s mac=%s ip=%s',
         request.admin_user.username, target_user.id, snapshot['device_id'], snapshot['mac'], ip,
     )
     from apps.common.constants import OPERATION_DELETE_DEVICE

@@ -1,11 +1,11 @@
 """
-用户角色修改权限控制 — 单元测试
+用户角色修改权限控制  单元测试
 
-测试范围：
-  - require_superadmin 装饰器：拒绝普通管理员
-  - user_role_update_view 业务逻辑：
-      * 拒绝超级管理员修改自己的角色（防自我降级）
-      * 拒绝修改其他超级管理员角色（防超管互改）
+测试范围
+  - require_superadmin 装饰器拒绝普通管理员
+  - user_role_update_view 业务逻辑
+      * 拒绝超级管理员修改自己的角色防自我降级
+      * 拒绝修改其他超级管理员角色防超管互改
       * 接受普通用户角色升级/降级
       * 操作前后写入 admin_operation_logs
       * role 值不合法时拒绝
@@ -23,14 +23,14 @@ from apps.auth_app.views import user_role_update_view
 
 
 # ============================================================
-# 工具：构造请求
+# 工具构造请求
 # ============================================================
 
 
 def _make_superadmin_request(method, path, body_dict=None, target_user_id=None):
     """
-    构造一个"硬编码超级管理员"发起的请求。
-    硬编码超管：role=role_super_admin, user_id=None
+    构造一个"硬编码超级管理员"发起的请求
+    硬编码超管role=role_super_admin, user_id=None
     """
     factory = RequestFactory()
     body = json.dumps(body_dict) if body_dict is not None else None
@@ -46,8 +46,8 @@ def _make_superadmin_request(method, path, body_dict=None, target_user_id=None):
 
 def _make_db_admin_request(method, path, body_dict=None, admin_user_id=100):
     """
-    构造一个"数据库管理员"发起的请求。
-    数据库管理员：role=role_adm_3k9p, user_id=某个数据库ID
+    构造一个"数据库管理员"发起的请求
+    数据库管理员role=role_adm_3k9p, user_id=某个数据库ID
     """
     factory = RequestFactory()
     body = json.dumps(body_dict) if body_dict is not None else None
@@ -62,3 +62,6 @@ def _make_db_admin_request(method, path, body_dict=None, admin_user_id=100):
 
 def _fake_user(id, username, role):
     """
+    Helper: build a fake User row.
+    """
+    pass

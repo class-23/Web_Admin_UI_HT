@@ -1,15 +1,15 @@
-﻿/**
- * 鐢ㄦ埛绠＄悊椤甸潰閫昏緫妯″潡
+/**
+ * 鐢埛绠悊椤甸潰閫昏緫妯潡
  *
- * 鍔熻兘锛? *   - 鐢ㄦ埛鍒楄〃锛堟悳绱?/ 瑙掕壊绛涢€?/ 鍒嗛〉锛? *   - 鐢ㄦ埛涓嬭澶囨墜椋庣惔灞曞紑
- *   - 璁惧鍒楄〃锛堟瘡鐢ㄦ埛锛夛細鏌ョ湅 + 缂栬緫 + 鍒犻櫎 + 娣诲姞
- *   - 瑙掕壊淇敼锛堜粎瓒呯锛? *   - 璁惧妯℃€佹锛堟坊鍔?/ 缂栬緫 / 琛ㄥ崟楠岃瘉 / 鎻愪氦娴佺▼锛? *
- * 渚濊禆锛? *   - window.QCUtils锛氭墍鏈夌函鍑芥暟锛圚TML 杞箟 / MAC 鏍￠獙 / 鐘舵€佹槧灏?/ 琛ㄥ崟 payload 鏋勯€?/ 琛?HTML 娓叉煋锛? *   - window.Api锛氭墍鏈?API 璋冪敤
- *   - window.Utils锛氶€氱敤宸ュ叿锛堥槻鎶?/ 鏍煎紡鍖?/ 澶村儚鑹?/ 缂╁啓锛? *   - window.Modal / window.Toast / window.Confirm / window.Pagination
- *   - window.AppState.canManageAdmins锛氬綋鍓嶇鐞嗗憳鏉冮檺
+ * 鍔熻兘锛? *   - 鐢埛鍒楄锛堟悳绱?/ 瑙掕壊绛涢?/ 鍒嗛锛? *   - 鐢埛涓嬭澶囨墜椋庣惔灞曞紑
+ *   - 璁惧鍒楄锛堟瘡鐢埛锛夛細鏌ョ湅 + 缂栬緫 + 鍒犻櫎 + 娣诲姞
+ *   - 瑙掕壊淇敼锛堜粎瓒呯锛? *   - 璁惧妯佹锛堟坊鍔?/ 缂栬緫 / 琛崟楠岃瘉 / 鎻愪氦娴佺锛? *
+ * 渚濊禆锛? *   - window.QCUtils锛氭墍鏈夌函鍑芥暟锛圚TML 杞箟 / MAC 鏍獙 / 鐘舵佹槧灏?/ 琛崟 payload 鏋勯?/ 琛?HTML 娓叉煋锛? *   - window.Api锛氭墍鏈?API 璋冪敤
+ *   - window.Utils锛氶氱敤宸ュ叿锛堥槻鎶?/ 鏍煎紡鍖?/ 澶村儚鑹?/ 缂啓锛? *   - window.Modal / window.Toast / window.Confirm / window.Pagination
+ *   - window.AppState.canManageAdmins锛氬綋鍓嶇鐞嗗憳鏉冮檺
  *
- * 绾︽潫锛? *   - 涓氬姟閫昏緫灏介噺璧?QCUtils 绾嚱鏁帮紝鍗曟祴鍙
- *   - 浠讳綍涓?DOM 浜や簰鐨勯儴鍒嗛兘鏆撮湶涓烘ā鍧楁柟娉曪紝鏂逛究 jsdom 娴嬭瘯
+ * 绾潫锛? *   - 涓氬姟閫昏緫灏介噺璧?QCUtils 绾嚱鏁帮紝鍗曟祴鍙
+ *   - 浠讳綍涓?DOM 浜や簰鐨勯儴鍒嗛兘鏆撮湶涓烘鍧楁柟娉曪紝鏂逛究 jsdom 娴嬭瘯
  */
 window.UserManagement = (function () {
     'use strict';
@@ -19,15 +19,15 @@ window.UserManagement = (function () {
         pageSize: 20,
         searchKeyword: '',
         selectedRole: '',
-        deviceStatusFilter: '',     // v5.0: 鎸夎澶囩姸鎬佺瓫閫?        sortBy: 'created_desc',     // v5.0: 鎺掑簭鏂瑰紡
+        deviceStatusFilter: '',     // v5.0: 鎸夎澶囩姸鎬佺瓫閫?        sortBy: 'created_desc',     // v5.0: 鎺掑簭鏂瑰紡
         currentExpandedUserId: null,
-        submitting: false,  // 闃叉琛ㄥ崟閲嶅鎻愪氦
-        kpi: null,                  // v5.0: 鍚庣杩斿洖鐨?KPI 姒傝
+        submitting: false,  // 闃叉琛崟閲嶅鎻愪氦
+        kpi: null,                  // v5.0: 鍚庣杩斿洖鐨?KPI 姒傝
     };
 
     var searchInput, searchClear, roleFilter, statusFilter, sortBySelect, refreshBtn, toolbarMeta;
     var userListEl, paginationEl;
-    var deviceForm = null;   // 璁惧琛ㄥ崟鍏冪礌寮曠敤缂撳瓨
+    var deviceForm = null;   // 璁惧琛崟鍏冪礌寮曠敤缂撳瓨
 
     function init() {
         searchInput = document.getElementById('user-search-input');
@@ -77,7 +77,7 @@ window.UserManagement = (function () {
             });
         }
 
-        // v5.0: 璁惧鐘舵€佺瓫閫?        if (statusFilter) {
+        // v5.0: 璁惧鐘舵佺瓫閫?        if (statusFilter) {
             statusFilter.addEventListener('change', function () {
                 state.deviceStatusFilter = this.value;
                 state.currentPage = 1;
@@ -100,14 +100,14 @@ window.UserManagement = (function () {
                 btn.classList.add('spinning');
                 state.currentPage = 1;
                 loadUsers(1, function () {
-                    // 鍔犺浇瀹屾垚鍚庣Щ闄ゆ棆杞姩鐢?                    setTimeout(function () { btn.classList.remove('spinning'); }, 600);
+                    // 鍔犺浇瀹屾垚鍚庣闄ゆ棆杞姩鐢?                    setTimeout(function () { btn.classList.remove('spinning'); }, 600);
                 });
             });
         }
 
-        // 缂撳瓨琛ㄥ崟鍏冪礌寮曠敤锛坖sdom 娴嬭瘯鍙粫杩?modal.open锛?        cacheDeviceFormRefs();
+        // 缂撳瓨琛崟鍏冪礌寮曠敤锛坖sdom 娴嬭瘯鍙粫杩?modal.open锛?        cacheDeviceFormRefs();
 
-        // 璁惧琛ㄥ崟鎻愪氦
+        // 璁惧琛崟鎻愪氦
         var deviceFormConfirm = document.getElementById('device-form-confirm');
         if (deviceFormConfirm) {
             deviceFormConfirm.addEventListener('click', submitDeviceForm);
@@ -117,7 +117,7 @@ window.UserManagement = (function () {
         var deviceFormCancel = document.getElementById('device-form-cancel');
         if (deviceFormCancel) deviceFormCancel.addEventListener('click', function () { closeDeviceForm(); });
 
-        // ESC 鍏抽棴妯℃€佹
+        // ESC 鍏抽棴妯佹
         var modal = document.getElementById('device-form-modal');
         if (modal) {
             modal.addEventListener('keydown', function (e) {
@@ -125,7 +125,7 @@ window.UserManagement = (function () {
             });
         }
 
-        // 棣栨鍔犺浇
+        // 棣栨鍔犺浇
         loadUsers(1);
     }
 
@@ -155,14 +155,14 @@ window.UserManagement = (function () {
     }
 
     // ============================================
-    // 鐢ㄦ埛鍒楄〃
+    // 鐢埛鍒楄
     // ============================================
 
     function loadUsers(page, callback) {
         page = page || 1;
         state.currentPage = page;
 
-        // 楠ㄦ灦灞?        showUserListState('skeleton');
+        // 楠灦灞?        showUserListState('skeleton');
 
         if (window.Api && window.Api.getUserList) {
             window.Api.getUserList({
@@ -204,7 +204,7 @@ window.UserManagement = (function () {
     }
 
     function renderUsers(users, data) {
-        // 闃插尽鎬у墠绔繃婊わ細涓嶅睍绀鸿秴绾х鐞嗗憳
+        // 闃插尽鎬墠绔繃婊わ細涓嶅睍绀鸿秴绾鐞嗗憳
         if (Array.isArray(users)) {
             users = users.filter(function (u) { return u && u.role !== 'role_super_admin'; });
         } else {
@@ -250,7 +250,7 @@ window.UserManagement = (function () {
             }
         });
 
-        // 缁戝畾瑙掕壊淇敼鎸夐挳
+        // 缁戝畾瑙掕壊淇敼鎸夐挳
         userListEl.querySelectorAll('.role-change-btn').forEach(function (btn) {
             btn.addEventListener('click', function (e) {
                 e.stopPropagation();
@@ -258,7 +258,7 @@ window.UserManagement = (function () {
             });
         });
 
-        // 缁戝畾"娣诲姞璁惧"鎸夐挳
+        // 缁戝畾"娣诲姞璁惧"鎸夐挳
         userListEl.querySelectorAll('.btn-device-add').forEach(function (btn) {
             btn.addEventListener('click', function (e) {
                 e.stopPropagation();
@@ -280,7 +280,7 @@ window.UserManagement = (function () {
             return;
         }
 
-        // 鎵嬮鐞存ā寮忥細鏀惰捣鍏朵粬
+        // 鎵嬮鐞存寮忥細鏀惰捣鍏朵粬
         document.querySelectorAll('.device-sublist.expanded').forEach(function (el) { el.classList.remove('expanded'); });
         document.querySelectorAll('.user-expand-arrow.expanded').forEach(function (el) { el.classList.remove('expanded'); });
 
@@ -363,7 +363,7 @@ window.UserManagement = (function () {
     }
 
     // ============================================
-    // 璁惧 CRUD锛氭坊鍔?缂栬緫妯℃€佹
+    // 璁惧 CRUD锛氭坊鍔?缂栬緫妯佹
     // ============================================
 
     function openDeviceEditModal(userId, device, username) {
@@ -422,7 +422,7 @@ window.UserManagement = (function () {
         var userId = deviceForm.userId.value;
         var deviceId = deviceForm.deviceId.value;
 
-        // 浠?DOM 鍏冪礌璇诲€硷紝鍐嶈蛋 QCUtils 鏍囧噯鍖?        var formValues = window.QCUtils.readDeviceFormValues({
+        // 浠?DOM 鍏冪礌璇诲硷紝鍐嶈蛋 QCUtils 鏍囧噯鍖?        var formValues = window.QCUtils.readDeviceFormValues({
             device_name: deviceForm.deviceName,
             mac: deviceForm.mac,
             hostname: deviceForm.hostname,
@@ -445,8 +445,8 @@ window.UserManagement = (function () {
 
         if (!result.valid) {
             var firstField = Object.keys(result.errors)[0];
-            var msg = result.errors[firstField] || '鍙傛暟閿欒';
-            // 浼樺厛鑱氱劍鍒扮涓€涓敊璇瓧娈碉紙濡傛灉璇ュ瓧娈垫湁 DOM 寮曠敤锛?            var focusMap = {
+            var msg = result.errors[firstField] || '鍙傛暟閿欒';
+            // 浼樺厛鑱氱劍鍒扮涓涓敊璇瓧娈碉紙濡傛灉璇ュ瓧娈垫湁 DOM 寮曠敤锛?            var focusMap = {
                 mac: deviceForm.mac,
                 status: deviceForm.status,
             };
@@ -465,7 +465,7 @@ window.UserManagement = (function () {
 
         promise.then(function () {
             closeDeviceForm();
-            if (window.Toast) window.Toast.show(isEdit ? '璁惧宸叉洿鏂? : '璁惧宸叉坊鍔?, 'success');
+            if (window.Toast) window.Toast.show(isEdit ? '璁惧宸叉洿鏂' : '璁惧宸叉坊鍔', 'success');
             if (String(state.currentExpandedUserId) === String(userId)) {
                 loadUserDevices(userId);
             }
@@ -493,19 +493,19 @@ window.UserManagement = (function () {
     }
 
     // ============================================
-    // 璁惧鍒犻櫎
+    // 璁惧鍒犻櫎
     // ============================================
 
     function confirmDeviceDelete(userId, deviceId, deviceName) {
         if (window.Confirm) {
             window.Confirm.show({
-                title: '纭鍒犻櫎璁惧',
-                message: '纭畾瑕佸垹闄よ澶?"' + deviceName + '" 鍚楋紵姝ゆ搷浣滀笉鍙挙閿€銆?,
+                title: '纭鍒犻櫎璁惧',
+                message: '纭畾瑕佸垹闄よ澶?"' + deviceName + '" 鍚楋紵姝ゆ搷浣滀笉鍙挙閿銆',
                 confirmText: '鍒犻櫎',
                 cancelText: '鍙栨秷',
                 onConfirm: function () { performDeviceDelete(userId, deviceId); },
             });
-        } else if (window.confirm('纭畾瑕佸垹闄よ澶?"' + deviceName + '" 鍚楋紵')) {
+        } else if (window.confirm('纭畾瑕佸垹闄よ澶?"' + deviceName + '" 鍚楋紵')) {
             performDeviceDelete(userId, deviceId);
         }
     }
@@ -513,7 +513,7 @@ window.UserManagement = (function () {
     function performDeviceDelete(userId, deviceId) {
         if (!window.Api || !window.Api.deleteDevice) return;
         window.Api.deleteDevice(userId, deviceId).then(function () {
-            if (window.Toast) window.Toast.show('璁惧宸插垹闄?, 'success');
+            if (window.Toast) window.Toast.show('璁惧宸插垹闄', 'success');
             if (String(state.currentExpandedUserId) === String(userId)) {
                 loadUserDevices(userId);
             }
@@ -524,7 +524,7 @@ window.UserManagement = (function () {
     }
 
     // ============================================
-    // 瑙掕壊淇敼
+    // 瑙掕壊淇敼
     // ============================================
 
     function showRoleDropdown(btn) {
@@ -541,8 +541,8 @@ window.UserManagement = (function () {
         menu.className = 'role-dropdown-menu show';
 
         var roles = [
-            { value: 'role_usr_8f7d', label: '鏅€氱敤鎴? },
-            { value: 'role_adm_3k9p', label: '绠＄悊鍛? },
+            { value: 'role_usr_8f7d', label: '鏅氱敤鎴' },
+            { value: 'role_adm_3k9p', label: '绠悊鍛' },
         ];
 
         roles.forEach(function (role) {
@@ -575,26 +575,26 @@ window.UserManagement = (function () {
     function showRoleChangeConfirm(userId, userName, currentRole, targetRole, targetLabel) {
         var currentLabel = window.QCUtils.getRoleLabel(currentRole);
         var details = '<dl>' +
-            '<dt>鐢ㄦ埛</dt><dd>' + window.QCUtils.escapeHtml(userName) + '</dd>' +
+            '<dt>鐢埛</dt><dd>' + window.QCUtils.escapeHtml(userName) + '</dd>' +
             '<dt>褰撳墠瑙掕壊</dt><dd>' + window.QCUtils.escapeHtml(currentLabel) + '</dd>' +
-            '<dt>鐩爣瑙掕壊</dt><dd>' + window.QCUtils.escapeHtml(targetLabel) + '</dd>' +
+            '<dt>鐩爣瑙掕壊</dt><dd>' + window.QCUtils.escapeHtml(targetLabel) + '</dd>' +
             '</dl>';
 
         if (!window.Confirm) return;
         window.Confirm.show({
-            title: '纭淇敼瑙掕壊锛?,
+            title: '纭淇敼瑙掕壊锛',
             message: '',
             details: details,
             showWarning: true,
-            okText: '纭淇敼',
+            okText: '纭淇敼',
             danger: false,
             onConfirm: function () {
                 if (window.Api && window.Api.updateUserRole) {
                     window.Api.updateUserRole(userId, targetRole).then(function () {
-                        if (window.Toast) window.Toast.show('瑙掕壊淇敼鎴愬姛', 'success');
+                        if (window.Toast) window.Toast.show('瑙掕壊淇敼鎴愬姛', 'success');
                         loadUsers(state.currentPage);
                     }).catch(function (err) {
-                        if (window.Toast) window.Toast.show((err && err.message) || '瑙掕壊淇敼澶辫触', 'error');
+                        if (window.Toast) window.Toast.show((err && err.message) || '瑙掕壊淇敼澶辫触', 'error');
                     });
                 }
             }
@@ -602,15 +602,15 @@ window.UserManagement = (function () {
     }
 
     // ============================================
-    // v5.0: KPI 姒傝 / 宸ュ叿鏍?meta / 瀹㈡埛绔瓫閫夋帓搴?    // ============================================
+    // v5.0: KPI 姒傝 / 宸ュ叿鏍?meta / 瀹埛绔瓫閫夋帓搴?    // ============================================
 
     function _applyKpi(kpi) {
         if (!kpi) return;
         var fields = {
             total_users: '鎬荤敤鎴锋暟',
-            admin_count: '绠＄悊鍛?,
-            device_total: '璁惧鎬绘暟',
-            device_online: '鍦ㄧ嚎璁惧',
+            admin_count: '绠悊鍛',
+            device_total: '璁惧鎬绘暟',
+            device_online: '鍦嚎璁惧',
         };
         Object.keys(fields).forEach(function (key) {
             var el = document.querySelector('[data-kpi="' + key + '"]');
@@ -620,9 +620,9 @@ window.UserManagement = (function () {
             el.textContent = val;
             el.classList.remove('is-loading');
         });
-        // 鍦ㄧ嚎鐜囷紙鏄剧ず涓虹櫨鍒嗘瘮锛?        var rateEl = document.querySelector('[data-kpi="online_rate"]');
+        // 鍦嚎鐜囷紙鏄剧ず涓虹櫨鍒嗘瘮锛?        var rateEl = document.querySelector('[data-kpi="online_rate"]');
         if (rateEl && kpi.online_rate !== undefined) {
-            rateEl.textContent = '鍦ㄧ嚎鐜?' + kpi.online_rate + '%';
+            rateEl.textContent = '鍦嚎鐜?' + kpi.online_rate + '%';
         }
     }
 
@@ -642,9 +642,9 @@ window.UserManagement = (function () {
     }
 
     function renderUsersFromState() {
-        // 璋冪敤鍓嶉渶瑕?users 鏁版嵁宸插湪 state 涓?        // 瀹㈡埛绔瓫閫夛細鏍规嵁 deviceStatusFilter + sortBy
-        // 浣嗗綋鍓嶆暟鎹彧鍖呭惈褰撳墠椤电殑鐢ㄦ埛鍒楄〃
-        // 绠€鍖栧疄鐜帮細鍒锋柊褰撳墠椤碉紙鏈嶅姟鍣ㄧ浼氬鐞嗙瓫閫夛紝瀹㈡埛绔彧鍦ㄥ綋鍓嶉〉鎺掑簭锛?        loadUsers(state.currentPage);
+        // 璋冪敤鍓嶉渶瑕?users 鏁版嵁宸插湪 state 涓?        // 瀹埛绔瓫閫夛細鏍规嵁 deviceStatusFilter + sortBy
+        // 浣嗗綋鍓嶆暟鎹彧鍖呭惈褰撳墠椤电殑鐢埛鍒楄
+        // 绠鍖栧疄鐜帮細鍒锋柊褰撳墠椤碉紙鏈嶅姟鍣浼氬鐞嗙瓫閫夛紝瀹埛绔彧鍦綋鍓嶉鎺掑簭锛?        loadUsers(state.currentPage);
     }
 
     // ============================================
@@ -660,18 +660,18 @@ window.UserManagement = (function () {
         confirmDeviceDelete: confirmDeviceDelete,
         performDeviceDelete: performDeviceDelete,
         showFormError: showFormError,
-        // v5.0: KPI / 宸ュ叿鏍?/ 瀹㈡埛绔瓫閫?        _applyKpi: _applyKpi,
+        // v5.0: KPI / 宸ュ叿鏍?/ 瀹埛绔瓫閫?        _applyKpi: _applyKpi,
         _updateToolbarMeta: _updateToolbarMeta,
         renderUsersFromState: renderUsersFromState,
-        // 鍐呴儴鐘舵€侊紙鍙锛?        _state: state,
+        // 鍐呴儴鐘舵侊紙鍙锛?        _state: state,
     };
 })();
 
 // ============================================
-// 鑷姩鍒濆鍖栵紙绛夊緟鐧诲綍鎬佸氨缁悗鍐嶅姞杞界敤鎴峰垪琛級
-// - Node.js 鍗曟祴鐜锛氬彲鎵嬪伐璋冪敤 UserManagement.init()锛屾湰鍧椾笉浼氳嚜鍔ㄦ墽琛岋紙document 鏈畾涔夛級
-// - jsdom/娴忚鍣細绛夊緟 'auth:ready' 浜嬩欢瑙﹀彂鍚庡啀 init锛岄伩鍏嶄笌 checkAuth 鐨?getMe 骞跺彂璇锋眰
-//   瀵艰嚧椤甸潰鍦ㄥ埛鏂版椂鍑虹幇"loginPage 闂幇 鈫?adminLayout"鐨?race condition 闂儊
+// 鑷姩鍒濆鍖栵紙绛夊緟鐧诲綍鎬佸氨缁悗鍐嶅姞杞界敤鎴峰垪琛級
+// - Node.js 鍗曟祴鐜锛氬彲鎵嬪伐璋冪敤 UserManagement.init()锛屾湰鍧椾笉浼氳嚜鍔墽琛岋紙document 鏈畾涔夛級
+// - jsdom/娴忚鍣細绛夊緟 'auth:ready' 浜嬩欢瑙彂鍚庡啀 init锛岄伩鍏嶄笌 checkAuth 鐨?getMe 骞跺彂璇锋眰
+//   瀵艰嚧椤甸潰鍦埛鏂版椂鍑虹幇"loginPage 闂幇 鈫?adminLayout"鐨?race condition 闂儊
 // ============================================
 (function autoInit() {
     if (typeof document === 'undefined') return;
@@ -682,13 +682,13 @@ window.UserManagement = (function () {
         }
     }
 
-    // 鍏抽敭淇锛氱瓑寰呯櫥褰曟€佸氨缁悗鍐嶅垵濮嬪寲
+    // 鍏抽敭淇锛氱瓑寰呯櫥褰曟佸氨缁悗鍐嶅垵濮嬪寲
     function onAuthReady() {
         document.removeEventListener('auth:ready', onAuthReady);
         doInit();
     }
 
-    // 闃插尽锛氭娴?AppState 鏄惁宸茬粡鏈夌敤鎴凤紙鏋佺鎯呭喌涓?checkAuth 宸插畬鎴愪絾浜嬩欢涓㈠け锛?    if (window.AppState && window.AppState.adminUser) {
+    // 闃插尽锛氭娴?AppState 鏄惁宸茬粡鏈夌敤鎴凤紙鏋佺鎯呭喌涓?checkAuth 宸插畬鎴愪絾浜嬩欢涓け锛?    if (window.AppState && window.AppState.adminUser) {
         doInit();
         return;
     }

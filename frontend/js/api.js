@@ -1,14 +1,14 @@
 /**
- * API 璇锋眰灏佽妯″潡
- * 鎻愪緵鍩虹鐨?fetch 灏佽鍜屾墍鏈変笟鍔?API 鍑芥暟
+ * API 璇锋眰灏佽妯潡
+ * 鎻愪緵鍩虹鐨?fetch 灏佽鍜屾墍鏈変笟鍔?API 鍑芥暟
  */
 window.Api = (function () {
     'use strict';
 
     /**
-     * 鍩虹 fetch 灏佽鍑芥暟
-     * @param {string} url - API 璺緞
-     * @param {object} options - fetch 閫夐」
+     * 鍩虹 fetch 灏佽鍑芥暟
+     * @param {string} url - API 璺緞
+     * @param {object} options - fetch 閫夐
      * @returns {Promise}
      */
     function apiRequest(url, options) {
@@ -34,15 +34,15 @@ window.Api = (function () {
 
         return fetch(url, fetchOptions).then(function (response) {
             if (!response.ok && response.status >= 500) {
-                showToast('鏈嶅姟鍣ㄩ敊璇紝璇风◢鍚庨噸璇?, 'error');
-                return Promise.reject(new Error('鏈嶅姟鍣ㄩ敊璇?));
+                showToast('鏈嶅姟鍣敊璇紝璇风鍚庨噸璇', 'error');
+                return Promise.reject(new Error('鏈嶅姟鍣敊璇'));
             }
             return response.json();
         }, function (networkErr) {
-            // 鐪熸鐨勭綉缁滈敊璇紙杩炴帴澶辫触 / 瓒呮椂 / CORS锛?            showToast('缃戠粶杩炴帴澶辫触锛岃妫€鏌ョ綉缁?, 'error');
+            // 鐪熸鐨勭綉缁滈敊璇紙杩炴帴澶辫触 / 瓒呮椂 / CORS锛?            showToast('缃戠粶杩炴帴澶辫触锛岃妫鏌ョ綉缁', 'error');
             throw networkErr;
         }).then(function (result) {
-            // 缁熶竴鍝嶅簲鎷︽埅
+            // 缁熶竴鍝嶅簲鎷埅
             if (result.code === 0) {
                 return result.data;
             } else if (result.code === 401) {
@@ -54,7 +54,7 @@ window.Api = (function () {
                     loginPage.style.display = '';
                     adminLayout.style.display = 'none';
                 }
-                return Promise.reject(new Error(result.message || '鏈櫥褰?));
+                return Promise.reject(new Error(result.message || '鏈櫥褰'));
             } else if (result.code === 403) {
                 showToast('鏉冮檺涓嶈冻', 'error');
                 return Promise.reject(new Error(result.message || '鏉冮檺涓嶈冻'));
@@ -62,18 +62,18 @@ window.Api = (function () {
                 if (result.message) {
                     showToast(result.message, 'warning');
                 }
-                return Promise.reject(new Error(result.message || '璇锋眰鍙傛暟閿欒'));
+                return Promise.reject(new Error(result.message || '璇锋眰鍙傛暟閿欒'));
             } else if (result.code === 500) {
-                showToast('鏈嶅姟鍣ㄩ敊璇紝璇风◢鍚庨噸璇?, 'error');
-                return Promise.reject(new Error(result.message || '鏈嶅姟鍣ㄩ敊璇?));
+                showToast('鏈嶅姟鍣敊璇紝璇风鍚庨噸璇', 'error');
+                return Promise.reject(new Error(result.message || '鏈嶅姟鍣敊璇'));
             } else {
-                return Promise.reject(new Error(result.message || '鏈煡閿欒', result));
+                return Promise.reject(new Error(result.message || '鏈煡閿欒', result));
             }
         });
     }
 
     /**
-     * Toast 鎻愮ず锛堝紩鐢?components 涓殑 Toast锛?     */
+     * Toast 鎻愮ず锛堝紩鐢?components 涓殑 Toast锛?     */
     function showToast(message, type) {
         if (window.Toast) {
             window.Toast.show(message, type || 'error');
@@ -109,16 +109,16 @@ window.Api = (function () {
     }
 
     /**
-     * 鑾峰彇褰撳墠绠＄悊鍛樹俊鎭?     * @returns {Promise}
+     * 鑾峰彇褰撳墠绠悊鍛樹俊鎭?     * @returns {Promise}
      */
     function getMe() {
         return apiRequest('/api/auth/me/');
     }
 
-    // ==================== 鐢ㄦ埛绠＄悊 API ====================
+    // ==================== 鐢埛绠悊 API ====================
 
     /**
-     * 鑾峰彇鐢ㄦ埛鍒楄〃
+     * 鑾峰彇鐢埛鍒楄
      * @param {object} params - { page, page_size, search, role }
      * @returns {Promise}
      */
@@ -134,8 +134,8 @@ window.Api = (function () {
     }
 
     /**
-     * 鑾峰彇鐢ㄦ埛璇︽儏
-     * @param {number|string} id - 鐢ㄦ埛 ID
+     * 鑾峰彇鐢埛璇儏
+     * @param {number|string} id - 鐢埛 ID
      * @returns {Promise}
      */
     function getUserDetail(id) {
@@ -143,9 +143,9 @@ window.Api = (function () {
     }
 
     /**
-     * 淇敼鐢ㄦ埛瑙掕壊
-     * @param {number|string} id - 鐢ㄦ埛 ID
-     * @param {string} role - 瑙掕壊浠ｇ爜
+     * 淇敼鐢埛瑙掕壊
+     * @param {number|string} id - 鐢埛 ID
+     * @param {string} role - 瑙掕壊浠爜
      * @returns {Promise}
      */
     function updateUserRole(id, role) {
@@ -155,7 +155,7 @@ window.Api = (function () {
         });
     }
 
-    // ==================== 璁惧 CRUD API ====================
+    // ==================== 璁惧 CRUD API ====================
 
     /**
      * 为指定用户添加设备
@@ -196,10 +196,10 @@ window.Api = (function () {
         });
     }
 
-    // ==================== 璁惧鐗堟湰绠＄悊 API ====================
+    // ==================== 璁惧鐗堟湰绠悊 API ====================
 
     /**
-     * 鑾峰彇鐗堟湰鍒楄〃
+     * 鑾峰彇鐗堟湰鍒楄
      * @returns {Promise}
      */
     function getVersionList() {
@@ -243,8 +243,8 @@ window.Api = (function () {
     }
 
     /**
-     * 鍒囨崲鐗堟湰鍙戝竷鐘舵€?     * @param {number|string} id - 鐗堟湰 ID
-     * @param {boolean} isPublished - 鏄惁鍙戝竷
+     * 鍒囨崲鐗堟湰鍙戝竷鐘舵?     * @param {number|string} id - 鐗堟湰 ID
+     * @param {boolean} isPublished - 鏄惁鍙戝竷
      * @returns {Promise}
      */
     function togglePublish(id, isPublished) {
@@ -255,16 +255,16 @@ window.Api = (function () {
     }
 
     /**
-     * 鑾峰彇鏈€鏂板凡鍙戝竷鐗堟湰锛堢敤鎴风鐗堟湰妫€娴嬬敤锛?     * @returns {Promise}
+     * 鑾峰彇鏈鏂板凡鍙戝竷鐗堟湰锛堢敤鎴风鐗堟湰妫娴嬬敤锛?     * @returns {Promise}
      */
     function getLatestPublishedVersion() {
         return apiRequest('/api/device-versions/latest-published/');
     }
 
-    // ==================== 涓撳绯荤粺 API ====================
+    // ==================== 涓撳绯荤粺 API ====================
 
     /**
-     * 鍒嗙被鍒楄〃
+     * 鍒嗙被鍒楄
      */
     function expertListCategories() {
         return apiRequest('/api/experts/admin/categories/');
@@ -291,7 +291,7 @@ window.Api = (function () {
     }
 
     /**
-     * 涓撳鍒楄〃锛堟敮鎸?kind / status 杩囨护锛?     */
+     * 涓撳鍒楄锛堟敮鎸?kind / status 杩囨护锛?     */
     function expertList(params) {
         var qs = '';
         if (params) {
@@ -304,13 +304,13 @@ window.Api = (function () {
     }
 
     /**
-     * 涓撳璇︽儏锛堢鐞嗙锛?     */
+     * 涓撳璇儏锛堢鐞嗙锛?     */
     function expertGet(id) {
         return apiRequest('/api/experts/admin/' + id + '/');
     }
 
     /**
-     * 涓撳鍒涘缓锛堟敮鎸佸祵濂?team_members锛?     */
+     * 涓撳鍒涘缓锛堟敮鎸佸祵濂?team_members锛?     */
     function expertCreate(data) {
         return apiRequest('/api/experts/admin/create/', {
             method: 'POST',
@@ -319,7 +319,7 @@ window.Api = (function () {
     }
 
     /**
-     * 涓撳鏇存柊
+     * 涓撳鏇存柊
      */
     function expertUpdate(id, data) {
         return apiRequest('/api/experts/admin/' + id + '/update/', {
@@ -329,7 +329,7 @@ window.Api = (function () {
     }
 
     /**
-     * 涓撳褰掓。
+     * 涓撳褰掓
      */
     function expertArchive(id) {
         return apiRequest('/api/experts/admin/' + id + '/archive/', {
@@ -338,14 +338,14 @@ window.Api = (function () {
     }
 
     /**
-     * 涓撳鐗堟湰鍒楄〃
+     * 涓撳鐗堟湰鍒楄
      */
     function expertListVersions(expertId) {
         return apiRequest('/api/experts/admin/' + expertId + '/versions/');
     }
 
     /**
-     * 涓撳鐗堟湰鍒涘缓
+     * 涓撳鐗堟湰鍒涘缓
      */
     function expertCreateVersion(expertId, data) {
         return apiRequest('/api/experts/admin/' + expertId + '/versions/create/', {
@@ -355,7 +355,7 @@ window.Api = (function () {
     }
 
     /**
-     * 涓撳鐗堟湰鏇存柊
+     * 涓撳鐗堟湰鏇存柊
      */
     function expertUpdateVersion(versionId, data) {
         return apiRequest('/api/experts/admin/versions/' + versionId + '/update/', {
@@ -365,7 +365,7 @@ window.Api = (function () {
     }
 
     /**
-     * 涓撳鐗堟湰鍙戝竷
+     * 涓撳鐗堟湰鍙戝竷
      */
     function expertPublishVersion(versionId) {
         return apiRequest('/api/experts/admin/versions/' + versionId + '/publish/', {
@@ -374,7 +374,7 @@ window.Api = (function () {
     }
 
     /**
-     * 涓撳鐗堟湰鍙栨秷鍙戝竷
+     * 涓撳鐗堟湰鍙栨秷鍙戝竷
      */
     function expertUnpublishVersion(versionId) {
         return apiRequest('/api/experts/admin/versions/' + versionId + '/unpublish/', {
@@ -383,14 +383,14 @@ window.Api = (function () {
     }
 
     /**
-     * 涓撳鍙戝竷瀹¤鏃ュ織
+     * 涓撳鍙戝竷瀹鏃ュ織
      */
     function expertPublishLogs(expertId) {
         return apiRequest('/api/experts/admin/' + expertId + '/publish-logs/');
     }
 
     /**
-     * 鐢宠涓婁紶 URL锛圥hase 3锛?     * @param {number} versionId - 鐗堟湰 ID
+     * 鐢宠涓婁紶 URL锛圥hase 3锛?     * @param {number} versionId - 鐗堟湰 ID
      * @returns {Promise<{upload_url, method, headers, object_key, expires_at}>}
      */
     function expertRequestUploadUrl(versionId) {
@@ -401,7 +401,7 @@ window.Api = (function () {
     }
 
     /**
-     * 纭涓婁紶瀹屾垚锛圥hase 3锛岃Е鍙戞湇鍔＄ SHA256 閲嶇畻 + manifest 鏍￠獙锛?     * @param {number} versionId - 鐗堟湰 ID
+     * 纭涓婁紶瀹屾垚锛圥hase 3锛岃鍙戞湇鍔 SHA256 閲嶇畻 + manifest 鏍獙锛?     * @param {number} versionId - 鐗堟湰 ID
      * @param {object} data - { client_sha256, client_size }
      * @returns {Promise<object>} 鏇存柊鍚庣殑鐗堟湰鏁版嵁
      */
@@ -413,7 +413,7 @@ window.Api = (function () {
     }
 
     // ============================================================
-    // Phase 4锛氬悜瀵间竴閿彂甯冿紙鍓嶇涓嶉渶瑕佹墦鍖?ZIP锛?    // ============================================================
+    // Phase 4锛氬悜瀵间竴閿彂甯冿紙鍓嶇涓嶉渶瑕佹墦鍖?ZIP锛?    // ============================================================
     /**
      * 绛惧彂鍥炬爣/灏侀潰鐨?OSS 鐩翠紶 URL
      * @param {number} expertId
@@ -429,7 +429,7 @@ window.Api = (function () {
     }
 
     /**
-     * 鍚戝涓€閿彂甯冿細鍓嶇鏃犻渶鎵撳寘锛屽悗绔嚜鍔ㄦ媺璧勬簮 + 鎵撳寘 + 鍏ュ簱
+     * 鍚戝涓閿彂甯冿細鍓嶇鏃犻渶鎵撳寘锛屽悗绔嚜鍔媺璧勬簮 + 鎵撳寘 + 鍏ュ簱
      * @param {number} expertId
      * @param {object} payload
      *   { version, system_prompt, release_notes, icon_asset_key, cover_asset_key,
@@ -444,8 +444,8 @@ window.Api = (function () {
     }
 
     /**
-     * XHR PUT 涓婁紶 ZIP 鍒扮鍚?URL锛堝甫杩涘害鍥炶皟锛?     * @param {string} url - 绛惧悕 URL
-     * @param {object} headers - 蹇呴』鎼哄甫鐨勮姹傚ご锛堟潵鑷?upload-url 鍝嶅簲锛?     * @param {Blob} blob - 鏂囦欢 Blob
+     * XHR PUT 涓婁紶 ZIP 鍒扮鍚?URL锛堝甫杩涘害鍥炶皟锛?     * @param {string} url - 绛惧悕 URL
+     * @param {object} headers - 蹇呴鎼哄甫鐨勮姹傚ご锛堟潵鑷?upload-url 鍝嶅簲锛?     * @param {Blob} blob - 鏂囦欢 Blob
      * @param {function} onProgress - 杩涘害鍥炶皟 (0-100)
      * @returns {Promise<{status, responseText}>}
      */
@@ -453,7 +453,7 @@ window.Api = (function () {
         return new Promise(function (resolve, reject) {
             var xhr = new XMLHttpRequest();
             xhr.open('PUT', url, true);
-            xhr.withCredentials = false;  // OSS 鏄法鍩熺洿浼狅紝涓嶅甫 cookie
+            xhr.withCredentials = false;  // OSS 鏄法鍩熺洿浼狅紝涓嶅甫 cookie
             // Content-Type 蹇呬紶锛宱ss2 sign_url 鎶婂畠绠楄繘绛惧悕閲?            if (headers && headers['Content-Type']) {
                 xhr.setRequestHeader('Content-Type', headers['Content-Type']);
             }
@@ -476,16 +476,16 @@ window.Api = (function () {
                     reject(new Error('HTTP ' + xhr.status + ': ' + (xhr.responseText || '').slice(0, 300)));
                 }
             };
-            xhr.onerror = function () { reject(new Error('缃戠粶閿欒锛氫笂浼犲埌瀵硅薄瀛樺偍澶辫触')); };
+            xhr.onerror = function () { reject(new Error('缃戠粶閿欒锛氫笂浼犲埌瀵硅薄瀛樺偍澶辫触')); };
             xhr.onabort = function () { reject(new Error('ABORTED')); };
             xhr.send(blob);
         });
     }
 
-    // ==================== 浠〃鐩?API ====================
+    // ==================== 浠鐩?API ====================
 
     /**
-     * 鑾峰彇姒傝鏁版嵁
+     * 鑾峰彇姒傝鏁版嵁
      * @returns {Promise}
      */
     function getOverview() {
@@ -493,14 +493,14 @@ window.Api = (function () {
     }
 
     /**
-     * 鑾峰彇璁惧鐘舵€佸垎甯?     * @returns {Promise}
+     * 鑾峰彇璁惧鐘舵佸垎甯?     * @returns {Promise}
      */
     function getDeviceStatus() {
         return apiRequest('/api/dashboard/device-status/');
     }
 
     /**
-     * 鑾峰彇璁惧鍨嬪彿鍒嗗竷
+     * 鑾峰彇璁惧鍨嬪彿鍒嗗竷
      * @param {number} limit - 闄愬埗鏁伴噺
      * @returns {Promise}
      */
@@ -510,8 +510,8 @@ window.Api = (function () {
     }
 
     /**
-     * 鑾峰彇璁惧娉ㄥ唽瓒嬪娍
-     * @param {string} period - 鍛ㄦ湡锛歸eek/month/year
+     * 鑾峰彇璁惧娉唽瓒嬪娍
+     * @param {string} period - 鍛湡锛歸eek/month/year
      * @returns {Promise}
      */
     function getDeviceTrends(period) {
@@ -520,7 +520,7 @@ window.Api = (function () {
     }
 
     /**
-     * 鑾峰彇鐢ㄦ埛缁熻鏁版嵁
+     * 鑾峰彇鐢埛缁熻鏁版嵁
      * @returns {Promise}
      */
     function getUserStats() {
@@ -533,22 +533,22 @@ window.Api = (function () {
         login: login,
         logout: logout,
         getMe: getMe,
-        // 鐢ㄦ埛绠＄悊
+        // 鐢埛绠悊
         getUserList: getUserList,
         getUserDetail: getUserDetail,
         updateUserRole: updateUserRole,
-        // 璁惧 CRUD
+        // 璁惧 CRUD
         createDevice: createDevice,
         updateDevice: updateDevice,
         deleteDevice: deleteDevice,
-        // 璁惧鐗堟湰
+        // 璁惧鐗堟湰
         getVersionList: getVersionList,
         createVersion: createVersion,
         updateVersion: updateVersion,
         deleteVersion: deleteVersion,
         togglePublish: togglePublish,
         getLatestPublishedVersion: getLatestPublishedVersion,
-        // 涓撳绯荤粺
+        // 涓撳绯荤粺
         experts: {
             listCategories: expertListCategories,
             createCategory: expertCreateCategory,
@@ -566,11 +566,11 @@ window.Api = (function () {
             publishLogs: expertPublishLogs,
             requestUploadUrl: expertRequestUploadUrl,
             confirmUpload: expertConfirmUpload,
-            // Phase 4: 鍚戝涓€閿彂甯?            assetUploadUrl: expertAssetUploadUrl,
+            // Phase 4: 鍚戝涓閿彂甯?            assetUploadUrl: expertAssetUploadUrl,
             wizardPublish: expertWizardPublish
         },
         // 鍐呴儴宸ュ叿锛歑HR 涓婁紶锛堝甫杩涘害锛?        xhrPutWithProgress: xhrPutWithProgress,
-        // 浠〃鐩?        getOverview: getOverview,
+        // 浠鐩?        getOverview: getOverview,
         getDeviceStatus: getDeviceStatus,
         getDeviceModel: getDeviceModel,
         getDeviceTrends: getDeviceTrends,

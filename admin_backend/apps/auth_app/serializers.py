@@ -1,10 +1,18 @@
-﻿# apps/auth_app/serializers.py
+# apps/auth_app/serializers.py
 from rest_framework import serializers
 from apps.auth_app.models import Device, User
 
 
+_STATUS_LABELS = {
+    'online': 'Online',
+    'offline': 'Offline',
+    'registered': 'Registered',
+    'unknown': 'Unknown',
+}
+
+
 class DeviceBriefSerializer(serializers.ModelSerializer):
-    """璁惧绠€瑕佷俊鎭紙鐢ㄤ簬鐢ㄦ埛鍒楄〃宓屽灞曠ず锛?""
+    """Device brief info (for inline display in user list)."""
     status_label = serializers.SerializerMethodField()
 
     class Meta:
@@ -16,17 +24,11 @@ class DeviceBriefSerializer(serializers.ModelSerializer):
         ]
 
     def get_status_label(self, obj) -> str:
-        mapping = {
-            'online': '鍦ㄧ嚎',
-            'offline': '绂荤嚎',
-            'registered': '宸叉敞鍐?,
-            'unknown': '鏈煡',
-        }
-        return mapping.get(obj.status, obj.status)
+        return _STATUS_LABELS.get(obj.status, obj.status)
 
 
 class DeviceDetailSerializer(serializers.ModelSerializer):
-    """璁惧瀹屾暣淇℃伅锛堢敤浜庣敤鎴疯鎯呴〉锛?""
+    """Device full info (used for user detail page)."""
     status_label = serializers.SerializerMethodField()
 
     class Meta:
@@ -42,20 +44,15 @@ class DeviceDetailSerializer(serializers.ModelSerializer):
         ]
 
     def get_status_label(self, obj) -> str:
-        mapping = {
-            'online': '鍦ㄧ嚎',
-            'offline': '绂荤嚎',
-            'registered': '宸叉敞鍐?,
-            'unknown': '鏈煡',
-        }
-        return mapping.get(obj.status, obj.status)
+        return _STATUS_LABELS.get(obj.status, obj.status)
 
 
 class UserListSerializer(serializers.ModelSerializer):
-    """鐢ㄦ埛鍒楄〃搴忓垪鍖栧櫒锛堝惈璁惧绠€瑕佷俊鎭級
+    """User list serializer (includes device brief info).
 
-    璁惧褰掑睘渚濇嵁 devices.phone 涓?users.phone 鍖归厤锛堝簲鐢ㄥ眰绾犳锛夛紝
-    涓嶄緷璧?devices.user_id鈥斺€斿悗鑰呭湪鍘嗗彶鏁版嵁涓凡瀛樺湪閿欎贡銆?    """
+    Device ownership is matched via devices.phone == users.phone (enforced at
+    the app layer), not devices.user_id -- the latter is corrupt in legacy data.
+    """
     class Meta:
         model = User
         fields = [
@@ -65,7 +62,7 @@ class UserListSerializer(serializers.ModelSerializer):
 
     def to_representation(self, instance):
         data = super().to_representation(instance)
-        # 浼樺厛浣跨敤瑙嗗浘灞傞鍙栫殑璁惧鍒楄〃锛岄伩鍏?N+1
+        # Prefer the view-layer batch-fetched device list to avoid N+1.
         devices = self._get_real_devices(instance)
         data['device_count'] = len(devices)
         data['devices'] = DeviceBriefSerializer(devices, many=True).data
@@ -73,9 +70,11 @@ class UserListSerializer(serializers.ModelSerializer):
 
     @staticmethod
     def _get_real_devices(instance):
-        """鑾峰彇鐢ㄦ埛鐪熷疄褰掑睘鐨勮澶囧垪琛ㄣ€?
-        瑙嗗浘灞傚彲鍦ㄥ簭鍒楀寲鍓嶆壒閲忛鍙栵紝骞跺皢缁撴灉閫氳繃 `_prefetched_real_devices`
-        灞炴€ч檮鍔犲埌姣忎釜 instance 涓婏紝閬垮厤閫愮敤鎴锋煡璇€?        """
+        """Return the list of devices actually owned by this user.
+
+        The view layer may pre-batch this and stash the result on
+        `_prefetched_real_devices` so we avoid hitting the DB per user.
+        """
         cached = getattr(instance, '_prefetched_real_devices', None)
         if cached is not None:
             return cached
@@ -83,8 +82,11 @@ class UserListSerializer(serializers.ModelSerializer):
 
 
 class UserDetailSerializer(serializers.ModelSerializer):
-    """鐢ㄦ埛璇︽儏搴忓垪鍖栧櫒锛堝惈瀹屾暣璁惧淇℃伅锛?
-    璁惧褰掑睘渚濇嵁 devices.phone 涓?users.phone 鍖归厤锛堝簲鐢ㄥ眰绾犳锛夈€?    """
+    """User detail serializer (includes full device info).
+
+    Device ownership is matched via devices.phone == users.phone (enforced at
+    the app layer).
+    """
     class Meta:
         model = User
         fields = [
@@ -108,30 +110,32 @@ class UserDetailSerializer(serializers.ModelSerializer):
 
 
 class UserRoleUpdateSerializer(serializers.Serializer):
-    """瑙掕壊鍙樻洿璇锋眰鏍￠獙"""
+    """Role change request validator."""
     role = serializers.ChoiceField(
         choices=[
-            ('role_usr_8f7d', '鏅€氱敤鎴?),
-            ('role_adm_3k9p', '绠＄悊鍛?),
+            ('role_usr_8f7d', 'Regular User'),
+            ('role_adm_3k9p', 'Admin'),
         ],
-        help_text='鐩爣瑙掕壊鍊?
+        help_text='Target role value.',
     )
 
 
 def _validate_mac(value: str) -> str:
-    """鏍￠獙 MAC 鍦板潃鏍煎紡锛圶X:XX:XX:XX:XX:XX 鎴?XX-XX-...锛夛紝缁熶竴杩斿洖灏忓啓鍐掑彿鏍煎紡"""
+    """Validate MAC address format (XX:XX:XX:XX:XX:XX or XX-XX-...); return lowercase colon format."""
     if not value:
         return value
     cleaned = value.strip().replace('-', ':').lower()
     parts = cleaned.split(':')
     if len(parts) != 6 or not all(len(p) == 2 and all(c in '0123456789abcdef' for c in p) for p in parts):
         from rest_framework import serializers as _s
-        raise _s.ValidationError('MAC 鍦板潃鏍煎紡鏃犳晥锛屽簲涓?6 缁勫崄鍏繘鍒讹紙XX:XX:XX:XX:XX:XX锛?)
+        raise _s.ValidationError(
+            'Invalid MAC address format; expected 6 groups of 2 hex digits (XX:XX:XX:XX:XX:XX).'
+        )
     return cleaned
 
 
 class DeviceCreateSerializer(serializers.Serializer):
-    """璁惧鍒涘缓璇锋眰鏍￠獙锛堢鐞嗗憳浠ｇ敤鎴锋坊鍔狅級"""
+    """Device create request validator (admin adds device for a user)."""
     device_name = serializers.CharField(max_length=100, required=False, allow_blank=True, default='')
     mac = serializers.CharField(max_length=17, validators=[_validate_mac])
     hostname = serializers.CharField(max_length=128, required=False, allow_blank=True, default='')
@@ -141,10 +145,10 @@ class DeviceCreateSerializer(serializers.Serializer):
     ssid = serializers.CharField(max_length=128, required=False, allow_blank=True, default='')
     status = serializers.ChoiceField(
         choices=[
-            ('registered', '宸叉敞鍐?),
-            ('online', '鍦ㄧ嚎'),
-            ('offline', '绂荤嚎'),
-            ('unknown', '鏈煡'),
+            ('registered', 'Registered'),
+            ('online', 'Online'),
+            ('offline', 'Offline'),
+            ('unknown', 'Unknown'),
         ],
         required=False,
         default='registered',
@@ -157,7 +161,7 @@ class DeviceCreateSerializer(serializers.Serializer):
 
 
 class DeviceUpdateSerializer(serializers.Serializer):
-    """璁惧鏇存柊璇锋眰鏍￠獙锛堥儴鍒嗗瓧娈靛彲閫夛級"""
+    """Device update request validator (partial fields allowed)."""
     device_name = serializers.CharField(max_length=100, required=False, allow_blank=True)
     mac = serializers.CharField(max_length=17, required=False, validators=[_validate_mac])
     hostname = serializers.CharField(max_length=128, required=False, allow_blank=True)
@@ -167,10 +171,10 @@ class DeviceUpdateSerializer(serializers.Serializer):
     ssid = serializers.CharField(max_length=128, required=False, allow_blank=True)
     status = serializers.ChoiceField(
         choices=[
-            ('registered', '宸叉敞鍐?),
-            ('online', '鍦ㄧ嚎'),
-            ('offline', '绂荤嚎'),
-            ('unknown', '鏈煡'),
+            ('registered', 'Registered'),
+            ('online', 'Online'),
+            ('offline', 'Offline'),
+            ('unknown', 'Unknown'),
         ],
         required=False,
     )

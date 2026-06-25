@@ -1,5 +1,5 @@
-﻿/**
- * 璁惧鐗堟湰绠＄悊椤甸潰閫昏緫妯″潡
+/**
+ * 璁惧鐗堟湰绠悊椤甸潰閫昏緫妯潡
  */
 window.DeviceVersion = (function () {
     'use strict';
@@ -7,7 +7,7 @@ window.DeviceVersion = (function () {
     var versions = [];
 
     /**
-     * 鍒濆鍖栬澶囩増鏈鐞嗛〉闈?     */
+     * 鍒濆鍖栬澶囩増鏈鐞嗛闈?     */
     function init() {
         loadVersionList();
         bindEvents();
@@ -20,7 +20,7 @@ window.DeviceVersion = (function () {
         // 娣诲姞鐗堟湰鎸夐挳
         var addBtn = document.getElementById('btn-add-version');
         if (addBtn) {
-            // 绉婚櫎鏃х洃鍚紝闃叉閲嶅缁戝畾
+            // 绉婚櫎鏃洃鍚紝闃叉閲嶅缁戝畾
             var newBtn = addBtn.cloneNode(true);
             addBtn.parentNode.replaceChild(newBtn, addBtn);
             newBtn.addEventListener('click', showAddVersionModal);
@@ -28,7 +28,7 @@ window.DeviceVersion = (function () {
     }
 
     /**
-     * 鍔犺浇鐗堟湰鍒楄〃
+     * 鍔犺浇鐗堟湰鍒楄
      */
     function loadVersionList() {
         var container = document.getElementById('version-list-container');
@@ -40,7 +40,7 @@ window.DeviceVersion = (function () {
         window.Api.getVersionList().then(function (data) {
             if (skeleton) skeleton.style.display = 'none';
 
-            // 鍚庣杩斿洖缁撴瀯锛歿 versions: [...] }锛坅pi.js 宸茶В鍖?data 瀛楁锛?            versions = (data && data.versions) || data || [];
+            // 鍚庣杩斿洖缁撴瀯锛歿 versions: [...] }锛坅pi.js 宸茶鍖?data 瀛楁锛?            versions = (data && data.versions) || data || [];
             renderVersionList(container);
         }).catch(function () {
             if (skeleton) skeleton.style.display = 'none';
@@ -55,7 +55,7 @@ window.DeviceVersion = (function () {
     }
 
     /**
-     * 娓叉煋鐗堟湰鍒楄〃琛ㄦ牸
+     * 娓叉煋鐗堟湰鍒楄琛牸
      */
     function renderVersionList(container) {
         if (!container) return;
@@ -80,10 +80,10 @@ window.DeviceVersion = (function () {
         for (var i = 0; i < versions.length; i++) {
             var v = versions[i];
             var versionDisplay = 'V' + (v.version || '');
-            // 鍚庣瀛楁鍚嶆槸 release_url锛屽仛鍏煎鍥為€€鍒?url/download_url
+            // 鍚庣瀛楁鍚嶆槸 release_url锛屽仛鍏煎鍥為鍒?url/download_url
             var releaseUrl = v.release_url || v.url || v.download_url || '#';
-            // 鍙戝竷鐘舵€侊細is_published锛堝彂甯冨紑鍏筹級锛宨s_active锛堝惎鐢?杞笅绾匡紝鐙珛姒傚康锛?            var isPublished = !!v.is_published;
-            var publishText = isPublished ? '宸插彂甯? : '鍙戝竷';
+            // 鍙戝竷鐘舵侊細is_published锛堝彂甯冨紑鍏筹級锛宨s_active锛堝惎鐢?杞笅绾匡紝鐙珛姒傚康锛?            var isPublished = !!v.is_published;
+            var publishText = isPublished ? '宸插彂甯' : '鍙戝竷';
             var publishClass = isPublished
                 ? 'opacity:0.5;cursor:not-allowed;background:#E2E8F0;color:#64748B;'
                 : 'background:transparent;color:#22C55E;border:1px solid #22C55E;cursor:pointer;';
@@ -129,7 +129,7 @@ window.DeviceVersion = (function () {
     }
 
     /**
-     * 鏄剧ず娣诲姞鐗堟湰妯℃€佹
+     * 鏄剧ず娣诲姞鐗堟湰妯佹
      */
     function showAddVersionModal() {
         var contentHtml =
@@ -140,7 +140,7 @@ window.DeviceVersion = (function () {
             '<span style="padding:0 12px;color:#64748B;font-weight:600;font-size:14px;">V</span>' +
             '<input type="text" id="input-version" placeholder="1.0.0" style="flex:1;height:40px;border:none;outline:none;font-size:14px;color:#1E293B;padding-right:12px;background:transparent;" />' +
             '</div>' +
-            '<p id="version-error" style="margin:4px 0 0;font-size:11px;color:#EF4444;display:none;">璇疯緭鍏ユ纭殑鐗堟湰鍙锋牸寮忥紝濡?1.0.0</p>' +
+            '<p id="version-error" style="margin:4px 0 0;font-size:11px;color:#EF4444;display:none;">璇疯緭鍏ユ纭殑鐗堟湰鍙锋牸寮忥紝濡?1.0.0</p>' +
             '</div>' +
             '<div style="margin-bottom:16px;">' +
             '<label style="display:block;font-size:12px;color:#64748B;margin-bottom:6px;">鐗堟湰閾炬帴</label>' +
@@ -150,9 +150,9 @@ window.DeviceVersion = (function () {
             '</div>';
 
         window.Modal.show(
-            '娣诲姞璁惧鐗堟湰',
+            '娣诲姞璁惧鐗堟湰',
             contentHtml,
-            '纭畾',
+            '纭畾',
             '鍙栨秷',
             function (closeModal) {
                 var versionInput = document.getElementById('input-version');
@@ -161,7 +161,7 @@ window.DeviceVersion = (function () {
                 var versionError = document.getElementById('version-error');
                 var urlError = document.getElementById('url-error');
 
-                // 鏍￠獙
+                // 鏍獙
                 var versionValid = validateVersion(versionInput.value);
                 var urlValid = validateUrl(urlInput.value);
 
@@ -192,12 +192,12 @@ window.DeviceVersion = (function () {
                     closeModal();
                     loadVersionList();
                 }).catch(function () {
-                    // 閿欒宸插湪 api.js 涓粺涓€澶勭悊
+                    // 閿欒宸插湪 api.js 涓粺涓澶勭悊
                 });
             }
         );
 
-        // 缁戝畾 blur 鏍￠獙
+        // 缁戝畾 blur 鏍獙
         setTimeout(function () {
             var versionInput = document.getElementById('input-version');
             var urlInput = document.getElementById('input-url');
@@ -232,7 +232,7 @@ window.DeviceVersion = (function () {
     }
 
     /**
-     * 鏍￠獙鐗堟湰鍙凤紙甯歌鏍￠獙锛?     */
+     * 鏍獙鐗堟湰鍙凤紙甯歌鏍獙锛?     */
     function validateVersion(version) {
         if (!version || !version.trim()) return false;
         var val = version.trim();
@@ -241,7 +241,7 @@ window.DeviceVersion = (function () {
     }
 
     /**
-     * 鏍￠獙 URL 鏍煎紡锛堝父瑙?URL 鏍￠獙锛?     */
+     * 鏍獙 URL 鏍煎紡锛堝父瑙?URL 鏍獙锛?     */
     function validateUrl(url) {
         if (!url || !url.trim()) return false;
         try {
@@ -255,7 +255,7 @@ window.DeviceVersion = (function () {
     /**
      * 鍙戝竷 / 鍙栨秷鍙戝竷鐗堟湰
      *
-     * 閲嶈锛氳皟 Api.togglePublish(id, true/false)锛屽悗绔蛋浜嬪姟淇濇姢鐨勪笓鐢ㄦ帴鍙?     * 淇鍘嗗彶锛氭棭鏈熺増鏈鐢?Api.updateVersion(id, { is_active: true })锛?     * 浣?is_active 鏄?鏄惁鍚敤锛堣蒋涓嬬嚎锛?瀛楁锛宨s_published 鎵嶆槸"鏄惁宸插彂甯?
+     * 閲嶈锛氳皟 Api.togglePublish(id, true/false)锛屽悗绔蛋浜嬪姟淇濇姢鐨勪笓鐢帴鍙?     * 淇鍘嗗彶锛氭棭鏈熺増鏈鐢?Api.updateVersion(id, { is_active: true })锛?     * 浣?is_active 鏄?鏄惁鍚敤锛堣蒋涓嬬嚎锛?瀛楁锛宨s_published 鎵嶆槸"鏄惁宸插彂甯?
      */
     function publishVersion(versionId, btn) {
         if (btn.disabled) return;
@@ -282,13 +282,13 @@ window.DeviceVersion = (function () {
     function deleteVersion(versionId, versionName) {
         var displayName = versionName ? 'V' + versionName : '璇ョ増鏈?;
         window.ConfirmDialog.show(
-            '纭畾瑕佸垹闄ょ増鏈?' + displayName + ' 鍚楋紵<br><span style="font-size:12px;color:#64748B;">姝ゆ搷浣滀笉鍙挙閿€</span>',
+            '纭畾瑕佸垹闄ょ増鏈?' + displayName + ' 鍚楋紵<br><span style="font-size:12px;color:#64748B;">姝ゆ搷浣滀笉鍙挙閿</span>',
             function () {
                 window.Api.deleteVersion(versionId).then(function () {
                     window.Toast.show('鐗堟湰鍒犻櫎鎴愬姛', 'success');
                     loadVersionList();
                 }).catch(function () {
-                    // 閿欒宸插湪 api.js 涓粺涓€澶勭悊
+                    // 閿欒宸插湪 api.js 涓粺涓澶勭悊
                 });
             },
             {
