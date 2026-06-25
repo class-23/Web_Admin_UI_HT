@@ -12,6 +12,7 @@ import logging
 from django.db import transaction
 from django.http import JsonResponse
 from django.utils import timezone
+from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 
 from apps.common.constants import (
@@ -985,6 +986,7 @@ def public_expert_version_manifest_view(request, slug: str, version: str):
 
 
 @require_http_methods(["POST"])
+@csrf_exempt
 def public_expert_version_download_view(request, slug: str, version: str):
     """签发下载 URL + 写下载日志。
 
@@ -1030,9 +1032,15 @@ def public_expert_version_download_view(request, slug: str, version: str):
         slug=expert.slug, version=v.version, client_id=client_id,
     )
     from urllib.parse import urlencode
-    sep = '&' if '?' in signed.url else '?'
+
+    # local 存储返回的是相对路径，需拼成绝对 URL
+    raw_url = signed.url
+    if raw_url.startswith('/'):
+        raw_url = request.build_absolute_uri(raw_url)
+
+    sep = '&' if '?' in raw_url else '?'
     full_url = (
-        signed.url
+        raw_url
         + sep
         + urlencode({
             'hmac': hmac_sig.signature,
