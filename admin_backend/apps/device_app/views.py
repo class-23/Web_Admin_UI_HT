@@ -1,4 +1,4 @@
-import json
+﻿import json
 import logging
 
 from django.db import transaction
@@ -17,7 +17,7 @@ logger = logging.getLogger(__name__)
 @require_admin
 @require_http_methods(["GET"])
 def version_list_view(request):
-    """获取所有版本列表"""
+    """鑾峰彇鎵€鏈夌増鏈垪琛?""
     versions = DeviceVersion.objects.all()
     serializer = DeviceVersionSerializer(versions, many=True)
 
@@ -38,17 +38,17 @@ def version_list_view(request):
 @require_admin
 @require_http_methods(["POST"])
 def version_create_view(request):
-    """添加新版本"""
+    """娣诲姞鏂扮増鏈?""
     try:
         body = json.loads(request.body.decode())
     except (json.JSONDecodeError, UnicodeDecodeError):
-        return JsonResponse({'code': 400, 'message': '请求体格式错误'}, status=400)
+        return JsonResponse({'code': 400, 'message': '璇锋眰浣撴牸寮忛敊璇?}, status=400)
 
     serializer = DeviceVersionSerializer(data=body)
     if not serializer.is_valid():
         return JsonResponse({
             'code': 400,
-            'message': '参数校验失败',
+            'message': '鍙傛暟鏍￠獙澶辫触',
             'errors': serializer.errors,
         }, status=400)
 
@@ -66,7 +66,7 @@ def version_create_view(request):
 
     return JsonResponse({
         'code': 0,
-        'message': '版本添加成功',
+        'message': '鐗堟湰娣诲姞鎴愬姛',
         'data': DeviceVersionSerializer(version).data,
     }, status=201)
 
@@ -74,22 +74,22 @@ def version_create_view(request):
 @require_admin
 @require_http_methods(["PUT"])
 def version_update_view(request, version_id):
-    """更新版本信息"""
+    """鏇存柊鐗堟湰淇℃伅"""
     try:
         version = DeviceVersion.objects.get(id=version_id)
     except DeviceVersion.DoesNotExist:
-        return JsonResponse({'code': 404, 'message': '版本不存在'}, status=404)
+        return JsonResponse({'code': 404, 'message': '鐗堟湰涓嶅瓨鍦?}, status=404)
 
     try:
         body = json.loads(request.body.decode())
     except (json.JSONDecodeError, UnicodeDecodeError):
-        return JsonResponse({'code': 400, 'message': '请求体格式错误'}, status=400)
+        return JsonResponse({'code': 400, 'message': '璇锋眰浣撴牸寮忛敊璇?}, status=400)
 
     serializer = DeviceVersionSerializer(version, data=body, partial=True)
     if not serializer.is_valid():
         return JsonResponse({
             'code': 400,
-            'message': '参数校验失败',
+            'message': '鍙傛暟鏍￠獙澶辫触',
             'errors': serializer.errors,
         }, status=400)
 
@@ -107,7 +107,7 @@ def version_update_view(request, version_id):
 
     return JsonResponse({
         'code': 0,
-        'message': '版本更新成功',
+        'message': '鐗堟湰鏇存柊鎴愬姛',
         'data': DeviceVersionSerializer(updated).data,
     })
 
@@ -115,11 +115,11 @@ def version_update_view(request, version_id):
 @require_admin
 @require_http_methods(["DELETE"])
 def version_delete_view(request, version_id):
-    """删除版本"""
+    """鍒犻櫎鐗堟湰"""
     try:
         version = DeviceVersion.objects.get(id=version_id)
     except DeviceVersion.DoesNotExist:
-        return JsonResponse({'code': 404, 'message': '版本不存在'}, status=404)
+        return JsonResponse({'code': 404, 'message': '鐗堟湰涓嶅瓨鍦?}, status=404)
 
     version_info = {'id': version.id, 'version': version.version}
     version.delete()
@@ -134,40 +134,35 @@ def version_delete_view(request, version_id):
             ip_address=get_client_ip(request),
         )
 
-    return JsonResponse({'code': 0, 'message': '版本已删除'})
+    return JsonResponse({'code': 0, 'message': '鐗堟湰宸插垹闄?})
 
 
 @require_admin
 @require_http_methods(["PUT"])
 def version_toggle_publish_view(request, version_id):
-    """切换版本发布/取消发布状态（事务保护）"""
+    """鍒囨崲鐗堟湰鍙戝竷/鍙栨秷鍙戝竷鐘舵€侊紙浜嬪姟淇濇姢锛?""
     try:
         version = DeviceVersion.objects.get(id=version_id)
     except DeviceVersion.DoesNotExist:
-        return JsonResponse({'code': 404, 'message': '版本不存在'}, status=404)
+        return JsonResponse({'code': 404, 'message': '鐗堟湰涓嶅瓨鍦?}, status=404)
 
     try:
         body = json.loads(request.body.decode())
     except (json.JSONDecodeError, UnicodeDecodeError):
-        return JsonResponse({'code': 400, 'message': '请求体格式错误'}, status=400)
+        return JsonResponse({'code': 400, 'message': '璇锋眰浣撴牸寮忛敊璇?}, status=400)
 
     new_published = body.get('is_published')
     if new_published is None or not isinstance(new_published, bool):
-        return JsonResponse({'code': 400, 'message': 'is_published 字段必须为布尔值'}, status=400)
+        return JsonResponse({'code': 400, 'message': 'is_published 瀛楁蹇呴』涓哄竷灏斿€?}, status=400)
 
-    # 事务保护：确保状态切换与日志写入原子性
-    with transaction.atomic():
+    # 浜嬪姟淇濇姢锛氱‘淇濈姸鎬佸垏鎹笌鏃ュ織鍐欏叆鍘熷瓙鎬?    with transaction.atomic():
         version.is_published = new_published
         version.save(update_fields=['is_published', 'updated_at'])
-
-        # 如果取消发布，同时清除发布相关标记
-        if not new_published:
-            pass  # 保留其他字段不变
 
         admin_user = getattr(request, 'admin_user', None)
         if admin_user:
             action = OPERATION_UPDATE_VERSION
-            action_label = '发布' if new_published else '取消发布'
+            action_label = '鍙戝竷' if new_published else '鍙栨秷鍙戝竷'
             write_operation_log(
                 operator_username=admin_user.username,
                 operation=action,
@@ -178,29 +173,29 @@ def version_toggle_publish_view(request, version_id):
 
     return JsonResponse({
         'code': 0,
-        'message': f"版本{'已发布' if new_published else '已取消发布'}",
+        'message': f"鐗堟湰{'宸插彂甯? if new_published else '宸插彇娑堝彂甯?}",
         'data': DeviceVersionSerializer(version).data,
     })
 
 
-# ──────────────────────────────────────────────
-# 用户端接口：无需管理员认证，供用户端网站调用
-# ──────────────────────────────────────────────
+# 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+# 鐢ㄦ埛绔帴鍙ｏ細鏃犻渶绠＄悊鍛樿璇侊紝渚涚敤鎴风缃戠珯璋冪敤
+# 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
 
 @require_http_methods(["GET"])
 def latest_published_version_view(request):
-    """获取最新已发布版本（用户端版本检测用）"""
+    """鑾峰彇鏈€鏂板凡鍙戝竷鐗堟湰锛堢敤鎴风鐗堟湰妫€娴嬬敤锛?""
     try:
         latest = DeviceVersion.objects.filter(is_published=True).order_by('-created_at').first()
     except Exception as e:
-        logger.error(f"查询最新已发布版本失败: {e}")
-        return JsonResponse({'code': 500, 'message': '服务器错误'}, status=500)
+        logger.error(f"鏌ヨ鏈€鏂板凡鍙戝竷鐗堟湰澶辫触: {e}")
+        return JsonResponse({'code': 500, 'message': '鏈嶅姟鍣ㄩ敊璇?}, status=500)
 
     if not latest:
         return JsonResponse({
             'code': 0,
             'data': None,
-            'message': '暂无已发布版本',
+            'message': '鏆傛棤宸插彂甯冪増鏈?,
         })
 
     serializer = DeviceVersionSerializer(latest)

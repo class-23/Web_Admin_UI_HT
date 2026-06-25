@@ -1,14 +1,12 @@
-"""
-公共常量定义。
-"""
+﻿"""
+鍏叡甯搁噺瀹氫箟銆?"""
 
 # ============================================================
-# 设备状态映射
-# ============================================================
+# 璁惧鐘舵€佹槧灏?# ============================================================
 STATUS_LABELS = {
-    'online': '在线',
-    'offline': '离线',
-    'unknown': '未知',
+    'online': '鍦ㄧ嚎',
+    'offline': '绂荤嚎',
+    'unknown': '鏈煡',
 }
 
 STATUS_COLORS = {
@@ -18,8 +16,7 @@ STATUS_COLORS = {
 }
 
 # ============================================================
-# 管理员操作类型
-# ============================================================
+# 绠＄悊鍛樻搷浣滅被鍨?# ============================================================
 OPERATION_LOGIN = 'LOGIN'
 OPERATION_LOGOUT = 'LOGOUT'
 OPERATION_CHANGE_ROLE = 'CHANGE_ROLE'
@@ -30,39 +27,27 @@ OPERATION_VIEW_USERS = 'VIEW_USERS'
 OPERATION_VIEW_USER_DETAIL = 'VIEW_USER_DETAIL'
 OPERATION_VIEW_VERSIONS = 'VIEW_VERSIONS'
 OPERATION_VIEW_DASHBOARD = 'VIEW_DASHBOARD'
+OPERATION_ADD_DEVICE = 'ADD_DEVICE'
+OPERATION_UPDATE_DEVICE = 'UPDATE_DEVICE'
+OPERATION_DELETE_DEVICE = 'DELETE_DEVICE'
+
+# 璁惧鐘舵€佸彲閫夊€硷紙鍓嶇涓嬫媺涓庡悗绔牎楠屽叡鐢級
+DEVICE_STATUS_CHOICES = [
+    ('registered', '宸叉敞鍐?),
+    ('online', '鍦ㄧ嚎'),
+    ('offline', '绂荤嚎'),
+    ('unknown', '鏈煡'),
+]
 
 # ============================================================
-# 专家系统操作类型
-# ============================================================
-OPERATION_VIEW_EXPERTS = 'VIEW_EXPERTS'
-OPERATION_VIEW_EXPERT_DETAIL = 'VIEW_EXPERT_DETAIL'
-OPERATION_VIEW_EXPERT_VERSIONS = 'VIEW_EXPERT_VERSIONS'
-OPERATION_CREATE_EXPERT = 'CREATE_EXPERT'
-OPERATION_UPDATE_EXPERT = 'UPDATE_EXPERT'
-OPERATION_ARCHIVE_EXPERT = 'ARCHIVE_EXPERT'
-OPERATION_CREATE_EXPERT_VERSION = 'CREATE_EXPERT_VERSION'
-OPERATION_UPDATE_EXPERT_VERSION = 'UPDATE_EXPERT_VERSION'
-OPERATION_PUBLISH_EXPERT_VERSION = 'PUBLISH_EXPERT_VERSION'
-OPERATION_UNPUBLISH_EXPERT_VERSION = 'UNPUBLISH_EXPERT_VERSION'
-OPERATION_REQUEST_UPLOAD_URL = 'REQUEST_UPLOAD_URL'
-OPERATION_CONFIRM_UPLOAD = 'CONFIRM_UPLOAD'
-OPERATION_DOWNLOAD_EXPERT_VERSION = 'DOWNLOAD_EXPERT_VERSION'
-OPERATION_FETCH_EXPERT_MANIFEST = 'FETCH_EXPERT_MANIFEST'
-
-# Phase 3：下载签发结果
-DOWNLOAD_RESULT_GRANTED = 'granted'
-DOWNLOAD_RESULT_REJECTED = 'rejected'
-DOWNLOAD_RESULT_EXPIRED = 'expired'
-
-# ============================================================
-# 角色常量
+# 瑙掕壊甯搁噺
 # ============================================================
 ROLE_SUPER_ADMIN = "role_super_admin"
 ROLE_ADMIN = "role_adm_3k9p"
 ROLE_REGULAR = "role_usr_8f7d"
 
 ROLE_LABEL_MAP = {
-    ROLE_REGULAR: "普通用户",
-    ROLE_ADMIN: "管理员",
-    ROLE_SUPER_ADMIN: "超级管理员",
+    ROLE_REGULAR: "鏅€氱敤鎴?,
+    ROLE_ADMIN: "绠＄悊鍛?,
+    ROLE_SUPER_ADMIN: "瓒呯骇绠＄悊鍛?,
 }

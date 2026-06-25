@@ -1,30 +1,68 @@
-# Python 缓存
+﻿# Python 缂撳瓨
 __pycache__/
 *.pyc
 *.pyo
+*.pyd
+*$py.class
+*.so
+.Python
 
-# 环境变量与敏感文件（绝不能提交！）
-.env
+# 鐜鍙橀噺涓庢晱鎰熸枃浠讹紙缁濅笉鑳芥彁浜わ紒锛?.env
 .env.*
 !.env.example
 *.pem
 *.key
 *.crt
 
-# 数据库
-*.db
+# 鏁版嵁搴?*.db
 *.sqlite3
+*.sqlite3-journal
 
-# 文档
+# 鏂囨。
 databases.md
 
-# 本地工具
-.trae/skills/
+# Django
 *.log
-*.err
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+media/
+staticfiles/
+admin_backend/logs/
+admin_backend/static/
+admin_backend/.staticfiles_target/
 
-# Node.js 依赖（绝不能提交！）
+# 铏氭嫙鐜
+venv/
+.venv/
+env/
+ENV/
+
+# IDE 閰嶇疆
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Node
 node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+yarn.lock
 
-# 临时文件
-tmp/
+# 娴嬭瘯瑕嗙洊鐜?.coverage
+htmlcov/
+.tox/
+.nox/
+.pytest_cache/
+
+# 绫诲瀷妫€鏌?.mypy_cache/
+.ruff_cache/
+
+# 鏈湴宸ュ叿
+.trae/skills/
+.verify_js_tmp/

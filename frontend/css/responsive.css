@@ -1,11 +1,10 @@
-/* ========================================
-   responsive.css - 响应式适配 v3.0
-   三断点响应式方案
+﻿/* ========================================
+   responsive.css - 鍝嶅簲寮忛€傞厤 v3.0
+   涓夋柇鐐瑰搷搴斿紡鏂规
    ======================================== */
 
 /* ========================================
-   大屏优化（>= 1440px）
-   ======================================== */
+   澶у睆浼樺寲锛?= 1440px锛?   ======================================== */
 @media (min-width: 1440px) {
     .content-area-inner {
         max-width: 1400px;
@@ -14,8 +13,7 @@
 }
 
 /* ========================================
-   平板端（768px - 1023px）
-   ======================================== */
+   骞虫澘绔紙768px - 1023px锛?   ======================================== */
 @media (max-width: 1023px) {
     .sidebar {
         width: var(--sidebar-collapsed-width);
@@ -91,8 +89,7 @@
 }
 
 /* ========================================
-   移动端（< 768px）
-   ======================================== */
+   绉诲姩绔紙< 768px锛?   ======================================== */
 @media (max-width: 767px) {
     .sidebar {
         position: fixed;
@@ -271,8 +268,7 @@
 }
 
 /* ========================================
-   小屏手机（< 480px）
-   ======================================== */
+   灏忓睆鎵嬫満锛? 480px锛?   ======================================== */
 @media (max-width: 480px) {
     .kpi-grid {
         grid-template-columns: 1fr;
@@ -294,7 +290,7 @@
 }
 
 /* ========================================
-   减少动效偏好
+   鍑忓皯鍔ㄦ晥鍋忓ソ
    ======================================== */
 @media (prefers-reduced-motion: reduce) {
     *,
@@ -308,5 +304,136 @@
 
     .content-panel.active {
         animation: none;
+    }
+}
+
+/* ========================================
+   鐢ㄦ埛绠＄悊 - 鍝嶅簲寮忚ˉ鍏?   ======================================== */
+
+/* 涓瓑灞忓箷 (1024px - 1280px): 璁惧缃戞牸 2 鍒?*/
+@media (max-width: 1280px) {
+    .device-grid {
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    }
+}
+
+/* 骞虫澘 (768px - 1023px): 宸ュ叿鏍忔洿绱у噾 */
+@media (max-width: 1023px) {
+    .user-management-toolbar {
+        padding: 12px 14px;
+    }
+
+    .user-management-toolbar .search-input-wrapper {
+        max-width: 100%;
+    }
+
+    .user-summary {
+        padding: 12px 16px;
+    }
+
+    .user-info {
+        min-width: 120px;
+    }
+
+    /* 鍏冩暟鎹缉灏?*/
+    .user-meta {
+        gap: 8px;
+    }
+
+    .role-change-btn,
+    .btn-device-add {
+        padding: 5px 10px;
+        font-size: var(--font-small);
+    }
+
+    .device-grid {
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        gap: 10px;
+    }
+}
+
+/* 鎵嬫満 (< 768px): 鍗曞垪甯冨眬 */
+@media (max-width: 768px) {
+    .user-management-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .user-management-toolbar .role-filter {
+        width: 100%;
+    }
+
+    .user-summary {
+        padding: 12px 14px;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .user-summary .user-info {
+        flex: 1 1 calc(100% - 90px);
+        order: 3;
+    }
+
+    .user-avatar {
+        width: 36px;
+        height: 36px;
+    }
+
+    .user-name {
+        font-size: var(--font-body);
+    }
+
+    .user-phone {
+        font-size: 11px;
+    }
+
+    .user-meta {
+        margin-left: auto;
+        gap: 6px;
+    }
+
+    /* 绐勫睆鍙樉绀哄浘鏍?*/
+    .role-change-btn span,
+    .btn-device-add span {
+        display: none;
+    }
+
+    .role-change-btn,
+    .btn-device-add {
+        padding: 6px 8px;
+        min-width: 32px;
+        justify-content: center;
+    }
+
+    .device-sublist-inner {
+        padding: 0 14px 14px 14px;
+    }
+
+    .device-grid {
+        grid-template-columns: 1fr;
+    }
+
+    /* 琛ㄥ崟鍒嗙粍鍦ㄧ獎灞忓崟鍒?*/
+    .form-grid,
+    .form-toggles {
+        grid-template-columns: 1fr;
+    }
+
+    .modal-device-form {
+        width: 96vw !important;
+        max-height: 96vh;
+    }
+
+    .modal-header {
+        padding: 16px 18px 14px;
+    }
+
+    .modal-body {
+        padding: 16px 18px;
+    }
+
+    .modal-footer {
+        padding: 14px 18px;
     }
 }

@@ -1,18 +1,20 @@
-/* ========================================
-   variables.css - 设计系统变量 v3.0
-   「Modern Elegance」靛紫主题
-   ======================================== */
+﻿/* ========================================
+   variables.css - 璁捐绯荤粺鍙橀噺 v3.0
+   銆孧odern Elegance銆嶉潧绱富棰?   ======================================== */
 
 :root {
     /* ----------------------------------------
-       色彩系统 - 主色：靛蓝 + 紫色
+       鑹插僵绯荤粺 - 涓昏壊锛氶潧钃?+ 绱壊
        ---------------------------------------- */
-    /* 品牌色 */
+    /* 鍝佺墝鑹?*/
     --color-primary: #6366F1;
     --color-primary-hover: #4F46E5;
     --color-primary-light: rgba(99, 102, 241, 0.1);
     --color-primary-lighter: rgba(99, 102, 241, 0.06);
     --color-primary-glow: rgba(99, 102, 241, 0.25);
+
+    /* 鍝佺墝涓绘笎鍙橈紙淇 .btn-primary 鍦ㄧ櫧搴曚笂鐪嬩笉瑙佹枃瀛楃殑 bug锛?*/
+    --gradient-primary: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%);
 
     --color-secondary: #8B5CF6;
     --color-secondary-hover: #7C3AED;
@@ -22,11 +24,11 @@
     --color-accent-hover: #D97706;
     --color-accent-light: rgba(245, 158, 11, 0.1);
 
-    /* 页面背景 */
+    /* 椤甸潰鑳屾櫙 */
     --color-bg-page: #F8F9FB;
     --color-bg-section: #FFFFFF;
 
-    /* 侧边栏 - 纯白设计 */
+    /* 渚ц竟鏍?- 绾櫧璁捐 */
     --color-sidebar-bg: #FFFFFF;
     --color-sidebar-text: #64748B;
     --color-sidebar-text-active: #1E293B;
@@ -37,11 +39,11 @@
     --color-sidebar-brand-bg: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%);
     --color-sidebar-indicator: #6366F1;
 
-    /* 卡片 - 无边框 + 阴影 */
+    /* 鍗＄墖 - 鏃犺竟妗?+ 闃村奖 */
     --color-card-bg: #FFFFFF;
     --color-card-border: transparent;
 
-    /* 状态色 */
+    /* 鐘舵€佽壊 */
     --color-success: #10B981;
     --color-success-light: #ECFDF5;
     --color-success-dark: #059669;
@@ -58,26 +60,26 @@
     --color-info-light: #EEF2FF;
     --color-info-dark: #4F46E5;
 
-    /* 文字色 */
+    /* 鏂囧瓧鑹?*/
     --color-text-title: #1E293B;
     --color-text-body: #475569;
     --color-text-secondary: #64748B;
     --color-text-muted: #94A3B8;
     --color-text-placeholder: #CBD5E1;
 
-    /* 边框 */
+    /* 杈规 */
     --color-border: #E2E8F0;
     --color-border-light: #F1F5F9;
     --color-input-border: #CBD5E1;
     --color-input-focus: #6366F1;
     --color-divider: #E2E8F0;
 
-    /* 表格 */
+    /* 琛ㄦ牸 */
     --color-table-header-bg: #F8FAFC;
     --color-table-row-hover: #F8FAFC;
     --color-table-border: #E2E8F0;
 
-    /* 标签 */
+    /* 鏍囩 */
     --color-tag-slate-bg: #F1F5F9;
     --color-tag-slate-text: #64748B;
     --color-tag-indigo-bg: #EEF2FF;
@@ -89,12 +91,12 @@
     --color-tag-amber-bg: #FFFBEB;
     --color-tag-amber-text: #D97706;
 
-    /* 遮罩 */
+    /* 閬僵 */
     --color-overlay: rgba(15, 23, 42, 0.4);
     --color-overlay-light: rgba(15, 23, 42, 0.2);
 
     /* ----------------------------------------
-       排版规范
+       鎺掔増瑙勮寖
        ---------------------------------------- */
     --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
 
@@ -123,7 +125,7 @@
     --letter-spacing-wide: 0.02em;
     --letter-spacing-wider: 0.04em;
 
-    /* 标题映射 */
+    /* 鏍囬鏄犲皠 */
     --font-h1: var(--font-size-3xl);
     --font-h2: var(--font-size-2xl);
     --font-h3: var(--font-size-lg);
@@ -138,7 +140,7 @@
     --font-weight-caption: var(--font-weight-medium);
 
     /* ----------------------------------------
-       间距体系 (4px base)
+       闂磋窛浣撶郴 (4px base)
        ---------------------------------------- */
     --spacing-2xs: 2px;
     --spacing-xs: 4px;
@@ -151,7 +153,7 @@
     --spacing-4xl: 80px;
 
     /* ----------------------------------------
-       圆角
+       鍦嗚
        ---------------------------------------- */
     --radius-sm: 4px;
     --radius-md: 6px;
@@ -163,8 +165,7 @@
     --radius-pill: 9999px;
 
     /* ----------------------------------------
-       阴影系统 - 柔和多层次
-       ---------------------------------------- */
+       闃村奖绯荤粺 - 鏌斿拰澶氬眰娆?       ---------------------------------------- */
     --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.03);
     --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.03);
     --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
@@ -182,7 +183,7 @@
     --shadow-login-card: 0 30px 60px rgba(0, 0, 0, 0.08);
 
     /* ----------------------------------------
-       布局尺寸
+       甯冨眬灏哄
        ---------------------------------------- */
     --sidebar-width: 240px;
     --sidebar-collapsed-width: 68px;
@@ -203,7 +204,7 @@
     --topbar-avatar-size: 34px;
 
     /* ----------------------------------------
-       过渡动画
+       杩囨浮鍔ㄧ敾
        ---------------------------------------- */
     --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
     --transition-base: 200ms cubic-bezier(0.4, 0, 0.2, 1);
@@ -211,7 +212,7 @@
     --transition-spring: 500ms cubic-bezier(0.34, 1.56, 0.64, 1);
 
     /* ----------------------------------------
-       z-index 层级
+       z-index 灞傜骇
        ---------------------------------------- */
     --z-sidebar: 50;
     --z-overlay: 100;

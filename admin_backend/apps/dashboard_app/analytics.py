@@ -1,4 +1,4 @@
-import logging
+﻿import logging
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
@@ -13,26 +13,21 @@ logger = logging.getLogger(__name__)
 
 class DashboardAnalytics:
     """
-    仪表盘数据分析类。
-    所有方法均返回可直接用于前端图表渲染的数据结构。
-    """
+    浠〃鐩樻暟鎹垎鏋愮被銆?    鎵€鏈夋柟娉曞潎杩斿洖鍙洿鎺ョ敤浜庡墠绔浘琛ㄦ覆鏌撶殑鏁版嵁缁撴瀯銆?    """
 
     def get_overview(self) -> dict[str, Any]:
         """
-        仪表盘概览：用户总数、设备总数、在线/离线数、今日活跃等。
-        使用原生 SQL 聚合查询以提升性能。
-        """
+        浠〃鐩樻瑙堬細鐢ㄦ埛鎬绘暟銆佽澶囨€绘暟銆佸湪绾?绂荤嚎鏁般€佷粖鏃ユ椿璺冪瓑銆?        浣跨敤鍘熺敓 SQL 鑱氬悎鏌ヨ浠ユ彁鍗囨€ц兘銆?        """
         now = datetime.now(timezone.utc)
         today_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
         week_ago = now - timedelta(days=7)
 
         with connection.cursor() as cursor:
-            # 用户总数
+            # 鐢ㄦ埛鎬绘暟
             cursor.execute("SELECT COUNT(*) FROM users;")
             total_users = cursor.fetchone()[0]
 
-            # 设备总数及各状态统计
-            cursor.execute("""
+            # 璁惧鎬绘暟鍙婂悇鐘舵€佺粺璁?            cursor.execute("""
                 SELECT
                     COUNT(*) AS total,
                     COUNT(*) FILTER (WHERE status = 'online') AS online,
@@ -52,19 +47,19 @@ class DashboardAnalytics:
             quant = row[5] or 0
             non_quant = row[6] or 0
 
-            # 今日活跃用户（last_seen_at 在今天之内的用户）
+            # 浠婃棩娲昏穬鐢ㄦ埛锛坙ast_seen_at 鍦ㄤ粖澶╀箣鍐呯殑鐢ㄦ埛锛屾寜 phone 鍘婚噸锛?            # 娉ㄦ剰锛歞evices.user_id 鍘嗗彶鏁版嵁閿欎贡锛屾寜 phone 鍙嶆帹鐪熷疄褰掑睘
             cursor.execute("""
-                SELECT COUNT(DISTINCT user_id)
+                SELECT COUNT(DISTINCT phone)
                 FROM devices
-                WHERE last_seen_at >= %s;
+                WHERE last_seen_at >= %s AND phone != '';
             """, [today_start])
             active_users_today = cursor.fetchone()[0] or 0
 
-            # 本周新增用户
+            # 鏈懆鏂板鐢ㄦ埛
             cursor.execute("SELECT COUNT(*) FROM users WHERE created_at >= %s;", [week_ago])
             new_users_this_week = cursor.fetchone()[0] or 0
 
-            # 今日新增设备
+            # 浠婃棩鏂板璁惧
             cursor.execute("SELECT COUNT(*) FROM devices WHERE first_seen_at >= %s;", [today_start])
             new_devices_today = cursor.fetchone()[0] or 0
 
@@ -83,12 +78,13 @@ class DashboardAnalytics:
         }
 
     def get_device_status_distribution(self) -> dict[str, Any]:
-        """设备状态分布（饼图）"""
+        """璁惧鐘舵€佸垎甯冿紙楗煎浘锛?
+        涓?get_overview 鍙ｅ緞淇濇寔涓€鑷达細鍖呭惈鎵€鏈夌姸鎬侊紙鍚?'registered'锛夛紝
+        渚夸簬鍓嶇楗煎浘鍙嶆槧瀹屾暣鍒嗗竷銆?        """
         with connection.cursor() as cursor:
             cursor.execute("""
                 SELECT status, COUNT(*) AS cnt
                 FROM devices
-                WHERE status != 'registered'
                 GROUP BY status
                 ORDER BY cnt DESC;
             """)
@@ -109,7 +105,7 @@ class DashboardAnalytics:
         }
 
     def get_device_model_distribution(self, limit: int = 10) -> dict[str, Any]:
-        """设备型号分布（柱状图）"""
+        """璁惧鍨嬪彿鍒嗗竷锛堟煴鐘跺浘锛?""
         with connection.cursor() as cursor:
             cursor.execute("""
                 SELECT model, COUNT(*) AS cnt
@@ -124,12 +120,12 @@ class DashboardAnalytics:
             labels = [row[0] for row in rows]
             values = [row[1] for row in rows]
 
-            # 其他型号数量
+            # 鍏朵粬鍨嬪彿鏁伴噺
             cursor.execute("SELECT COUNT(*) FROM devices;")
             total = cursor.fetchone()[0]
             accounted = sum(values)
             if accounted < total:
-                labels.append('其他')
+                labels.append('鍏朵粬')
                 values.append(total - accounted)
 
         return {
@@ -139,7 +135,7 @@ class DashboardAnalytics:
         }
 
     def get_device_registration_trends(self, period: str = 'month') -> dict[str, Any]:
-        """设备注册趋势（折线图）"""
+        """璁惧娉ㄥ唽瓒嬪娍锛堟姌绾垮浘锛?""
         now = datetime.now(timezone.utc)
 
         if period == 'week':
@@ -180,13 +176,12 @@ class DashboardAnalytics:
             """, [trunc, since])
             user_rows = cursor.fetchall()
 
-        # 构建完整时间序列
+        # 鏋勫缓瀹屾暣鏃堕棿搴忓垪
         labels = []
         new_devices = []
         new_users = []
 
-        # 将查询结果转为字典便于查找
-        device_dict = {row[0].strftime(fmt): row[1] for row in device_rows}
+        # 灏嗘煡璇㈢粨鏋滆浆涓哄瓧鍏镐究浜庢煡鎵?        device_dict = {row[0].strftime(fmt): row[1] for row in device_rows}
         user_dict = {row[0].strftime(fmt): row[1] for row in user_rows}
 
         for i in range(days):
@@ -204,48 +199,51 @@ class DashboardAnalytics:
         }
 
     def get_user_device_stats(self) -> dict[str, Any]:
-        """用户设备统计"""
+        """鐢ㄦ埛璁惧缁熻
+
+        璁惧褰掑睘渚濇嵁 devices.phone 涓?users.phone 鍖归厤锛堝簲鐢ㄥ眰绾犳锛夛紝
+        閬垮厤 devices.user_id 鍘嗗彶鏁版嵁閿欎贡瀵艰嚧鐨勭粺璁￠敊璇€?        """
         with connection.cursor() as cursor:
-            # 每用户平均设备数
-            cursor.execute("""
+            # 姣忕敤鎴峰钩鍧囪澶囨暟锛堟寜 phone 鑱氬悎锛?            cursor.execute("""
                 SELECT
                     ROUND(AVG(device_count)::numeric, 2) AS avg_devices,
                     MAX(device_count) AS max_devices
                 FROM (
-                    SELECT user_id, COUNT(*) AS device_count
+                    SELECT phone, COUNT(*) AS device_count
                     FROM devices
-                    GROUP BY user_id
+                    WHERE phone != ''
+                    GROUP BY phone
                 ) sub;
             """)
             row = cursor.fetchone()
             avg_devices = row[0] or 0
             max_devices = row[1] or 0
 
-            # 设备数量分布
+            # 璁惧鏁伴噺鍒嗗竷
             cursor.execute("""
                 SELECT
                     CASE
-                        WHEN device_count = 1 THEN '1 台设备'
-                        WHEN device_count = 2 THEN '2 台设备'
-                        WHEN device_count = 3 THEN '3 台设备'
-                        ELSE '4 台及以上'
+                        WHEN device_count = 1 THEN '1 鍙拌澶?
+                        WHEN device_count = 2 THEN '2 鍙拌澶?
+                        WHEN device_count = 3 THEN '3 鍙拌澶?
+                        ELSE '4 鍙板強浠ヤ笂'
                     END AS label,
                     COUNT(*) AS cnt
                 FROM (
-                    SELECT user_id, COUNT(*) AS device_count
+                    SELECT phone, COUNT(*) AS device_count
                     FROM devices
-                    GROUP BY user_id
+                    WHERE phone != ''
+                    GROUP BY phone
                 ) sub
                 GROUP BY label
                 ORDER BY MIN(device_count);
             """)
             distribution = [{'label': row[0], 'count': row[1]} for row in cursor.fetchall()]
 
-            # 设备最多的用户
-            cursor.execute("""
+            # 璁惧鏈€澶氱殑鐢ㄦ埛锛堟寜 phone 鍏宠仈锛?            cursor.execute("""
                 SELECT u.username, COUNT(d.id) AS device_count
                 FROM users u
-                JOIN devices d ON u.id = d.user_id
+                JOIN devices d ON u.phone = d.phone AND d.phone != ''
                 GROUP BY u.id, u.username
                 ORDER BY device_count DESC
                 LIMIT 1;
