@@ -5,3 +5,7 @@ bcrypt>=4.0,<5.0
 python-dotenv>=1.0,<2.0
 gunicorn>=22.0,<23.0
 django-cors-headers>=4.0,<5.0
+
+--index-url https://mirrors.aliyun.com/pypi/simple/
+--trusted-host mirrors.aliyun.com
+jsonschema>=4.17.0,<5.0.0

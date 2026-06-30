@@ -1,4 +1,4 @@
-﻿# ============================================================
+# ============================================================
 # QuantClaw 绠＄悊绔?- Docker 鏋勫缓鏂囦欢
 # ============================================================
 # 鏋勫缓闃舵
@@ -36,7 +36,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 COPY --from=builder /root/.local /root/.local
 ENV PATH=/root/.local/bin:$PATH
 
-# 瀹夎杩愯鏃剁郴缁熶緷璧栵紙psql 鐢ㄤ簬鍏ュ彛鑴氭湰妫€娴嬫暟鎹簱灏辩华锛?RUN apt-get update && \
+# 瀹夎杩愯鏃剁郴缁熶緷璧栵紙psql 鐢ㄤ簬鍏ュ彛鑴氭湰妫€娴嬫暟鎹簱灏辩华锛?
+RUN apt-get update && \
     apt-get install -y --no-install-recommends \
         libpq5 \
         postgresql-client \
@@ -51,7 +52,8 @@ COPY frontend/ /app/frontend/
 COPY docker-entrypoint.sh /app/docker-entrypoint.sh
 
 # 鍏抽敭锛氱珛鍒绘妸鍏ュ彛鑴氭湰棰濆澶嶅埗鍒?/usr/local/bin锛堢郴缁?PATH 鐩綍锛夛紝
-# 鍚庣画浠讳綍 find -delete 閮戒笉浼氳Е纰?/usr/local/bin 涓嬬殑鏂囦欢锛屽仛鏈€鍧忔儏鍐靛厹搴?RUN cp /app/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh && \
+# 鍚庣画浠讳綍 find -delete 閮戒笉浼氳Е纰?/usr/local/bin 涓嬬殑鏂囦欢锛屽仛鏈€鍧忔儏鍐靛厹搴?
+RUN cp /app/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh && \
     chmod +x /usr/local/bin/docker-entrypoint.sh && \
     chmod +x /app/docker-entrypoint.sh && \
     echo "[OK] /app/docker-entrypoint.sh 涓?/usr/local/bin/docker-entrypoint.sh 灏变綅"
@@ -75,4 +77,5 @@ RUN test -f /app/docker-entrypoint.sh || test -f /usr/local/bin/docker-entrypoin
 EXPOSE 8000
 
 # 浼樺厛鐢?/app/ 涓嬬殑鑴氭湰锛屼笉瀛樺湪鍒欏洖閫€ /usr/local/bin
-ENTRYPOINT ["/bin/sh", "-c", "exec /app/docker-entrypoint.sh || exec /usr/local/bin/docker-entrypoint.sh"]
+# 直接执行入口脚本（Dockerfile 已确保脚本存在于 /app/ 下）
+ENTRYPOINT ["/app/docker-entrypoint.sh"]

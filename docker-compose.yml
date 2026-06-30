@@ -31,7 +31,8 @@ services:
       - static_volume:/app/admin_backend/static
       - logs_volume:/app/admin_backend/logs
     environment:
-      # 瀹瑰櫒杩愯鏃讹紝PG_HOST 鐢?.env 娉ㄥ叆锛堟寚鍚?1Panel 澶栭儴杩炴帴鍦板潃 6.6.6.66锛?      DJANGO_SETTINGS_MODULE: admin_backend.settings
+      # 瀹瑰櫒杩愯鏃讹紝PG_HOST 鐢?.env 娉ㄥ叆锛堟寚鍚?1Panel 澶栭儴杩炴帴鍦板潃 6.6.6.66锛?
+      DJANGO_SETTINGS_MODULE: admin_backend.settings
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz', timeout=3)"]
       interval: 30s
@@ -47,7 +48,9 @@ networks:
     driver: bridge
 
 volumes:
-  # 鏀堕泦鐨勯潤鎬佹枃浠讹紙admin 闈欐€佽祫婧?+ 鍓嶇 css/js/assets/lib锛?  static_volume:
+  # 鏀堕泦鐨勯潤鎬佹枃浠讹紙admin 闈欐€佽祫婧?+ 鍓嶇 css/js/assets/lib锛?
+  static_volume:
     name: quantclaw-static
-  # 鎸佷箙鍖?Django 鏃ュ織锛坉jango.log / errors.log锛夛紝闃叉瀹瑰櫒閲嶅惎鍚庝涪澶?  logs_volume:
+  # 鎸佷箙鍖?Django 鏃ュ織锛坉jango.log / errors.log锛夛紝闃叉瀹瑰櫒閲嶅惎鍚庝涪澶?
+  logs_volume:
     name: quantclaw-logs
