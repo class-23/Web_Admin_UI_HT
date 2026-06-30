@@ -1,42 +1,44 @@
 /**
- * 璁よ瘉绠悊妯潡
- * 澶勭悊鐧诲綍/鐧诲嚭/浼氳瘽绠悊
+ * 认证管理模块
+ * 处理登录/登出/会话管理
  */
 window.Auth = (function () {
     'use strict';
 
-    // 瑙掕壊鏍囩鏂囧瓧鏄犲皠
+    // 角色标签文字映射
     var ROLE_LABELS = {
-        'role_usr_8f7d': '鏅氱敤鎴',
-        'role_adm_3k9p': '绠悊鍛',
-        'role_super_admin': '瓒呯骇绠悊鍛'
+        'role_usr_8f7d': '普通用户',
+        'role_adm_3k9p': '管理员',
+        'role_super_admin': '超级管理员'
     };
 
-    // 瑙掕壊鏍囩 CSS 绫绘槧灏?    var ROLE_CLASSES = {
+    // 角色标签 CSS 类映射
+    var ROLE_CLASSES = {
         'role_usr_8f7d': 'role-user',
         'role_adm_3k9p': 'role-admin',
         'role_super_admin': 'role-super-admin'
     };
 
-    // 璁惧鐘舵佹枃瀛楁槧灏勶紙浠呬綔涓哄鐢紝浼樺厛浣跨敤鍚庣杩斿洖鐨?status_label锛?    var DEVICE_STATUS_LABELS = {
-        'online': '鍦嚎',
-        'offline': '绂荤嚎',
-        'registered': '宸叉敞鍐',
-        'unknown': '鏈煡'
+    // 设备状态文字映射（仅作为备用，优先使用后端返回的 status_label）
+    var DEVICE_STATUS_LABELS = {
+        'online': '在线',
+        'offline': '离线',
+        'unknown': '未知',
+        'unknown': '未知'
     };
 
     /**
-     * 鑾峰彇瑙掕壊鏍囩鏂囧瓧
-     * @param {string} role - 瑙掕壊浠爜
+     * 获取角色标签文字
+     * @param {string} role - 角色代码
      * @returns {string}
      */
     function getRoleLabel(role) {
-        return ROLE_LABELS[role] || role || '鏈煡';
+        return ROLE_LABELS[role] || role || '未知';
     }
 
     /**
-     * 鑾峰彇瑙掕壊 CSS 绫诲悕
-     * @param {string} role - 瑙掕壊浠爜
+     * 获取角色 CSS 类名
+     * @param {string} role - 角色代码
      * @returns {string}
      */
     function getRoleClass(role) {
@@ -44,8 +46,9 @@ window.Auth = (function () {
     }
 
     /**
-     * 鑾峰彇璁惧鐘舵?CSS 绫诲悕
-     * @param {string} status - 鐘舵佷唬鐮?     * @returns {string}
+     * 获取设备状态 CSS 类名
+     * @param {string} status - 状态代码
+     * @returns {string}
      */
     function getDeviceStatusClass(status) {
         var map = {
@@ -58,23 +61,25 @@ window.Auth = (function () {
     }
 
     /**
-     * 澶勭悊鐧诲綍
+     * 处理登录
      * @param {string} username
      * @param {string} password
      * @returns {Promise}
      */
     function handleLogin(username, password) {
-        // 鍏堣幏鍙?CSRF Cookie
+        // 先获取 CSRF Cookie
         return fetch('/api/auth/login/', {
             method: 'GET',
             credentials: 'same-origin'
         }).then(function () {
-            // 鍐嶆彁浜ょ櫥褰?            return window.Api.login(username, password);
+            // 再提交登录
+            return window.Api.login(username, password);
         }).then(function (data) {
-            // 鐧诲綍鎴愬姛锛岃幏鍙栫鐞嗗憳淇伅
+            // 登录成功，获取管理员信息
             return window.Api.getMe();
         }).then(function (userData) {
-            // 瀛樺偍绠悊鍛樹俊鎭?            var adminUser = {
+            // 存储管理员信息
+            var adminUser = {
                 id: userData.id,
                 username: userData.username,
                 role: userData.role,
@@ -86,36 +91,39 @@ window.Auth = (function () {
             if (!window.AppState) window.AppState = {};
             window.AppState.adminUser = adminUser;
 
-            // 鍒囨崲鍒扮鐞嗙晫闈?            var loginPage = document.getElementById('login-page');
+            // 切换到管理界面
+            var loginPage = document.getElementById('login-page');
             var adminLayout = document.getElementById('admin-layout');
             if (loginPage) loginPage.style.display = 'none';
             if (adminLayout) adminLayout.style.display = '';
 
-            // 鍒濆鍖栧鑸?            if (window.Router) {
+            // 初始化导航
+            if (window.Router) {
                 window.Router.init();
             }
-            // 浠鐩樻暟鎹敱 Router 瀵艰埅鑷抽潰鏉挎椂鎸夐渶鍔犺浇锛屼笉鍦櫥褰曟椂棰勫垵濮嬪寲
+            // 仪表盘数据由 Router 导航至面板时按需加载，不在登录时预初始化
 
             return adminUser;
         });
     }
 
     /**
-     * 澶勭悊鐧诲嚭
+     * 处理登出
      * @returns {Promise}
      */
     function handleLogout() {
         return window.Api.logout().then(function () {
-            // 娓呴櫎鎵鏈夌姸鎬?            localStorage.removeItem('adminUser');
+            // 清除所有状态
+            localStorage.removeItem('adminUser');
             if (window.AppState) {
                 window.AppState.adminUser = null;
             }
-            // 鍒囨崲鍒扮櫥褰曢
+            // 切换到登录页
             var loginPage = document.getElementById('login-page');
             var adminLayout = document.getElementById('admin-layout');
             if (loginPage) loginPage.style.display = '';
             if (adminLayout) adminLayout.style.display = 'none';
-            // 閲嶇疆鐧诲綍琛崟
+            // 重置登录表单
             var loginForm = document.getElementById('login-form');
             if (loginForm) loginForm.reset();
             var loginError = document.getElementById('login-error');
@@ -123,7 +131,8 @@ window.Auth = (function () {
             var loginBtn = document.getElementById('login-btn');
             if (loginBtn) loginBtn.disabled = false;
         }).catch(function () {
-            // 鍗充娇璇锋眰澶辫触涔熸竻闄ょ姸鎬?            localStorage.removeItem('adminUser');
+            // 即使请求失败也清除状态
+            localStorage.removeItem('adminUser');
             if (window.AppState) {
                 window.AppState.adminUser = null;
             }
@@ -135,7 +144,7 @@ window.Auth = (function () {
     }
 
     /**
-     * 妫鏌ョ櫥褰曟?- 椤甸潰鍒濆鍖栨椂璋冪敤
+     * 检查登录态 - 页面初始化时调用
      * @returns {Promise<boolean>}
      */
     function checkAuth() {
@@ -149,7 +158,8 @@ window.Auth = (function () {
             if (!window.AppState) window.AppState = {};
             window.AppState.adminUser = parsed;
 
-            // 楠岃瘉鐧诲綍鎬?            return window.Api.getMe().then(function (userData) {
+            // 验证登录态
+            return window.Api.getMe().then(function (userData) {
                 var adminUser = {
                     id: userData.id,
                     username: userData.username,
@@ -162,7 +172,8 @@ window.Auth = (function () {
                 window.AppState.adminUser = adminUser;
                 return true;
             }).catch(function () {
-                // 楠岃瘉澶辫触锛屾竻闄ょ姸鎬?                localStorage.removeItem('adminUser');
+                // 验证失败，清除状态
+                localStorage.removeItem('adminUser');
                 window.AppState.adminUser = null;
                 return false;
             });

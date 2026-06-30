@@ -1,12 +1,13 @@
-﻿/**
- * 宸ュ叿鍑芥暟妯″潡
- * 鎻愪緵閫氱敤宸ュ叿鍑芥暟
+/**
+ * 工具函数模块
+ * 提供通用工具函数
  */
 window.Utils = (function () {
     'use strict';
 
     /**
-     * 璇诲彇 Cookie 鍊?     * @param {string} name - Cookie 鍚嶇О
+     * 读取 Cookie 值
+     * @param {string} name - Cookie 名称
      * @returns {string|null}
      */
     function getCookie(name) {
@@ -24,8 +25,9 @@ window.Utils = (function () {
     }
 
     /**
-     * 鎵嬫満鍙疯劚鏁忥紝涓棿4浣嶆浛鎹负 ****
-     * @param {string} phone - 瀹屾暣鎵嬫満鍙?     * @returns {string}
+     * 手机号脱敏，中间4位替换为 ****
+     * @param {string} phone - 完整手机号
+     * @returns {string}
      */
     function maskPhone(phone) {
         if (!phone || phone.length !== 11) {
@@ -35,9 +37,9 @@ window.Utils = (function () {
     }
 
     /**
-     * 闃叉姈鍑芥暟
-     * @param {Function} fn - 闇€瑕侀槻鎶栫殑鍑芥暟
-     * @param {number} delay - 寤惰繜鏃堕棿锛堟绉掞級
+     * 防抖函数
+     * @param {Function} fn - 需要防抖的函数
+     * @param {number} delay - 延迟时间（毫秒）
      * @returns {Function}
      */
     function debounce(fn, delay) {
@@ -56,30 +58,24 @@ window.Utils = (function () {
     }
 
     /**
-     * 鏃ユ湡鏍煎紡鍖?YYYY-MM-DD[ HH:MM:SS]
-     * @param {string|Date} dateStr - 鏃ユ湡瀛楃涓叉垨 Date 瀵硅薄
-     * @param {boolean} [withTime=false] - true 鏃惰緭鍑?YYYY-MM-DD HH:MM:SS
+     * 日期格式化 YYYY-MM-DD
+     * @param {string|Date} dateStr - 日期字符串或 Date 对象
      * @returns {string}
      */
-    function formatDate(dateStr, withTime) {
+    function formatDate(dateStr) {
         if (!dateStr) return '';
         var date = new Date(dateStr);
         if (isNaN(date.getTime())) return dateStr;
         var year = date.getFullYear();
         var month = String(date.getMonth() + 1).padStart(2, '0');
         var day = String(date.getDate()).padStart(2, '0');
-        var result = year + '-' + month + '-' + day;
-        if (withTime) {
-            var hours = String(date.getHours()).padStart(2, '0');
-            var minutes = String(date.getMinutes()).padStart(2, '0');
-            var seconds = String(date.getSeconds()).padStart(2, '0');
-            result += ' ' + hours + ':' + minutes + ':' + seconds;
-        }
-        return result;
+        return year + '-' + month + '-' + day;
     }
 
     /**
-     * 鑾峰彇棣栧瓧姣嶏紙鐢ㄤ簬澶村儚锛?     * @param {string} name - 鐢ㄦ埛鍚?     * @returns {string}
+     * 获取首字母（用于头像）
+     * @param {string} name - 用户名
+     * @returns {string}
      */
     function getInitials(name) {
         if (!name) return '?';
@@ -87,7 +83,9 @@ window.Utils = (function () {
     }
 
     /**
-     * 鏍规嵁鐢ㄦ埛鍚?hash 鐢熸垚澶村儚鑳屾櫙鑹?     * @param {string} name - 鐢ㄦ埛鍚?     * @returns {string}
+     * 根据用户名 hash 生成头像背景色
+     * @param {string} name - 用户名
+     * @returns {string}
      */
     function generateAvatarColor(name) {
         if (!name) return '#CBD5E1';

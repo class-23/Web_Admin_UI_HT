@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>QuantClaw 绠＄悊绔?/title>
+    <title>QuantClaw 管理端</title>
 
-    <!-- Google Fonts: Inter 瀛椾綋 -->
+    <!-- Google Fonts: Inter 字体 -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -13,7 +13,7 @@
     <!-- Chart.js CDN -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-    <!-- CSS 鏂囦欢寮曠敤 -->
+    <!-- CSS 文件引用 -->
     <link rel="stylesheet" href="css/reset.css">
     <link rel="stylesheet" href="css/variables.css">
     <link rel="stylesheet" href="css/layout.css">
@@ -29,9 +29,10 @@
 
     <style>
         /* ========================================
-           鍐呰仈琛ヤ竵鏍峰紡 - 浠呬繚鐣?JS 鐢熸垚绫?           ======================================== */
+           内联补丁样式 - 仅保留 JS 生成类
+           ======================================== */
 
-        /* 瑙掕壊淇敼鎸夐挳锛圝S 鐢熸垚锛?*/
+        /* 角色修改按钮（JS 生成） */
         .role-change-btn {
             font-size: var(--font-caption);
             color: var(--color-primary);
@@ -96,12 +97,12 @@
         }
 
         .role-dropdown-item.active-role::after {
-            content: '鉁?;
+            content: '✓';
             color: var(--color-primary);
             font-weight: 600;
         }
 
-        /* 璁惧鐘舵€佹寚绀哄櫒锛圝S 鐢熸垚锛?*/
+        /* 设备状态指示器（JS 生成） */
         .status-indicator {
             display: inline-flex;
             align-items: center;
@@ -124,14 +125,14 @@
         .status-unknown .status-dot { background: var(--color-warning); }
         .status-unknown .status-text { color: var(--color-warning); }
 
-        /* 鍒嗛〉鎬昏锛圝S 鐢熸垚锛?*/
+        /* 分页总计（JS 生成） */
         .pagination-total {
             font-size: var(--font-caption);
             color: var(--color-text-muted);
             margin-left: var(--spacing-sm);
         }
 
-        /* 楠ㄦ灦灞忓唴鑱斿彉浣?*/
+        /* 骨架屏内联变体 */
         .skeleton-table {
             height: 40px;
             margin-bottom: 8px;
@@ -146,37 +147,37 @@
 </head>
 <body>
     <!-- ============================================
-         鐧诲綍椤甸潰
+         登录页面
          ============================================ -->
     <div id="login-page" class="login-page">
         <div class="login-card">
             <div class="login-brand">
                 <div class="login-brand-icon">QC</div>
-                <div class="login-brand-title">QuantClaw绠＄悊绔?/div>
-                <div class="login-brand-subtitle">璁惧绠＄悊涓庣洃鎺у钩鍙?/div>
+                <div class="login-brand-title">QuantClaw管理端</div>
+                <div class="login-brand-subtitle">设备管理与监控平台</div>
             </div>
             <form class="login-form" id="login-form" autocomplete="off">
                 <div class="form-group">
-                    <label class="form-label" for="login-username">鐢ㄦ埛鍚?/label>
+                    <label class="form-label" for="login-username">用户名</label>
                     <input
                         id="login-username"
                         class="login-input"
                         type="text"
-                        placeholder="璇疯緭鍏ョ敤鎴峰悕鎴栨墜鏈哄彿"
+                        placeholder="请输入用户名或手机号"
                         autocomplete="username"
                     >
                 </div>
                 <div class="form-group">
-                    <label class="form-label" for="login-password">瀵嗙爜</label>
+                    <label class="form-label" for="login-password">密码</label>
                     <div class="password-input-wrapper">
                         <input
                             id="login-password"
                             class="login-input"
                             type="password"
-                            placeholder="璇疯緭鍏ュ瘑鐮?
+                            placeholder="请输入密码"
                             autocomplete="current-password"
                         >
-                        <button type="button" class="password-toggle" id="password-toggle" title="鍒囨崲瀵嗙爜鏄剧ず">
+                        <button type="button" class="password-toggle" id="password-toggle" title="切换密码显示">
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="20" height="20">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -186,78 +187,78 @@
                 </div>
                 <div id="login-error" class="login-error"></div>
                 <button type="submit" class="btn-login" id="btn-login">
-                    <span id="btn-login-text">鐧诲綍</span>
+                    <span id="btn-login-text">登录</span>
                 </button>
             </form>
-            <div class="login-footer">漏 2026 QuantClaw. All rights reserved.</div>
+            <div class="login-footer">© 2026 QuantClaw. All rights reserved.</div>
         </div>
     </div>
 
     <!-- ============================================
-         绠＄悊甯冨眬
+         管理布局
          ============================================ -->
     <div id="admin-layout" class="admin-layout" style="display:none;">
 
-        <!-- 渚ф爮閬僵锛堢Щ鍔ㄧ锛?-->
+        <!-- 侧栏遮罩（移动端） -->
         <div class="sidebar-overlay" id="sidebar-overlay"></div>
 
-        <!-- 宸︿晶瀵艰埅鏍?-->
+        <!-- 左侧导航栏 -->
         <aside class="sidebar" id="sidebar">
             <div class="brand-area">
                 <div class="brand-icon">QC</div>
                 <div class="brand-text-wrapper">
-                    <div class="brand-text">QuantClaw绠＄悊绔?/div>
-                    <div class="brand-sub">璁惧绠＄悊骞冲彴</div>
+                    <div class="brand-text">QuantClaw管理端</div>
+                    <div class="brand-sub">设备管理平台</div>
                 </div>
             </div>
             <nav class="nav-list">
-                <div class="nav-item active" data-page="users" data-title="鐢ㄦ埛绠＄悊">
+                <div class="nav-item active" data-page="users" data-title="用户管理">
                     <span class="nav-icon">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="20" height="20">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
                         </svg>
                     </span>
-                    <span>鐢ㄦ埛绠＄悊</span>
+                    <span>用户管理</span>
                 </div>
-                <div class="nav-item" data-page="devices" data-title="璁惧鐗堟湰绠＄悊">
+                <div class="nav-item" data-page="devices" data-title="设备版本管理">
                     <span class="nav-icon">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="20" height="20">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 3v1.5M12 3v1.5m3.75-1.5V3M8.25 21v-1.5M12 21v-1.5m3.75 1.5V21M3 8.25h1.5M3 12h1.5M3 16.5h1.5M21 8.25h-1.5M21 12h-1.5M21 16.5h-1.5M5.25 3.75h13.5A1.5 1.5 0 0120.25 5.25v13.5a1.5 1.5 0 01-1.5 1.5H5.25a1.5 1.5 0 01-1.5-1.5V5.25a1.5 1.5 0 011.5-1.5z" />
                         </svg>
                     </span>
-                    <span>璁惧鐗堟湰绠＄悊</span>
+                    <span>设备版本管理</span>
                 </div>
-                <div class="nav-item" data-page="dashboard" data-title="鐢ㄦ埛浠〃鐩?>
+                <div class="nav-item" data-page="dashboard" data-title="用户仪表盘">
                     <span class="nav-icon">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="20" height="20">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
                         </svg>
                     </span>
-                    <span>鐢ㄦ埛浠〃鐩?/span>
+                    <span>用户仪表盘</span>
                 </div>
-                <div class="nav-item" data-page="experts" data-title="涓撳绯荤粺">
+                <div class="nav-item" data-page="experts" data-title="专家系统">
                     <span class="nav-icon">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="20" height="20">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456zM16.894 20.567L16.5 21.75l-.394-1.183a2.25 2.25 0 00-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 001.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 001.423 1.423l1.183.394-1.183.394a2.25 2.25 0 00-1.423 1.423z" />
                         </svg>
                     </span>
-                    <span>涓撳绯荤粺</span>
+                    <span>专家系统</span>
                 </div>
             </nav>
             <div class="sidebar-footer">v1.0.0</div>
         </aside>
 
-        <!-- 鍙充晶涓诲唴瀹瑰尯 -->
+        <!-- 右侧主内容区 -->
         <div class="main-content">
-            <!-- 椤堕儴淇℃伅鏍?-->
+            <!-- 顶部信息栏 -->
             <header class="top-bar">
                 <div class="top-bar-left">
-                    <button class="hamburger-btn" id="hamburger-btn" aria-label="鑿滃崟">
+                    <button class="hamburger-btn" id="hamburger-btn" aria-label="菜单">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="24" height="24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
                         </svg>
                     </button>
-                    <h1 class="top-bar-title" id="page-title">鐢ㄦ埛绠＄悊</h1>
+                    <h1 class="top-bar-title" id="page-title">用户管理</h1>
                 </div>
                 <div class="top-bar-right">
                     <div class="top-bar-admin" id="admin-info">
@@ -265,23 +266,23 @@
                         <div class="top-bar-admin-info">
                             <span class="top-bar-admin-name" id="admin-name">admin</span>
                         </div>
-                        <span class="tag tag-super" id="admin-role-tag">瓒呯骇绠＄悊鍛?/span>
+                        <span class="tag tag-super" id="admin-role-tag">超级管理员</span>
                     </div>
                     <button class="btn-logout" id="btn-logout">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="16" height="16">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
                         </svg>
-                        鐧诲嚭
+                        登出
                     </button>
                 </div>
             </header>
 
-            <!-- 鍐呭闈㈡澘鍖哄煙 -->
+            <!-- 内容面板区域 -->
             <div class="content-area">
                 <div class="content-area-inner">
 
                     <!-- ============================================
-                         鐢ㄦ埛绠＄悊闈㈡澘
+                         用户管理面板
                          ============================================ -->
                     <div class="content-panel active" id="panel-users">
                         <div class="user-management-toolbar">
@@ -291,21 +292,21 @@
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
                                     </svg>
                                 </span>
-                                <input type="text" class="input" id="user-search-input" placeholder="鎼滅储鐢ㄦ埛鍚嶆垨鎵嬫満鍙?..">
-                                <button class="search-clear" id="user-search-clear" aria-label="娓呯┖鎼滅储">
+                                <input type="text" class="input" id="user-search-input" placeholder="搜索用户名或手机号...">
+                                <button class="search-clear" id="user-search-clear" aria-label="清空搜索">
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="16" height="16">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
                                     </svg>
                                 </button>
                             </div>
                             <select class="role-filter" id="role-filter">
-                                <option value="">鍏ㄩ儴瑙掕壊</option>
-                                <option value="role_usr_8f7d">鏅€氱敤鎴?/option>
-                                <option value="role_adm_3k9p">绠＄悊鍛?/option>
+                                <option value="">全部角色</option>
+                                <option value="role_usr_8f7d">普通用户</option>
+                                <option value="role_adm_3k9p">管理员</option>
                             </select>
                         </div>
 
-                        <!-- 鐢ㄦ埛鍒楄〃楠ㄦ灦灞?-->
+                        <!-- 用户列表骨架屏 -->
                         <div class="content-card" id="user-list-skeleton">
                             <div class="card-body">
                                 <div class="skeleton skeleton-row" style="width:80%"></div>
@@ -316,43 +317,43 @@
                             </div>
                         </div>
 
-                        <!-- 鐢ㄦ埛鍒楄〃 -->
+                        <!-- 用户列表 -->
                         <div class="content-card" id="user-list-container" style="display:none;">
                             <div class="user-list" id="user-list"></div>
                             <div class="pagination" id="user-pagination"></div>
                         </div>
 
-                        <!-- 绌虹姸鎬?-->
+                        <!-- 空状态 -->
                         <div class="content-card text-center" id="user-empty-state" style="display:none;">
                             <div class="card-body empty-state">
-                                <p class="empty-state-text">鏆傛棤鐢ㄦ埛鏁版嵁</p>
+                                <p class="empty-state-text">暂无用户数据</p>
                             </div>
                         </div>
 
-                        <!-- 鍔犺浇澶辫触鐘舵€?-->
+                        <!-- 加载失败状态 -->
                         <div class="content-card text-center" id="user-error-state" style="display:none;">
                             <div class="card-body error-state">
-                                <p class="error-state-text">鏁版嵁鍔犺浇澶辫触</p>
-                                <button class="btn btn-primary btn-sm" onclick="UserManagement.loadUsers()">閲嶆柊鍔犺浇</button>
+                                <p class="error-state-text">数据加载失败</p>
+                                <button class="btn btn-primary btn-sm" onclick="UserManagement.loadUsers()">重新加载</button>
                             </div>
                         </div>
                     </div>
 
                     <!-- ============================================
-                         璁惧鐗堟湰绠＄悊闈㈡澘
+                         设备版本管理面板
                          ============================================ -->
                     <div class="content-panel" id="panel-devices">
                         <div class="version-header">
-                            <h2 class="page-title">璁惧鐗堟湰绠＄悊</h2>
+                            <h2 class="page-title">设备版本管理</h2>
                             <button class="btn-add-version" id="btn-add-version">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="16" height="16">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
                                 </svg>
-                                娣诲姞鐗堟湰
+                                添加版本
                             </button>
                         </div>
 
-                        <!-- 鐗堟湰鍒楄〃楠ㄦ灦灞?-->
+                        <!-- 版本列表骨架屏 -->
                         <div class="content-card" id="version-list-skeleton">
                             <div class="card-body">
                                 <div class="skeleton skeleton-row" style="width:90%"></div>
@@ -361,15 +362,15 @@
                             </div>
                         </div>
 
-                        <!-- 鐗堟湰鍒楄〃 -->
+                        <!-- 版本列表 -->
                         <div class="content-card" id="version-list-container" style="display:none;">
                             <table class="version-table">
                                 <thead>
                                     <tr>
-                                        <th style="width:15%;">鐗堟湰鍙?/th>
-                                        <th style="width:35%;">鐗堟湰閾炬帴</th>
-                                        <th style="width:35%;">鐗堟湰鎻忚堪</th>
-                                        <th style="width:15%;text-align:right;">鎿嶄綔</th>
+                                        <th style="width:15%;">版本号</th>
+                                        <th style="width:35%;">版本链接</th>
+                                        <th style="width:35%;">版本描述</th>
+                                        <th style="width:15%;text-align:right;">操作</th>
                                     </tr>
                                 </thead>
                                 <tbody id="version-list-body">
@@ -377,35 +378,36 @@
                             </table>
                         </div>
 
-                        <!-- 鐗堟湰绌虹姸鎬?-->
+                        <!-- 版本空状态 -->
                         <div class="content-card text-center" id="version-empty-state" style="display:none;">
                             <div class="card-body empty-state">
-                                <p class="empty-state-text">鏆傛棤鐗堟湰鏁版嵁</p>
+                                <p class="empty-state-text">暂无版本数据</p>
                             </div>
                         </div>
 
-                        <!-- 鐗堟湰鍔犺浇澶辫触鐘舵€?-->
+                        <!-- 版本加载失败状态 -->
                         <div class="content-card text-center" id="version-error-state" style="display:none;">
                             <div class="card-body error-state">
-                                <p class="error-state-text">鏁版嵁鍔犺浇澶辫触</p>
-                                <button class="btn btn-primary btn-sm" onclick="DeviceVersion.loadVersions()">閲嶆柊鍔犺浇</button>
+                                <p class="error-state-text">数据加载失败</p>
+                                <button class="btn btn-primary btn-sm" onclick="DeviceVersion.loadVersions()">重新加载</button>
                             </div>
                         </div>
                     </div>
                     <!-- ============================================
-                    鐢ㄦ埛浠〃鐩橀潰鏉?                    ============================================ -->
+                    用户仪表盘面板
+                    ============================================ -->
                     <div class="content-panel" id="panel-dashboard">
                         <div class="page-header">
-                            <h2 class="page-title">鐢ㄦ埛浠〃鐩?/h2>
+                            <h2 class="page-title">用户仪表盘</h2>
                             <div class="dashboard-controls">
                                 <select class="period-select" id="period-select">
-                                    <option value="week">杩?澶?/option>
-                                    <option value="month" selected>杩?0澶?/option>
-                                    <option value="year">杩?2涓湀</option>
+                                    <option value="week">近7天</option>
+                                    <option value="month" selected>近30天</option>
+                                    <option value="year">近12个月</option>
                                 </select>
                             </div>
                         </div>
-                        <!-- 浠〃鐩橀鏋跺睆 -->
+                        <!-- 仪表盘骨架屏 -->
                         <div id="dashboard-skeleton">
                             <div class="kpi-grid">
                                 <div class="skeleton skeleton-card"></div>
@@ -425,13 +427,13 @@
                             <div class="skeleton" style="height:120px;border-radius:var(--radius-xl);margin-bottom:var(--spacing-lg);"></div>
                         </div>
 
-                        <!-- 浠〃鐩樺唴瀹?-->
+                        <!-- 仪表盘内容 -->
                         <div id="dashboard-content" style="display:none;">
-                            <!-- KPI 鍗＄墖 -->
+                            <!-- KPI 卡片 -->
                             <div class="kpi-grid" id="kpi-grid">
                                 <div class="kpi-card">
                                     <div class="kpi-card-header">
-                                        <div class="kpi-label">鐢ㄦ埛鎬绘暟</div>
+                                        <div class="kpi-label">用户总数</div>
                                         <div class="kpi-icon">
                                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="18" height="18">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
@@ -439,11 +441,11 @@
                                         </div>
                                     </div>
                                     <div class="kpi-value" id="kpi-total-users">--</div>
-                                    <div class="kpi-trend kpi-trend-up" id="kpi-users-trend">鈫?-- 杈冧笂鍛?/div>
+                                    <div class="kpi-trend kpi-trend-up" id="kpi-users-trend">↑ -- 较上周</div>
                                 </div>
                                 <div class="kpi-card">
                                     <div class="kpi-card-header">
-                                        <div class="kpi-label">璁惧鎬绘暟</div>
+                                        <div class="kpi-label">设备总数</div>
                                         <div class="kpi-icon">
                                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="18" height="18">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 3v1.5M12 3v1.5m3.75-1.5V3M8.25 21v-1.5M12 21v-1.5m3.75 1.5V21M3 8.25h1.5M3 12h1.5M3 16.5h1.5M21 8.25h-1.5M21 12h-1.5M21 16.5h-1.5M5.25 3.75h13.5A1.5 1.5 0 0120.25 5.25v13.5a1.5 1.5 0 01-1.5 1.5H5.25a1.5 1.5 0 01-1.5-1.5V5.25a1.5 1.5 0 011.5-1.5z" />
@@ -451,11 +453,11 @@
                                         </div>
                                     </div>
                                     <div class="kpi-value" id="kpi-total-devices">--</div>
-                                    <div class="kpi-trend kpi-trend-up" id="kpi-devices-trend">鈫?-- 杈冩槰鏃?/div>
+                                    <div class="kpi-trend kpi-trend-up" id="kpi-devices-trend">↑ -- 较昨日</div>
                                 </div>
                                 <div class="kpi-card">
                                     <div class="kpi-card-header">
-                                        <div class="kpi-label">鍦ㄧ嚎璁惧</div>
+                                        <div class="kpi-label">在线设备</div>
                                         <div class="kpi-icon">
                                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="18" height="18">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0112 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 013 12c0-1.605.42-3.113 1.157-4.418" />
@@ -463,11 +465,11 @@
                                         </div>
                                     </div>
                                     <div class="kpi-value" id="kpi-online-devices">--</div>
-                                    <div class="kpi-trend kpi-trend-neutral" id="kpi-online-trend">-- 鍗犳瘮</div>
+                                    <div class="kpi-trend kpi-trend-neutral" id="kpi-online-trend">-- 占比</div>
                                 </div>
                                 <div class="kpi-card">
                                     <div class="kpi-card-header">
-                                        <div class="kpi-label">浠婃棩娲昏穬</div>
+                                        <div class="kpi-label">今日活跃</div>
                                         <div class="kpi-icon">
                                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="18" height="18">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3v11.25A2.25 2.25 0 006 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0118 16.5h-2.25m-7.5 0h7.5m-7.5 0l-1 3m8.5-3l1 3m0 0l.5 1.5m-.5-1.5h-9.5m0 0l-.5 1.5m.75-9l3-3 2.148 2.148A12.061 12.061 0 0116.5 7.605" />
@@ -475,62 +477,62 @@
                                         </div>
                                     </div>
                                     <div class="kpi-value" id="kpi-active-users">--</div>
-                                    <div class="kpi-trend kpi-trend-neutral" id="kpi-active-trend">-- 鐢ㄦ埛鏁?/div>
+                                    <div class="kpi-trend kpi-trend-neutral" id="kpi-active-trend">-- 用户数</div>
                                 </div>
                             </div>
 
-                            <!-- 鍥捐〃缃戞牸 -->
+                            <!-- 图表网格 -->
                             <div class="chart-grid">
-                                <!-- 璁惧鐘舵€佸垎甯?- 鐜舰鍥?-->
+                                <!-- 设备状态分布 - 环形图 -->
                                 <div class="chart-card">
-                                    <div class="chart-card-title">璁惧鐘舵€佸垎甯?/div>
+                                    <div class="chart-card-title">设备状态分布</div>
                                     <div class="chart-container chart-container-sm" id="device-status-chart">
                                         <canvas id="deviceStatusChart"></canvas>
                                     </div>
                                 </div>
 
-                                <!-- 璁惧鍨嬪彿鍒嗗竷 - 妯悜鏌辩姸鍥?-->
+                                <!-- 设备型号分布 - 横向柱状图 -->
                                 <div class="chart-card">
-                                    <div class="chart-card-title">璁惧鍚嶇О鍒嗗竷锛圱OP 10锛?/div>
+                                    <div class="chart-card-title">设备名称分布（TOP 10）</div>
                                     <div class="chart-container chart-container-sm" id="device-model-chart">
                                         <canvas id="deviceModelChart"></canvas>
                                     </div>
                                 </div>
 
-                                <!-- 璁惧娉ㄥ唽瓒嬪娍 - 鎶樼嚎鍥?-->
+                                <!-- 设备注册趋势 - 折线图 -->
                                 <div class="chart-card chart-card-full">
-                                    <div class="chart-card-title">璁惧娉ㄥ唽瓒嬪娍</div>
+                                    <div class="chart-card-title">设备注册趋势</div>
                                     <div class="chart-container chart-container-full" id="device-trends-chart">
                                         <canvas id="deviceTrendsChart"></canvas>
                                     </div>
                                 </div>
 
-                                <!-- 鐢ㄦ埛璁惧鏁伴噺鍒嗗竷 - 鏌辩姸鍥?-->
+                                <!-- 用户设备数量分布 - 柱状图 -->
                                 <div class="chart-card">
-                                    <div class="chart-card-title">鐢ㄦ埛璁惧鏁伴噺鍒嗗竷</div>
+                                    <div class="chart-card-title">用户设备数量分布</div>
                                     <div class="chart-container chart-container-sm" id="user-device-chart">
                                         <canvas id="userDeviceChart"></canvas>
                                     </div>
                                 </div>
 
-                                <!-- 鍏抽敭鎸囨爣 -->
+                                <!-- 关键指标 -->
                                 <div class="chart-card">
-                                    <div class="chart-card-title">鍏抽敭鎸囨爣</div>
+                                    <div class="chart-card-title">关键指标</div>
                                     <div class="key-metrics" id="key-metrics">
                                         <div class="key-metric-item">
-                                            <span class="key-metric-label">浜哄潎璁惧鏁?/span>
+                                            <span class="key-metric-label">人均设备数</span>
                                             <span class="key-metric-value" id="metric-device-per-user">--</span>
                                         </div>
                                         <div class="key-metric-item">
-                                            <span class="key-metric-label">鏈€澶氳澶囩敤鎴?/span>
+                                            <span class="key-metric-label">最多设备用户</span>
                                             <span class="key-metric-value" id="metric-top-user">--</span>
                                         </div>
                                         <div class="key-metric-item">
-                                            <span class="key-metric-label">Quant璁惧鍗犳瘮</span>
+                                            <span class="key-metric-label">Quant设备占比</span>
                                             <span class="key-metric-value" id="metric-quant-ratio">--</span>
                                         </div>
                                         <div class="key-metric-item">
-                                            <span class="key-metric-label">鍦ㄧ嚎鐜?/span>
+                                            <span class="key-metric-label">在线率</span>
                                             <span class="key-metric-value" id="metric-online-rate">--</span>
                                         </div>
                                     </div>
@@ -538,24 +540,24 @@
                             </div>
                         </div>
 
-                        <!-- 浠〃鐩樼┖鐘舵€?-->
+                        <!-- 仪表盘空状态 -->
                         <div class="content-card text-center" id="dashboard-empty-state" style="display:none;">
                             <div class="card-body empty-state">
-                                <p class="empty-state-text">鏆傛棤鏁版嵁</p>
+                                <p class="empty-state-text">暂无数据</p>
                             </div>
                         </div>
 
-                        <!-- 浠〃鐩樺姞杞藉け璐ョ姸鎬?-->
+                        <!-- 仪表盘加载失败状态 -->
                         <div class="content-card text-center" id="dashboard-error-state" style="display:none;">
                             <div class="card-body error-state">
-                                <p class="error-state-text">鏁版嵁鍔犺浇澶辫触</p>
-                                <button class="btn btn-primary btn-sm" onclick="Dashboard.loadAll()">閲嶆柊鍔犺浇</button>
+                                <p class="error-state-text">数据加载失败</p>
+                                <button class="btn btn-primary btn-sm" onclick="Dashboard.loadAll()">重新加载</button>
                             </div>
                         </div>
                     </div>
 
                     <!-- ============================================
-                         涓撳绯荤粺闈㈡澘
+                         专家系统面板
                          ============================================ -->
                     <div class="content-panel" id="panel-experts">
                         <div class="expert-toolbar">
@@ -564,35 +566,35 @@
                                     <span class="expert-search-icon">
                                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="16" height="16"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
                                     </span>
-                                    <input type="text" class="expert-search-input" id="expert-search-input" placeholder="鎼滅储 slug 鎴栧悕绉?..">
-                                    <button class="search-clear" id="expert-search-clear" aria-label="娓呯┖鎼滅储" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;color:#94A3B8;cursor:pointer;display:none;">
+                                    <input type="text" class="expert-search-input" id="expert-search-input" placeholder="搜索 slug 或名称...">
+                                    <button class="search-clear" id="expert-search-clear" aria-label="清空搜索" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;color:#94A3B8;cursor:pointer;display:none;">
                                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="16" height="16"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                                     </button>
                                 </div>
-                                <select class="expert-filter-select" id="expert-kind-filter" title="绫诲瀷">
-                                    <option value="">鍏ㄩ儴绫诲瀷</option>
-                                    <option value="expert">鍗曚笓瀹?/option>
-                                    <option value="team">涓撳鍥?/option>
+                                <select class="expert-filter-select" id="expert-kind-filter" title="类型">
+                                    <option value="">全部类型</option>
+                                    <option value="expert">单专家</option>
+                                    <option value="team">专家团</option>
                                 </select>
-                                <select class="expert-filter-select" id="expert-status-filter" title="鐘舵€?>
-                                    <option value="">鍏ㄩ儴鐘舵€?/option>
-                                    <option value="draft">鑽夌</option>
-                                    <option value="published">宸插彂甯?/option>
-                                    <option value="archived">宸插綊妗?/option>
+                                <select class="expert-filter-select" id="expert-status-filter" title="状态">
+                                    <option value="">全部状态</option>
+                                    <option value="draft">草稿</option>
+                                    <option value="published">已发布</option>
+                                    <option value="archived">已归档</option>
                                 </select>
-                                <select class="expert-filter-select" id="expert-category-filter" title="鍒嗙被">
-                                    <option value="">鍏ㄩ儴鍒嗙被</option>
+                                <select class="expert-filter-select" id="expert-category-filter" title="分类">
+                                    <option value="">全部分类</option>
                                 </select>
-                                <button class="action-chip icon-only" id="expert-reload-btn" title="鍒锋柊">
+                                <button class="action-chip icon-only" id="expert-reload-btn" title="刷新">
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="14" height="14"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
                                 </button>
                             </div>
                             <div class="expert-toolbar-right">
-                                <button class="btn-primary btn-create-expert" id="btn-design-wizard" title="鍒涘缓涓撳骞朵笂浼犲彂甯?>
+                                <button class="btn-primary btn-create-expert" id="btn-design-wizard" title="创建专家并上传发布">
                                     <span class="btn-create-expert-icon">
                                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" width="14" height="14"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
                                     </span>
-                                    <span class="btn-create-expert-label">鍒涘缓涓撳</span>
+                                    <span class="btn-create-expert-label">创建专家</span>
                                 </button>
                             </div>
                         </div>
@@ -613,18 +615,19 @@
                                 <div style="margin-bottom:12px;color:#94A3B8;">
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1" stroke="currentColor" width="56" height="56"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456zM16.894 20.567L16.5 21.75l-.394-1.183a2.25 2.25 0 00-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 001.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 001.423 1.423l1.183.394-1.183.394a2.25 2.25 0 00-1.423 1.423z"/></svg>
                                 </div>
-                                <p class="empty-state-text" style="font-size:15px;color:#475569;margin-bottom:4px;">杩樻病鏈変笓瀹舵暟鎹?/p>
-                                <p class="empty-state-hint" style="font-size:13px;color:#94A3B8;margin-bottom:20px;">鐐瑰嚮涓嬫柟鎸夐挳锛屾寜 4 姝ュ悜瀵煎垱寤轰竴涓笓瀹?/p>
+                                <p class="empty-state-text" style="font-size:15px;color:#475569;margin-bottom:4px;">还没有专家数据</p>
+                                <p class="empty-state-hint" style="font-size:13px;color:#94A3B8;margin-bottom:20px;">点击下方按钮，按 4 步向导创建一个专家</p>
                                 <button class="btn btn-primary" onclick="ExpertManagement.openDesignWizard()">
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" width="16" height="16" style="vertical-align:middle;margin-right:4px;"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
-                                    鍒涘缓绗竴涓笓瀹?                                </button>
+                                    创建第一个专家
+                                </button>
                             </div>
                         </div>
 
                         <div class="content-card text-center" id="expert-error-state" style="display:none;">
                             <div class="card-body error-state">
-                                <p class="error-state-text">鏁版嵁鍔犺浇澶辫触</p>
-                                <button class="btn btn-primary btn-sm" onclick="ExpertManagement.loadExperts()">閲嶆柊鍔犺浇</button>
+                                <p class="error-state-text">数据加载失败</p>
+                                <button class="btn btn-primary btn-sm" onclick="ExpertManagement.loadExperts()">重新加载</button>
                             </div>
                         </div>
                     </div>
@@ -635,13 +638,13 @@
     </div>
 
     <!-- ============================================
-         娣诲姞鐗堟湰妯℃€佹
+         添加版本模态框
          ============================================ -->
     <div class="modal-overlay" id="add-version-modal">
         <div class="modal">
             <div class="modal-header">
-                <div class="modal-title">娣诲姞璁惧鐗堟湰</div>
-                <button class="modal-close-btn" id="modal-version-close" aria-label="鍏抽棴">
+                <div class="modal-title">添加设备版本</div>
+                <button class="modal-close-btn" id="modal-version-close" aria-label="关闭">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="20" height="20">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
                     </svg>
@@ -649,235 +652,69 @@
             </div>
             <div class="modal-body">
                 <div class="modal-form-group">
-                    <label class="modal-form-label" for="version-number-input">鐗堟湰鍙?/label>
+                    <label class="modal-form-label" for="version-number-input">版本号</label>
                     <div class="version-input-wrapper">
                         <span class="version-prefix">V</span>
                         <input type="text" class="input" id="version-number-input" placeholder="1.0.0" style="padding-left:28px;">
                     </div>
-                    <div class="modal-form-hint">璇疯緭鍏ョ増鏈彿锛屾牸寮忓 1.0.0</div>
-                    <div class="modal-form-error" id="version-number-error">璇疯緭鍏ユ纭殑鐗堟湰鍙锋牸寮忥紝濡?1.0.0</div>
+                    <div class="modal-form-hint">请输入版本号，格式如 1.0.0</div>
+                    <div class="modal-form-error" id="version-number-error">请输入正确的版本号格式，如 1.0.0</div>
                 </div>
                 <div class="modal-form-group">
-                    <label class="modal-form-label" for="version-url-input">鐗堟湰閾炬帴</label>
+                    <label class="modal-form-label" for="version-url-input">版本链接</label>
                     <input type="text" class="input" id="version-url-input" placeholder="https://releases.example.com/firmware/v1.0.0.bin">
-                    <div class="modal-form-error" id="version-url-error">璇疯緭鍏ユ湁鏁堢殑鐗堟湰閾炬帴</div>
+                    <div class="modal-form-error" id="version-url-error">请输入有效的版本链接</div>
                 </div>
                 <div class="modal-form-group">
-                    <label class="modal-form-label" for="version-desc-input">鐗堟湰鎻忚堪</label>
-                    <textarea class="input" id="version-desc-input" placeholder="璇疯緭鍏ョ増鏈洿鏂板唴瀹广€佸姛鑳藉彉鏇村強閲嶈璇存槑..." style="height:100px;resize:vertical;"></textarea>
+                    <label class="modal-form-label" for="version-desc-input">版本描述</label>
+                    <textarea class="input" id="version-desc-input" placeholder="请输入版本更新内容、功能变更及重要说明..." style="height:100px;resize:vertical;"></textarea>
                 </div>
             </div>
             <div class="modal-footer">
-                <button class="btn btn-secondary" id="modal-version-cancel">鍙栨秷</button>
-                <button class="btn btn-primary" id="modal-version-confirm">纭畾</button>
+                <button class="btn btn-secondary" id="modal-version-cancel">取消</button>
+                <button class="btn btn-primary" id="modal-version-confirm">确定</button>
             </div>
         </div>
     </div>
 
     <!-- ============================================
-         璁惧 CRUD 琛ㄥ崟妯℃€佹
+         确认对话框
          ============================================ -->
-    <div class="modal-overlay" id="device-form-modal">
-        <div class="modal modal-device-form" style="width:640px;">
-            <div class="modal-header">
-                <div class="modal-title-wrap">
-                    <div class="modal-icon">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.6" stroke="currentColor" width="22" height="22"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17.25v1.007a3 3 0 01-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0115 18.257V17.25m6-12V15a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 15V5.25m18 0A2.25 2.25 0 0018.75 3H5.25A2.25 2.25 0 003 5.25m18 0V12a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 12V5.25"/></svg>
-                    </div>
-                    <div class="modal-title" id="device-form-title">璁惧</div>
-                </div>
-                <button class="modal-close-btn" id="device-form-close" aria-label="鍏抽棴">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="20" height="20"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
-                </button>
-            </div>
-            <div class="modal-body">
-                <input type="hidden" id="df-user-id" value="">
-                <input type="hidden" id="df-device-id" value="">
-
-                <!-- 鍒嗙粍 1锛氬熀纭€淇℃伅 -->
-                <div class="form-section">
-                    <div class="form-section-title">
-                        <span class="form-section-dot"></span>
-                        鍩虹淇℃伅
-                    </div>
-                    <div class="form-grid">
-                        <div class="modal-form-group">
-                            <label class="modal-form-label" for="df-device-name">
-                                <span>璁惧鍚嶇О</span>
-                                <span class="form-label-hint">鍙€?/span>
-                            </label>
-                            <input type="text" class="input" id="df-device-name" placeholder="濡傦細瀹㈠巺鐩掑瓙" maxlength="100">
-                        </div>
-                        <div class="modal-form-group">
-                            <label class="modal-form-label" for="df-mac">
-                                <span>MAC 鍦板潃</span>
-                                <span class="form-label-required">蹇呭～</span>
-                            </label>
-                            <input type="text" class="input input-mono" id="df-mac" placeholder="aa:bb:cc:dd:ee:ff" maxlength="17" autocomplete="off" spellcheck="false">
-                            <div class="form-help">鏀寔鏍煎紡锛歛a:bb:cc:dd:ee:ff 鎴?aa-bb-cc-dd-ee-ff</div>
-                        </div>
-                        <div class="modal-form-group">
-                            <label class="modal-form-label" for="df-hostname">
-                                <span>涓绘満鍚?/span>
-                                <span class="form-label-hint">鍙€?/span>
-                            </label>
-                            <input type="text" class="input" id="df-hostname" placeholder="璁惧涓绘満鍚? maxlength="128">
-                        </div>
-                        <div class="modal-form-group">
-                            <label class="modal-form-label" for="df-status">
-                                <span>璁惧鐘舵€?/span>
-                            </label>
-                            <select class="input" id="df-status">
-                                <option value="registered">馃煝 宸叉敞鍐?/option>
-                                <option value="online">鉁?鍦ㄧ嚎</option>
-                                <option value="offline">鈿?绂荤嚎</option>
-                                <option value="unknown">鉂?鏈煡</option>
-                            </select>
-                        </div>
-                        <div class="modal-form-group">
-                            <label class="modal-form-label" for="df-model">
-                                <span>璁惧鍨嬪彿</span>
-                                <span class="form-label-hint">鍙€?/span>
-                            </label>
-                            <input type="text" class="input" id="df-model" placeholder="濡傦細Raspberry Pi 4B" maxlength="128">
-                        </div>
-                        <div class="modal-form-group">
-                            <label class="modal-form-label" for="df-firmware">
-                                <span>鍥轰欢鐗堟湰</span>
-                                <span class="form-label-hint">鍙€?/span>
-                            </label>
-                            <input type="text" class="input" id="df-firmware" placeholder="濡傦細v1.2.3" maxlength="64">
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 鍒嗙粍 2锛氱綉缁滈厤缃?-->
-                <div class="form-section">
-                    <div class="form-section-title">
-                        <span class="form-section-dot"></span>
-                        缃戠粶閰嶇疆
-                    </div>
-                    <div class="form-grid">
-                        <div class="modal-form-group">
-                            <label class="modal-form-label" for="df-ip">
-                                <span>IP 鍦板潃</span>
-                                <span class="form-label-hint">鍙€?/span>
-                            </label>
-                            <input type="text" class="input input-mono" id="df-ip" placeholder="濡傦細192.168.1.10" maxlength="64">
-                        </div>
-                        <div class="modal-form-group">
-                            <label class="modal-form-label" for="df-ssid">
-                                <span>Wi-Fi SSID</span>
-                                <span class="form-label-hint">鍙€?/span>
-                            </label>
-                            <input type="text" class="input" id="df-ssid" placeholder="杩炴帴鐨?Wi-Fi 鍚嶇О" maxlength="128">
-                        </div>
-                        <div class="modal-form-group">
-                            <label class="modal-form-label" for="df-http-port">
-                                <span>HTTP 绔彛</span>
-                            </label>
-                            <input type="number" class="input input-mono" id="df-http-port" min="1" max="65535" value="80">
-                            <div class="form-help">鑼冨洿 1 - 65535</div>
-                        </div>
-                        <div class="modal-form-group">
-                            <label class="modal-form-label" for="df-ttyd-port">
-                                <span>ttyd 绔彛</span>
-                            </label>
-                            <input type="number" class="input input-mono" id="df-ttyd-port" min="1" max="65535" value="7681">
-                            <div class="form-help">浠呭湪鍚敤 ttyd 鏃剁敓鏁?/div>
-                        </div>
-                        <div class="modal-form-group">
-                            <label class="modal-form-label" for="df-heartbeat">
-                                <span>蹇冭烦闂撮殧</span>
-                                <span class="form-label-unit">绉?/span>
-                            </label>
-                            <input type="number" class="input" id="df-heartbeat" min="1" max="86400" value="60">
-                            <div class="form-help">鑼冨洿 1 - 86400绉掞紙涓€澶╋級</div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 鍒嗙粍 3锛歈uant 璁剧疆 -->
-                <div class="form-section">
-                    <div class="form-section-title">
-                        <span class="form-section-dot"></span>
-                        Quant 璁剧疆
-                    </div>
-                    <div class="form-toggles">
-                        <label class="form-toggle-card" for="df-is-quant">
-                            <input type="checkbox" id="df-is-quant">
-                            <div class="form-toggle-content">
-                                <div class="form-toggle-title">
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.6" stroke="currentColor" width="16" height="16"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23.693L5 14.5m14.8.8l1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0112 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5"/></svg>
-                                    <span>Quant 璁惧</span>
-                                </div>
-                                <div class="form-toggle-desc">鏍囪涓洪噺鍖栦氦鏄撲笓鐢ㄨ澶?/div>
-                            </div>
-                            <div class="form-toggle-indicator"></div>
-                        </label>
-                        <label class="form-toggle-card" for="df-ttyd-enabled">
-                            <input type="checkbox" id="df-ttyd-enabled">
-                            <div class="form-toggle-content">
-                                <div class="form-toggle-title">
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.6" stroke="currentColor" width="16" height="16"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 7.5l3 2.25-3 2.25m4.5 0h3m-9 8.25h13.5A2.25 2.25 0 0021 18V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 6v12a2.25 2.25 0 002.25 2.25z"/></svg>
-                                    <span>鍚敤 ttyd</span>
-                                </div>
-                                <div class="form-toggle-desc">鍏佽閫氳繃 Web 缁堢璁块棶璁惧</div>
-                            </div>
-                            <div class="form-toggle-indicator"></div>
-                        </label>
-                    </div>
-                </div>
-
-                <div class="modal-form-error" id="device-form-error" style="margin-top:10px;"></div>
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-secondary" id="device-form-cancel">鍙栨秷</button>
-                <button class="btn btn-primary btn-with-icon" id="device-form-confirm">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" width="16" height="16"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
-                    <span>淇濆瓨</span>
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ============================================
-         纭瀵硅瘽妗?         ============================================ -->
     <div class="modal-overlay" id="confirm-modal">
         <div class="modal" style="width:420px;">
             <div class="confirm-dialog">
-                <div class="confirm-dialog-title" id="confirm-title">纭畾瑕佸垹闄ゆ鐗堟湰鍚楋紵</div>
-                <div class="confirm-dialog-message" id="confirm-message">姝ゆ搷浣滀笉鍙挙閿€</div>
+                <div class="confirm-dialog-title" id="confirm-title">确定要删除此版本吗？</div>
+                <div class="confirm-dialog-message" id="confirm-message">此操作不可撤销</div>
                 <div class="confirm-dialog-details" id="confirm-details" style="display:none;"></div>
                 <div class="confirm-dialog-warning" id="confirm-warning" style="display:none;">
-                    <span>鈿?/span>
-                    <span>璇锋敞鎰忥細璇ユ搷浣滃皢绔嬪嵆鐢熸晥</span>
+                    <span>⚠</span>
+                    <span>请注意：该操作将立即生效</span>
                 </div>
                 <div class="confirm-dialog-actions">
-                    <button class="btn btn-secondary" id="confirm-cancel">鍙栨秷</button>
-                    <button class="btn btn-danger" id="confirm-ok">鍒犻櫎</button>
+                    <button class="btn btn-secondary" id="confirm-cancel">取消</button>
+                    <button class="btn btn-danger" id="confirm-ok">删除</button>
                 </div>
             </div>
         </div>
     </div>
 
     <!-- ============================================
-         涓撳绯荤粺 - 璇︽儏鎶藉眽
+         专家系统 - 详情抽屉
          ============================================ -->
     <div class="expert-drawer-overlay" id="expert-drawer-overlay"></div>
     <aside class="expert-drawer" id="expert-drawer" aria-hidden="true">
         <div class="expert-drawer-header" id="expert-drawer-header"></div>
         <div class="expert-drawer-body">
             <div class="expert-drawer-tabs">
-                <button class="expert-drawer-tab active" data-tab="basic">鍩烘湰淇℃伅</button>
-                <button class="expert-drawer-tab" data-tab="versions">鐗堟湰 <span class="badge" id="versions-count-badge">0</span></button>
-                <button class="expert-drawer-tab" data-tab="logs">瀹¤鏃ュ織 <span class="badge" id="logs-count-badge">0</span></button>
+                <button class="expert-drawer-tab active" data-tab="basic">基本信息</button>
+                <button class="expert-drawer-tab" data-tab="versions">版本 <span class="badge" id="versions-count-badge">0</span></button>
+                <button class="expert-drawer-tab" data-tab="logs">审计日志 <span class="badge" id="logs-count-badge">0</span></button>
                 <div style="margin-left:auto;display:flex;gap:6px;align-items:center;padding:6px 0;">
                     <button class="action-chip" id="expert-drawer-add-version">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="12" height="12"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
-                        鏂板缓鐗堟湰
+                        新建版本
                     </button>
-                    <button class="action-chip" id="expert-drawer-edit">缂栬緫涓撳</button>
+                    <button class="action-chip" id="expert-drawer-edit">编辑专家</button>
                 </div>
             </div>
             <div class="expert-tab-panel active" id="expert-drawer-tab-basic"></div>
@@ -887,13 +724,13 @@
     </aside>
 
     <!-- ============================================
-         涓撳绯荤粺 - 涓撳琛ㄥ崟妯℃€佹
+         专家系统 - 专家表单模态框
          ============================================ -->
     <div class="modal-overlay expert-modal" id="expert-modal">
         <div class="modal">
             <div class="modal-header">
-                <div class="modal-title" id="expert-modal-title">鏂板缓涓撳</div>
-                <button class="modal-close-btn" id="expert-modal-close" aria-label="鍏抽棴">
+                <div class="modal-title" id="expert-modal-title">新建专家</div>
+                <button class="modal-close-btn" id="expert-modal-close" aria-label="关闭">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="20" height="20"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
@@ -904,97 +741,98 @@
                         <div class="modal-form-group">
                             <label class="modal-form-label" for="expert-form-slug">Slug <span class="required">*</span></label>
                             <input type="text" class="input" name="slug" id="expert-form-slug" placeholder="fullstack-architect" required>
-                            <div class="modal-form-hint">灏忓啓瀛楁瘝/鏁板瓧寮€澶达紝浠呭惈 a-z銆?-9銆乢銆?</div>
+                            <div class="modal-form-hint">小写字母/数字开头，仅含 a-z、0-9、_、-</div>
                         </div>
                         <div class="modal-form-group">
-                            <label class="modal-form-label" for="expert-form-name">鍚嶇О <span class="required">*</span></label>
-                            <input type="text" class="input" name="name" id="expert-form-name" placeholder="鍏ㄦ爤鏋舵瀯涓撳" required>
+                            <label class="modal-form-label" for="expert-form-name">名称 <span class="required">*</span></label>
+                            <input type="text" class="input" name="name" id="expert-form-name" placeholder="全栈架构专家" required>
                         </div>
                     </div>
                     <div class="modal-form-row">
                         <div class="modal-form-group">
-                            <label class="modal-form-label" for="expert-form-kind">绫诲瀷 <span class="required">*</span></label>
+                            <label class="modal-form-label" for="expert-form-kind">类型 <span class="required">*</span></label>
                             <select class="input" name="kind" id="expert-form-kind">
-                                <option value="expert">鍗曚笓瀹?/option>
-                                <option value="team">涓撳鍥?/option>
+                                <option value="expert">单专家</option>
+                                <option value="team">专家团</option>
                             </select>
                         </div>
                         <div class="modal-form-group">
-                            <label class="modal-form-label" for="expert-form-category">鍒嗙被 <span class="required">*</span></label>
+                            <label class="modal-form-label" for="expert-form-category">分类 <span class="required">*</span></label>
                             <select class="input" name="category" id="expert-form-category" required></select>
                         </div>
                     </div>
                     <div class="modal-form-row">
                         <div class="modal-form-group">
-                            <label class="modal-form-label" for="expert-form-default-launch-target">榛樿鍚姩鐩爣</label>
+                            <label class="modal-form-label" for="expert-form-default-launch-target">默认启动目标</label>
                             <input type="text" class="input" name="default_launch_target" id="expert-form-default-launch-target" value="chat" placeholder="chat / group">
                         </div>
                         <div class="modal-form-group" id="expert-form-is-featured">
-                            <label class="modal-form-label">绮鹃€?/label>
+                            <label class="modal-form-label">精选</label>
                             <label style="display:flex;align-items:center;gap:8px;font-size:var(--font-body);color:var(--color-text-body);padding:8px 0;">
-                                <input type="checkbox" name="is_featured"> 鏍囪涓虹簿閫?                            </label>
+                                <input type="checkbox" name="is_featured"> 标记为精选
+                            </label>
                         </div>
                     </div>
                     <div class="modal-form-group">
-                        <label class="modal-form-label" for="expert-form-summary">鎽樿</label>
-                        <input type="text" class="input" name="summary" id="expert-form-summary" placeholder="涓€鍙ヨ瘽璇存槑" maxlength="255">
+                        <label class="modal-form-label" for="expert-form-summary">摘要</label>
+                        <input type="text" class="input" name="summary" id="expert-form-summary" placeholder="一句话说明" maxlength="255">
                     </div>
                     <div class="modal-form-group">
-                        <label class="modal-form-label" for="expert-form-description">璇︾粏璇存槑</label>
-                        <textarea class="input" name="description" id="expert-form-description" placeholder="Markdown 鏂囨湰锛岃缁嗕粙缁嶈涓撳/涓撳鍥?></textarea>
+                        <label class="modal-form-label" for="expert-form-description">详细说明</label>
+                        <textarea class="input" name="description" id="expert-form-description" placeholder="Markdown 文本，详细介绍该专家/专家团"></textarea>
                     </div>
 
                     <div class="modal-form-section-divider">
-                        <span>鎻愮ず璇嶄笌璧勬簮</span>
-                        <span class="modal-form-section-hint">鏀瑰姩杩欎簺瀛楁浼氬彂甯冧竴涓柊鐗堟湰锛?.0.x锛?/span>
+                        <span>提示词与资源</span>
+                        <span class="modal-form-section-hint">改动这些字段会发布一个新版本（1.0.x）</span>
                     </div>
 
                     <div class="modal-form-group">
-                        <label class="modal-form-label" for="expert-form-system-prompt">绯荤粺鎻愮ず璇嶏紙system prompt锛?/label>
-                        <textarea class="input" name="system_prompt" id="expert-form-system-prompt" rows="6" placeholder="鍛婅瘔杩欎釜涓撳瀹冩槸璋併€佽兘鍋氫粈涔堛€佽璇濋鏍兼槸浠€涔?></textarea>
-                        <div class="modal-form-hint">杩欐鍐呭浼氳嚜鍔ㄦ垚涓轰笓瀹跺寘鍐呯殑 <code>prompts/system.md</code>銆傜暀绌哄垯涓嶈Е鍙戞柊鐗堟湰銆?/div>
+                        <label class="modal-form-label" for="expert-form-system-prompt">系统提示词（system prompt）</label>
+                        <textarea class="input" name="system_prompt" id="expert-form-system-prompt" rows="6" placeholder="告诉这个专家它是谁、能做什么、说话风格是什么"></textarea>
+                        <div class="modal-form-hint">这段内容会自动成为专家包内的 <code>prompts/system.md</code>。留空则不触发新版本。</div>
                     </div>
 
                     <div class="modal-form-row">
                         <div class="modal-form-group">
-                            <label class="modal-form-label">鍥炬爣</label>
+                            <label class="modal-form-label">图标</label>
                             <div class="upload-card upload-card-compact" id="edit-icon-card">
                                 <input type="file" id="edit-icon-file" accept="image/png,image/jpeg,image/webp" style="display:none;">
                                 <div class="upload-card-empty" id="edit-icon-empty">
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="24" height="24" style="opacity:0.5;"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3.75 21h16.5A2.25 2.25 0 0022.5 18.75V5.25A2.25 2.25 0 0020.25 3H3.75A2.25 2.25 0 001.5 5.25v13.5A2.25 2.25 0 003.75 21z"/></svg>
-                                    <div style="font-size:12px;margin-top:4px;">鐐瑰嚮涓婁紶</div>
+                                    <div style="font-size:12px;margin-top:4px;">点击上传</div>
                                 </div>
                                 <div class="upload-card-preview" id="edit-icon-preview" style="display:none;">
                                     <img id="edit-icon-img" alt="icon" style="max-width:60px;max-height:60px;border-radius:6px;">
-                                    <div style="font-size:10.5px;color:var(--color-text-muted);margin-top:2px;" id="edit-icon-name">鈥?/div>
+                                    <div style="font-size:10.5px;color:var(--color-text-muted);margin-top:2px;" id="edit-icon-name">—</div>
                                 </div>
                             </div>
                         </div>
                         <div class="modal-form-group">
-                            <label class="modal-form-label">灏侀潰</label>
+                            <label class="modal-form-label">封面</label>
                             <div class="upload-card upload-card-compact" id="edit-cover-card">
                                 <input type="file" id="edit-cover-file" accept="image/png,image/jpeg,image/webp" style="display:none;">
                                 <div class="upload-card-empty" id="edit-cover-empty">
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="24" height="24" style="opacity:0.5;"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3.75 21h16.5A2.25 2.25 0 0022.5 18.75V5.25A2.25 2.25 0 0020.25 3H3.75A2.25 2.25 0 001.5 5.25v13.5A2.25 2.25 0 003.75 21z"/></svg>
-                                    <div style="font-size:12px;margin-top:4px;">鐐瑰嚮涓婁紶</div>
+                                    <div style="font-size:12px;margin-top:4px;">点击上传</div>
                                 </div>
                                 <div class="upload-card-preview" id="edit-cover-preview" style="display:none;">
                                     <img id="edit-cover-img" alt="cover" style="max-width:100px;max-height:50px;border-radius:4px;object-fit:cover;">
-                                    <div style="font-size:10.5px;color:var(--color-text-muted);margin-top:2px;" id="edit-cover-name">鈥?/div>
+                                    <div style="font-size:10.5px;color:var(--color-text-muted);margin-top:2px;" id="edit-cover-name">—</div>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- 鍥㈤槦鎴愬憳锛堜粎 kind=team 鏄剧ず锛?-->
+                    <!-- 团队成员（仅 kind=team 显示） -->
                     <div class="modal-form-group" id="expert-form-team-editor" style="display:none;">
-                        <label class="modal-form-label">鍥㈤槦鎴愬憳</label>
+                        <label class="modal-form-label">团队成员</label>
                         <div class="team-editor">
-                            <div class="team-editor-empty" id="expert-form-team-empty">灏氭湭娣诲姞鎴愬憳锛岃閫夋嫨绫诲瀷涓恒€屼笓瀹跺洟銆嶅悗鍐嶆坊鍔?/div>
+                            <div class="team-editor-empty" id="expert-form-team-empty">尚未添加成员，请选择类型为「专家团」后再添加</div>
                             <div id="expert-form-team-rows"></div>
                             <button type="button" class="team-editor-add" id="expert-form-add-member">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="14" height="14"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
-                                娣诲姞鎴愬憳
+                                添加成员
                             </button>
                         </div>
                     </div>
@@ -1003,172 +841,173 @@
                 </form>
             </div>
             <div class="modal-footer">
-                <button class="btn btn-secondary" id="expert-modal-cancel">鍙栨秷</button>
-                <button class="btn btn-primary" id="expert-modal-save">淇濆瓨</button>
+                <button class="btn btn-secondary" id="expert-modal-cancel">取消</button>
+                <button class="btn btn-primary" id="expert-modal-save">保存</button>
             </div>
         </div>
     </div>
 
     <!-- ============================================
-         涓撳绯荤粺 - 鐗堟湰琛ㄥ崟妯℃€佹
+         专家系统 - 版本表单模态框
          ============================================ -->
     <div class="modal-overlay expert-modal" id="version-modal">
         <div class="modal">
             <div class="modal-header">
-                <div class="modal-title" id="version-modal-title">鏂板缓鐗堟湰锛堝凡搴熷純锛屼娇鐢ㄧ紪杈戜笓瀹?modal锛?/div>
+                <div class="modal-title" id="version-modal-title">新建版本（已废弃，使用编辑专家 modal）</div>
             </div>
             <div class="modal-body">
-                <p style="color:#94A3B8;font-size:13px;">姝ゅ脊绐楀凡搴熷純銆傝浣跨敤銆岀紪杈戜笓瀹躲€嶅脊绐楀唴鐨?绯荤粺鎻愮ず璇?+ 鍥炬爣/灏侀潰"瀛楁淇濆瓨锛岀郴缁熶細鑷姩鍙戝竷鏂扮増鏈€?/p>
+                <p style="color:#94A3B8;font-size:13px;">此弹窗已废弃。请使用「编辑专家」弹窗内的"系统提示词 + 图标/封面"字段保存，系统会自动发布新版本。</p>
             </div>
             <div class="modal-footer">
-                <button class="btn btn-secondary" onclick="document.getElementById('version-modal').classList.remove('active')">鍏抽棴</button>
+                <button class="btn btn-secondary" onclick="document.getElementById('version-modal').classList.remove('active')">关闭</button>
             </div>
         </div>
     </div>
 
     <!-- ============================================
-         涓撳绯荤粺 - 璁捐鍚戝锛? 姝ワ紝缁欓潪鎶€鏈繍钀ョ敤锛?         ============================================ -->
+         专家系统 - 设计向导（4 步，给非技术运营用）
+         ============================================ -->
     <div class="modal-overlay expert-modal" id="design-wizard-modal">
         <div class="modal" style="width:780px;max-width:95vw;">
             <div class="modal-header">
-                <div class="modal-title">璁捐鏂颁笓瀹?/ 涓撳鍥?/div>
-                <button class="modal-close-btn" id="design-wizard-close" aria-label="鍏抽棴">
+                <div class="modal-title">设计新专家 / 专家团</div>
+                <button class="modal-close-btn" id="design-wizard-close" aria-label="关闭">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="20" height="20"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
             <div class="wizard-steps" id="wizard-steps">
                 <div class="wizard-step" data-step="1">
                     <div class="wizard-step-num">1</div>
-                    <div class="wizard-step-label">鍩烘湰淇℃伅</div>
+                    <div class="wizard-step-label">基本信息</div>
                 </div>
                 <div class="wizard-step-connector"></div>
                 <div class="wizard-step" data-step="2">
                     <div class="wizard-step-num">2</div>
-                    <div class="wizard-step-label">鍚姩閰嶇疆</div>
+                    <div class="wizard-step-label">启动配置</div>
                 </div>
                 <div class="wizard-step-connector"></div>
                 <div class="wizard-step" data-step="3">
                     <div class="wizard-step-num">3</div>
-                    <div class="wizard-step-label">璧勬簮涓婁紶</div>
+                    <div class="wizard-step-label">资源上传</div>
                 </div>
                 <div class="wizard-step-connector"></div>
                 <div class="wizard-step" data-step="4">
                     <div class="wizard-step-num">4</div>
-                    <div class="wizard-step-label">棰勮鍙戝竷</div>
+                    <div class="wizard-step-label">预览发布</div>
                 </div>
             </div>
             <div class="modal-body wizard-body" id="wizard-body" style="min-height:380px;">
                 <div class="wizard-panel" data-panel="1">
-                    <div class="wizard-hint">鍏堝憡璇夋垜浠繖涓笓瀹剁殑鍩烘湰淇℃伅銆傚甫 <span class="required">*</span> 鏄繀濉€?/div>
+                    <div class="wizard-hint">先告诉我们这个专家的基本信息。带 <span class="required">*</span> 是必填。</div>
                     <div class="form-row">
-                        <label class="form-label">绫诲瀷 <span class="required">*</span></label>
+                        <label class="form-label">类型 <span class="required">*</span></label>
                         <div class="wizard-radio-group">
                             <label class="wizard-radio">
                                 <input type="radio" name="wiz-kind" value="expert" checked>
-                                <span>鍗曚笓瀹?/span>
+                                <span>单专家</span>
                             </label>
                             <label class="wizard-radio">
                                 <input type="radio" name="wiz-kind" value="team">
-                                <span>涓撳鍥?/span>
+                                <span>专家团</span>
                             </label>
                         </div>
                     </div>
                     <div class="form-row">
-                        <label class="form-label" for="wiz-name">鍚嶇О <span class="required">*</span></label>
-                        <input class="form-input" id="wiz-name" placeholder="濡傦細鍏ㄦ爤鏋舵瀯涓撳" maxlength="100">
-                        <div class="form-hint">瀹㈡埛绔睍绀虹殑鍙嬪ソ鍚嶇О</div>
+                        <label class="form-label" for="wiz-name">名称 <span class="required">*</span></label>
+                        <input class="form-input" id="wiz-name" placeholder="如：全栈架构专家" maxlength="100">
+                        <div class="form-hint">客户端展示的友好名称</div>
                     </div>
                     <div class="form-row">
                         <label class="form-label" for="wiz-slug">slug <span class="required">*</span></label>
                         <div style="display:flex;gap:8px;">
-                            <input class="form-input" id="wiz-slug" placeholder="濡傦細fullstack-architect" maxlength="100">
-                            <button type="button" class="btn btn-secondary" id="wiz-slug-auto" style="white-space:nowrap;">浠庡悕绉扮敓鎴?/button>
+                            <input class="form-input" id="wiz-slug" placeholder="如：fullstack-architect" maxlength="100">
+                            <button type="button" class="btn btn-secondary" id="wiz-slug-auto" style="white-space:nowrap;">从名称生成</button>
                         </div>
-                        <div class="form-hint">鑻辨枃灏忓啓 + 鏁板瓧 + 杩炲瓧绗︼紱瀹㈡埛绔寜姝ゆ爣璇嗗畾浣嶄笓瀹?/div>
+                        <div class="form-hint">英文小写 + 数字 + 连字符；客户端按此标识定位专家</div>
                     </div>
                     <div class="form-row">
-                        <label class="form-label" for="wiz-category">鍒嗙被 <span class="required">*</span></label>
+                        <label class="form-label" for="wiz-category">分类 <span class="required">*</span></label>
                         <select class="form-input" id="wiz-category"></select>
                     </div>
                     <div class="form-row">
-                        <label class="form-label" for="wiz-summary">绠€浠?/label>
-                        <input class="form-input" id="wiz-summary" placeholder="涓€鍙ヨ瘽璇存槑锛堚墹255 瀛楃锛? maxlength="255">
+                        <label class="form-label" for="wiz-summary">简介</label>
+                        <input class="form-input" id="wiz-summary" placeholder="一句话说明（≤255 字符）" maxlength="255">
                     </div>
                     <div class="form-row">
-                        <label class="form-label" for="wiz-description">璇︾粏璇存槑</label>
-                        <textarea class="form-input" id="wiz-description" rows="3" placeholder="璇︾粏浠嬬粛杩欎釜涓撳鐨勮兘鍔涜寖鍥?></textarea>
+                        <label class="form-label" for="wiz-description">详细说明</label>
+                        <textarea class="form-input" id="wiz-description" rows="3" placeholder="详细介绍这个专家的能力范围"></textarea>
                     </div>
                 </div>
                 <div class="wizard-panel" data-panel="2" style="display:none;">
-                    <div class="wizard-hint">鍛婅瘔绯荤粺涓撳鍦ㄥ鎴风濡備綍琚惎鍔紝浠ュ強瀹冨睘浜庡摢涓€绫诲唴瀹广€?/div>
+                    <div class="wizard-hint">告诉系统专家在客户端如何被启动，以及它属于哪一类内容。</div>
                     <div class="form-row">
-                        <label class="form-label" for="wiz-launch-target">榛樿鍚姩鐩爣</label>
+                        <label class="form-label" for="wiz-launch-target">默认启动目标</label>
                         <select class="form-input" id="wiz-launch-target">
-                            <option value="chat">chat 鈥?鑱婂ぉ</option>
+                            <option value="chat">chat — 聊天</option>
                         </select>
-                        <div class="form-hint">瀹㈡埛绔墦寮€涓撳鍚庨粯璁よ繘鍏ュ摢绉嶇晫闈?/div>
+                        <div class="form-hint">客户端打开专家后默认进入哪种界面</div>
                     </div>
                     <div class="form-row">
                         <label class="wizard-radio">
                             <input type="checkbox" id="wiz-featured">
-                            <span>鏍囪涓虹簿閫夛紙鍦ㄥ鎴风灞曠ず涓獊鍑烘樉绀猴級</span>
+                            <span>标记为精选（在客户端展示中突出显示）</span>
                         </label>
                     </div>
                     <div class="form-row" id="wiz-team-section" style="display:none;">
-                        <label class="form-label">鍥㈤槦鎴愬憳 <span class="required">*</span></label>
-                        <div class="form-hint" style="margin-bottom:8px;">鍕鹃€夎繖涓笓瀹跺洟鍖呭惈鍝簺宸叉湁涓撳锛屽彸渚у～瑙掕壊鍚?/div>
+                        <label class="form-label">团队成员 <span class="required">*</span></label>
+                        <div class="form-hint" style="margin-bottom:8px;">勾选这个专家团包含哪些已有专家，右侧填角色名</div>
                         <div id="wiz-team-members" class="wizard-team-list"></div>
                     </div>
                 </div>
                 <div class="wizard-panel" data-panel="3" style="display:none;">
-                    <div class="wizard-hint">璁剧疆鐗堟湰鍙凤紝鍐欎竴娈?system prompt锛屽啀涓婁紶涓€寮犲浘鏍?+ 涓€寮犲皝闈€傜郴缁熶細鑷姩涓轰綘鎵撳寘銆佺畻鍝堝笇銆佷紶鍒板璞″瓨鍌紝鍏ㄧ▼浣犱笉闇€瑕佹帴瑙︿换浣曟妧鏈蹇点€?/div>
+                    <div class="wizard-hint">设置版本号，写一段 system prompt，再上传一张图标 + 一张封面。系统会自动为你打包、算哈希、传到对象存储，全程你不需要接触任何技术概念。</div>
                     <div class="form-row">
-                        <label class="form-label" for="wiz-version">鐗堟湰鍙?<span class="required">*</span></label>
+                        <label class="form-label" for="wiz-version">版本号 <span class="required">*</span></label>
                         <input class="form-input" id="wiz-version" placeholder="1.0.0" value="1.0.0" maxlength="32">
-                        <div class="form-hint">浣跨敤 semver 鏍煎紡锛堝 1.0.0 / 1.0.1锛?/div>
+                        <div class="form-hint">使用 semver 格式（如 1.0.0 / 1.0.1）</div>
                     </div>
                     <div class="form-row">
-                        <label class="form-label" for="wiz-system-prompt">绯荤粺鎻愮ず璇嶏紙system prompt锛?span class="required">*</span></label>
-                        <textarea class="form-input" id="wiz-system-prompt" rows="6" placeholder="鍛婅瘔杩欎釜涓撳瀹冩槸璋併€佽兘鍋氫粈涔堛€佽璇濋鏍兼槸浠€涔堛€備緥濡傦細浣犳槸涓€浣嶈祫娣辩殑鍏ㄦ爤鏋舵瀯甯?.."></textarea>
-                        <div class="form-hint">杩欐鍐呭浼氳嚜鍔ㄦ垚涓轰笓瀹跺寘鍐呯殑 <code>prompts/system.md</code></div>
+                        <label class="form-label" for="wiz-system-prompt">系统提示词（system prompt）<span class="required">*</span></label>
+                        <textarea class="form-input" id="wiz-system-prompt" rows="6" placeholder="告诉这个专家它是谁、能做什么、说话风格是什么。例如：你是一位资深的全栈架构师..."></textarea>
+                        <div class="form-hint">这段内容会自动成为专家包内的 <code>prompts/system.md</code></div>
                     </div>
                     <div class="form-row" style="display:flex;gap:16px;">
                         <div style="flex:1;">
-                            <label class="form-label">鍥炬爣 <span class="required">*</span></label>
+                            <label class="form-label">图标 <span class="required">*</span></label>
                             <div class="upload-card" id="wiz-icon-card">
                                 <input type="file" id="wiz-icon-file" accept="image/png,image/jpeg,image/webp" style="display:none;">
                                 <div class="upload-card-empty" id="wiz-icon-empty">
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="32" height="32" style="opacity:0.5;"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3.75 21h16.5A2.25 2.25 0 0022.5 18.75V5.25A2.25 2.25 0 0020.25 3H3.75A2.25 2.25 0 001.5 5.25v13.5A2.25 2.25 0 003.75 21z"/></svg>
-                                    <div style="font-size:12px;margin-top:4px;">鐐瑰嚮涓婁紶鍥炬爣</div>
+                                    <div style="font-size:12px;margin-top:4px;">点击上传图标</div>
                                 </div>
                                 <div class="upload-card-preview" id="wiz-icon-preview" style="display:none;">
                                     <img id="wiz-icon-img" alt="icon" style="max-width:80px;max-height:80px;border-radius:8px;">
-                                    <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;" id="wiz-icon-name">鈥?/div>
+                                    <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;" id="wiz-icon-name">—</div>
                                 </div>
                             </div>
                         </div>
                         <div style="flex:1;">
-                            <label class="form-label">灏侀潰 <span class="required">*</span></label>
+                            <label class="form-label">封面 <span class="required">*</span></label>
                             <div class="upload-card" id="wiz-cover-card">
                                 <input type="file" id="wiz-cover-file" accept="image/png,image/jpeg,image/webp" style="display:none;">
                                 <div class="upload-card-empty" id="wiz-cover-empty">
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="32" height="32" style="opacity:0.5;"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3.75 21h16.5A2.25 2.25 0 0022.5 18.75V5.25A2.25 2.25 0 0020.25 3H3.75A2.25 2.25 0 001.5 5.25v13.5A2.25 2.25 0 003.75 21z"/></svg>
-                                    <div style="font-size:12px;margin-top:4px;">鐐瑰嚮涓婁紶灏侀潰</div>
+                                    <div style="font-size:12px;margin-top:4px;">点击上传封面</div>
                                 </div>
                                 <div class="upload-card-preview" id="wiz-cover-preview" style="display:none;">
                                     <img id="wiz-cover-img" alt="cover" style="max-width:120px;max-height:60px;border-radius:6px;object-fit:cover;">
-                                    <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;" id="wiz-cover-name">鈥?/div>
+                                    <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;" id="wiz-cover-name">—</div>
                                 </div>
                             </div>
                         </div>
                     </div>
                     <div class="form-row">
-                        <label class="form-label" for="wiz-release-notes">鍙戝竷璇存槑</label>
-                        <textarea class="form-input" id="wiz-release-notes" rows="2" placeholder="棣栫増鍙戝竷锛堝彲閫夛級"></textarea>
+                        <label class="form-label" for="wiz-release-notes">发布说明</label>
+                        <textarea class="form-input" id="wiz-release-notes" rows="2" placeholder="首版发布（可选）"></textarea>
                     </div>
                     <div class="wizard-progress" id="wiz-upload-progress" style="display:none;margin-top:8px;">
                         <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--color-text-muted);margin-bottom:4px;">
-                            <span id="wiz-upload-progress-label">鍑嗗涓?..</span>
+                            <span id="wiz-upload-progress-label">准备中...</span>
                             <span id="wiz-upload-progress-pct">0%</span>
                         </div>
                         <div style="height:4px;background:var(--color-bg-soft);border-radius:2px;overflow:hidden;">
@@ -1177,38 +1016,39 @@
                     </div>
                 </div>
                 <div class="wizard-panel" data-panel="4" style="display:none;">
-                    <div class="wizard-hint">纭淇℃伅鏃犺鍚庡嵆鍙彂甯冦€傜郴缁熶細鑷姩鎵撳寘銆佺畻鍝堝笇銆佷笂浼犲埌浜戝瓨鍌紝鍙戝竷鍚庡鎴风绔嬪嵆鍙銆?/div>
+                    <div class="wizard-hint">确认信息无误后即可发布。系统会自动打包、算哈希、上传到云存储，发布后客户端立即可见。</div>
                     <div class="wizard-summary" id="wiz-summary">
-                        <div class="wizard-summary-row"><span class="lbl">绫诲瀷</span><span id="wiz-sum-kind">鈥?/span></div>
-                        <div class="wizard-summary-row"><span class="lbl">鍚嶇О</span><span id="wiz-sum-name">鈥?/span></div>
-                        <div class="wizard-summary-row"><span class="lbl">slug</span><span id="wiz-sum-slug">鈥?/span></div>
-                        <div class="wizard-summary-row"><span class="lbl">鍒嗙被</span><span id="wiz-sum-category">鈥?/span></div>
-                        <div class="wizard-summary-row"><span class="lbl">鐗堟湰鍙?/span><span id="wiz-sum-version">鈥?/span></div>
-                        <div class="wizard-summary-row"><span class="lbl">绯荤粺鎻愮ず璇?/span><span id="wiz-sum-prompt">鈥?/span></div>
-                        <div class="wizard-summary-row"><span class="lbl">鍥炬爣</span><span id="wiz-sum-icon">鏈笂浼?/span></div>
-                        <div class="wizard-summary-row"><span class="lbl">灏侀潰</span><span id="wiz-sum-cover">鏈笂浼?/span></div>
-                        <div class="wizard-summary-row" id="wiz-sum-team-row" style="display:none;"><span class="lbl">鎴愬憳</span><span id="wiz-sum-team">鈥?/span></div>
+                        <div class="wizard-summary-row"><span class="lbl">类型</span><span id="wiz-sum-kind">—</span></div>
+                        <div class="wizard-summary-row"><span class="lbl">名称</span><span id="wiz-sum-name">—</span></div>
+                        <div class="wizard-summary-row"><span class="lbl">slug</span><span id="wiz-sum-slug">—</span></div>
+                        <div class="wizard-summary-row"><span class="lbl">分类</span><span id="wiz-sum-category">—</span></div>
+                        <div class="wizard-summary-row"><span class="lbl">版本号</span><span id="wiz-sum-version">—</span></div>
+                        <div class="wizard-summary-row"><span class="lbl">系统提示词</span><span id="wiz-sum-prompt">—</span></div>
+                        <div class="wizard-summary-row"><span class="lbl">图标</span><span id="wiz-sum-icon">未上传</span></div>
+                        <div class="wizard-summary-row"><span class="lbl">封面</span><span id="wiz-sum-cover">未上传</span></div>
+                        <div class="wizard-summary-row" id="wiz-sum-team-row" style="display:none;"><span class="lbl">成员</span><span id="wiz-sum-team">—</span></div>
                     </div>
                     <div class="wizard-errors" id="wiz-errors" style="display:none;"></div>
                 </div>
             </div>
             <div class="modal-footer">
-                <button class="btn btn-secondary" id="wiz-prev" style="display:none;">涓婁竴姝?/button>
+                <button class="btn btn-secondary" id="wiz-prev" style="display:none;">上一步</button>
                 <div style="flex:1;"></div>
-                <button class="btn btn-secondary" id="wiz-cancel">鍙栨秷</button>
-                <button class="btn btn-primary" id="wiz-next">涓嬩竴姝?/button>
-                <button class="btn btn-primary" id="wiz-publish" style="display:none;">鍙戝竷</button>
+                <button class="btn btn-secondary" id="wiz-cancel">取消</button>
+                <button class="btn btn-primary" id="wiz-next">下一步</button>
+                <button class="btn btn-primary" id="wiz-publish" style="display:none;">发布</button>
             </div>
         </div>
     </div>
 
     <!-- ============================================
-         涓撳绯荤粺 - 璧勬簮涓婁紶妯℃€佹锛圥hase 3锛?         ============================================ -->
+         专家系统 - 资源上传模态框（Phase 3）
+         ============================================ -->
     <div class="modal-overlay expert-modal" id="upload-modal">
         <div class="modal" style="width:560px;">
             <div class="modal-header">
-                <div class="modal-title" id="upload-modal-title">涓婁紶涓撳鍖?/div>
-                <button class="modal-close-btn" id="upload-modal-close" aria-label="鍏抽棴">
+                <div class="modal-title" id="upload-modal-title">上传专家包</div>
+                <button class="modal-close-btn" id="upload-modal-close" aria-label="关闭">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="20" height="20"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
@@ -1219,20 +1059,20 @@
                     <input type="file" id="upload-file" accept=".zip,application/zip" style="display:none;">
                     <div class="upload-dropzone-text" id="upload-dropzone-text">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="36" height="36" style="opacity:0.5;"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
-                        <div style="margin-top:8px;">鐐瑰嚮鎴栨嫋鎷?ZIP 鏂囦欢鍒版澶?/div>
-                        <div style="font-size:12px;opacity:0.6;margin-top:4px;">鏈€澶?100 MiB</div>
+                        <div style="margin-top:8px;">点击或拖拽 ZIP 文件到此处</div>
+                        <div style="font-size:12px;opacity:0.6;margin-top:4px;">最大 100 MiB</div>
                     </div>
                 </div>
 
                 <div class="upload-info" id="upload-info" style="display:none;margin-top:12px;font-size:var(--font-body);">
-                    <div><span class="label">鏂囦欢锛?/span><span id="upload-info-name">鈥?/span></div>
-                    <div><span class="label">澶у皬锛?/span><span id="upload-info-size">鈥?/span></div>
-                    <div><span class="label">SHA256锛堟湰鍦拌绠楋級锛?/span><code id="upload-info-sha" style="font-size:11px;word-break:break-all;">鈥?/code></div>
+                    <div><span class="label">文件：</span><span id="upload-info-name">—</span></div>
+                    <div><span class="label">大小：</span><span id="upload-info-size">—</span></div>
+                    <div><span class="label">SHA256（本地计算）：</span><code id="upload-info-sha" style="font-size:11px;word-break:break-all;">—</code></div>
                 </div>
 
                 <div class="upload-progress" id="upload-progress" style="display:none;margin-top:12px;">
                     <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--color-text-muted);margin-bottom:4px;">
-                        <span id="upload-progress-label">鍑嗗涓?..</span>
+                        <span id="upload-progress-label">准备中...</span>
                         <span id="upload-progress-pct">0%</span>
                     </div>
                     <div style="height:6px;background:var(--color-bg-soft);border-radius:3px;overflow:hidden;">
@@ -1243,35 +1083,35 @@
                 <div class="upload-log" id="upload-log" style="margin-top:12px;max-height:120px;overflow-y:auto;font-size:12px;color:var(--color-text-muted);background:var(--color-bg-soft);padding:8px;border-radius:4px;display:none;"></div>
             </div>
             <div class="modal-footer">
-                <button class="btn btn-secondary" id="upload-modal-cancel">鍏抽棴</button>
-                <button class="btn btn-primary" id="upload-modal-start" disabled>寮€濮嬩笂浼?/button>
+                <button class="btn btn-secondary" id="upload-modal-cancel">关闭</button>
+                <button class="btn btn-primary" id="upload-modal-start" disabled>开始上传</button>
             </div>
         </div>
     </div>
 
     <!-- ============================================
-         涓撳绯荤粺 - 閫氱敤纭寮圭獥
+         专家系统 - 通用确认弹窗
          ============================================ -->
     <div class="modal-overlay" id="expert-confirm-modal">
         <div class="modal" style="width:420px;">
             <div class="confirm-dialog">
-                <div class="confirm-dialog-title" id="expert-confirm-title">璇风‘璁?/div>
+                <div class="confirm-dialog-title" id="expert-confirm-title">请确认</div>
                 <div class="confirm-dialog-message" id="expert-confirm-message"></div>
                 <div class="confirm-dialog-actions">
-                    <button class="btn btn-secondary" id="expert-confirm-cancel">鍙栨秷</button>
-                    <button class="btn btn-primary" id="expert-confirm-ok">纭畾</button>
+                    <button class="btn btn-secondary" id="expert-confirm-cancel">取消</button>
+                    <button class="btn btn-primary" id="expert-confirm-ok">确定</button>
                 </div>
             </div>
         </div>
     </div>
 
     <!-- ============================================
-         Toast 閫氱煡瀹瑰櫒
+         Toast 通知容器
          ============================================ -->
     <div class="toast-container" id="toast-container"></div>
 
     <!-- ============================================
-         JS 鏂囦欢寮曠敤
+         JS 文件引用
          ============================================ -->
     <script src="js/utils.js?v=2"></script>
     <script src="js/api.js?v=3"></script>
@@ -1281,16 +1121,16 @@
     <script src="js/admin-management.js?v=2"></script>
     <script src="js/device-version.js?v=2"></script>
     <script src="js/dashboard.js?v=2"></script>
-    <script src="js/expert-management.js?v=16"></script>
+    <script src="js/expert-management.js?v=9"></script>
 
     <script>
     // ============================================
-    // components.js - 閫氱敤缁勪欢閫昏緫
+    // components.js - 通用组件逻辑
     // ============================================
     (function () {
         'use strict';
 
-        // Toast 閫氱煡缁勪欢
+        // Toast 通知组件
         window.Toast = {
             show: function (message, type) {
                 type = type || 'info';
@@ -1298,25 +1138,25 @@
                 if (!container) return;
 
                 var icons = {
-                    success: '鉁?,
-                    error: '鉁?,
-                    warning: '鈿?,
-                    info: '鈩?
+                    success: '✓',
+                    error: '✕',
+                    warning: '⚠',
+                    info: 'ℹ'
                 };
 
                 var toast = document.createElement('div');
                 toast.className = 'toast toast-' + type;
-                toast.innerHTML = '<span class="toast-icon">' + (icons[type] || '鈩?) + '</span>' +
+                toast.innerHTML = '<span class="toast-icon">' + (icons[type] || 'ℹ') + '</span>' +
                     '<span>' + message + '</span>';
 
                 container.appendChild(toast);
 
-                // 瑙﹀彂鍔ㄧ敾
+                // 触发动画
                 requestAnimationFrame(function () {
                     toast.classList.add('show');
                 });
 
-                // 3 绉掑悗绉婚櫎
+                // 3 秒后移除
                 setTimeout(function () {
                     toast.classList.remove('show');
                     toast.classList.add('hiding');
@@ -1329,7 +1169,7 @@
             }
         };
 
-        // 妯℃€佹閫氱敤缁勪欢
+        // 模态框通用组件
         window.Modal = {
             open: function (modalId) {
                 var overlay = document.getElementById(modalId);
@@ -1349,7 +1189,7 @@
                 }, 150);
             },
 
-            // 鐐瑰嚮閬僵鍏抽棴
+            // 点击遮罩关闭
             init: function () {
                 document.addEventListener('click', function (e) {
                     if (e.target.classList.contains('modal-overlay')) {
@@ -1358,7 +1198,8 @@
                     }
                 });
 
-                // Escape 閿叧闂?                document.addEventListener('keydown', function (e) {
+                // Escape 键关闭
+                document.addEventListener('keydown', function (e) {
                     if (e.key === 'Escape') {
                         var activeModal = document.querySelector('.modal-overlay.active');
                         if (activeModal) {
@@ -1369,7 +1210,7 @@
             }
         };
 
-        // 鍒嗛〉缁勪欢
+        // 分页组件
         window.Pagination = {
             render: function (container, options) {
                 var page = options.page || 1;
@@ -1379,10 +1220,11 @@
 
                 var html = '';
 
-                // 涓婁竴椤?                html += '<button class="pagination-btn" data-page="' + (page - 1) + '"' +
+                // 上一页
+                html += '<button class="pagination-btn" data-page="' + (page - 1) + '"' +
                     (page <= 1 ? ' disabled' : '') + '>&lt;</button>';
 
-                // 椤电爜
+                // 页码
                 var pages = this.getPages(page, totalPages);
                 for (var i = 0; i < pages.length; i++) {
                     if (pages[i] === '...') {
@@ -1394,14 +1236,15 @@
                     }
                 }
 
-                // 涓嬩竴椤?                html += '<button class="pagination-btn" data-page="' + (page + 1) + '"' +
+                // 下一页
+                html += '<button class="pagination-btn" data-page="' + (page + 1) + '"' +
                     (page >= totalPages ? ' disabled' : '') + '>&gt;</button>';
 
-                html += '<span class="pagination-total">鍏?' + total + ' 鏉?/span>';
+                html += '<span class="pagination-total">共 ' + total + ' 条</span>';
 
                 container.innerHTML = html;
 
-                // 缁戝畾浜嬩欢
+                // 绑定事件
                 container.querySelectorAll('.pagination-btn:not(:disabled)').forEach(function (btn) {
                     btn.addEventListener('click', function () {
                         var p = parseInt(this.getAttribute('data-page'));
@@ -1445,7 +1288,8 @@
             }
         };
 
-        // 纭瀵硅瘽妗?        window.Confirm = {
+        // 确认对话框
+        window.Confirm = {
             _callback: null,
 
             show: function (options) {
@@ -1455,7 +1299,7 @@
                 var warningEl = document.getElementById('confirm-warning');
                 var okBtn = document.getElementById('confirm-ok');
 
-                if (titleEl) titleEl.textContent = options.title || '纭畾瑕佸垹闄ゅ悧锛?;
+                if (titleEl) titleEl.textContent = options.title || '确定要删除吗？';
                 if (msgEl) msgEl.textContent = options.message || '';
                 if (detailsEl) {
                     detailsEl.style.display = options.details ? 'block' : 'none';
@@ -1467,7 +1311,7 @@
                     warningEl.style.display = options.showWarning ? 'flex' : 'none';
                 }
                 if (okBtn) {
-                    okBtn.textContent = options.okText || '鍒犻櫎';
+                    okBtn.textContent = options.okText || '删除';
                     okBtn.className = options.danger !== false ? 'btn btn-danger' : 'btn btn-primary';
                 }
 
@@ -1484,9 +1328,10 @@
             }
         };
 
-        // 鍒濆鍖?        window.Modal.init();
+        // 初始化
+        window.Modal.init();
 
-        // 纭鎸夐挳缁戝畾
+        // 确认按钮绑定
         document.getElementById('confirm-ok').addEventListener('click', function () {
             window.Confirm._confirm();
         });
@@ -1496,7 +1341,7 @@
     })();
 
     // ============================================
-    // auth.js - 鐧诲綍/鐧诲嚭/浼氳瘽绠＄悊
+    // auth.js - 登录/登出/会话管理
     // ============================================
     (function () {
         'use strict';
@@ -1515,39 +1360,41 @@
         var loginPage = document.getElementById('login-page');
         var adminLayout = document.getElementById('admin-layout');
 
-        // 瀵嗙爜鍒囨崲鏄剧ず/闅愯棌
+        // 密码切换显示/隐藏
         document.getElementById('password-toggle').addEventListener('click', function () {
             var type = passwordInput.type === 'password' ? 'text' : 'password';
             passwordInput.type = type;
-            // 鍙垏鎹㈠浘鏍囷紝杩欓噷绠€鍗曞鐞?        });
+            // 可切换图标，这里简单处理
+        });
 
-        // 鐧诲綍鎻愪氦
+        // 登录提交
         loginForm.addEventListener('submit', function (e) {
             e.preventDefault();
             var username = usernameInput.value.trim();
             var password = passwordInput.value.trim();
 
-            // 鍓嶇闈炵┖鏍￠獙
+            // 前端非空校验
             if (!username || !password) {
-                loginError.textContent = '璇疯緭鍏ョ敤鎴峰悕鍜屽瘑鐮?;
+                loginError.textContent = '请输入用户名和密码';
                 loginError.classList.add('visible');
                 return;
             }
 
-            // 鎸夐挳鍔犺浇鎬?            loginBtn.disabled = true;
-            loginBtnText.textContent = '鐧诲綍涓?..';
+            // 按钮加载态
+            loginBtn.disabled = true;
+            loginBtnText.textContent = '登录中...';
             loginError.textContent = '';
             loginError.classList.remove('visible');
 
-            // 鍏?GET 璇锋眰鑾峰彇 CSRF Cookie锛屽啀 POST 鐧诲綍
+            // 先 GET 请求获取 CSRF Cookie，再 POST 登录
             fetch('/api/auth/login/', {
                 method: 'GET',
                 credentials: 'same-origin'
             }).then(function () {
-                // CSRF Cookie 宸茶缃紝鐜板湪鎵ц鐧诲綍
+                // CSRF Cookie 已设置，现在执行登录
                 return window.Api.login(username, password);
             }).then(function (data) {
-                // 鐧诲綍鎴愬姛锛岃幏鍙栫鐞嗗憳淇℃伅
+                // 登录成功，获取管理员信息
                 return (window.Api.getMe)();
             }).then(function (meData) {
                 handleLoginSuccess(meData);
@@ -1560,7 +1407,7 @@
             window.AppState.adminUser = meData;
             window.AppState.canManageAdmins = meData.can_manage_admins || false;
 
-            // 鏇存柊绠＄悊鐣岄潰淇℃伅
+            // 更新管理界面信息
             var adminName = document.getElementById('admin-name');
             var adminAvatar = document.getElementById('admin-avatar');
             var adminRoleTag = document.getElementById('admin-role-tag');
@@ -1574,7 +1421,7 @@
                 }
             }
             if (adminRoleTag) {
-                adminRoleTag.textContent = meData.role_label || '绠＄悊鍛?;
+                adminRoleTag.textContent = meData.role_label || '管理员';
                 adminRoleTag.className = 'tag';
                 if (meData.role === 'role_super_admin') {
                     adminRoleTag.classList.add('tag-super');
@@ -1585,55 +1432,57 @@
                 }
             }
 
-            // 淇濆瓨鍒?localStorage
+            // 保存到 localStorage
             try {
                 localStorage.setItem('adminUser', JSON.stringify(meData));
             } catch (e) {}
 
-            // 鍒囨崲鏄剧ず
+            // 切换显示
             loginPage.style.display = 'none';
             adminLayout.style.display = 'flex';
 
-            // 閲嶇疆鐧诲綍琛ㄥ崟
+            // 重置登录表单
             loginBtn.disabled = false;
-            loginBtnText.textContent = '鐧诲綍';
+            loginBtnText.textContent = '登录';
             passwordInput.value = '';
 
-            // 浠嶶RL鍝堝笇鎭㈠鐣岄潰锛屾棤鍝堝笇鍒欓粯璁よ烦杞敤鎴风鐞?            if (window.Router) {
+            // 从URL哈希恢复界面，无哈希则默认跳转用户管理
+            if (window.Router) {
                 window.Router.initFromHash();
             } else {
-                // 鎵嬪姩婵€娲荤敤鎴风鐞?                document.querySelectorAll('.nav-item').forEach(function (item) { item.classList.remove('active'); });
+                // 手动激活用户管理
+                document.querySelectorAll('.nav-item').forEach(function (item) { item.classList.remove('active'); });
                 var usersNav = document.querySelector('.nav-item[data-page="users"]');
                 if (usersNav) usersNav.classList.add('active');
                 document.querySelectorAll('.content-panel').forEach(function (p) { p.classList.remove('active'); });
                 var panel = document.getElementById('panel-users');
                 if (panel) panel.classList.add('active');
-                document.getElementById('page-title').textContent = '鐢ㄦ埛绠＄悊';
+                document.getElementById('page-title').textContent = '用户管理';
                 if (window.UserManagement) window.UserManagement.loadUsers();
             }
         }
 
         function handleLoginError(err) {
             loginBtn.disabled = false;
-            loginBtnText.textContent = '鐧诲綍';
+            loginBtnText.textContent = '登录';
 
             var message = err.message || '';
-            if (message.indexOf('401') >= 0 || message.indexOf('鐢ㄦ埛鍚嶆垨瀵嗙爜閿欒') >= 0) {
-                loginError.textContent = '鐢ㄦ埛鍚嶆垨瀵嗙爜閿欒';
+            if (message.indexOf('401') >= 0 || message.indexOf('用户名或密码错误') >= 0) {
+                loginError.textContent = '用户名或密码错误';
             } else if (message.indexOf('403') >= 0) {
-                loginError.textContent = '璇ヨ处鍙锋棤鏉冪櫥褰曠鐞嗗憳缃戠珯';
-            } else if (message.indexOf('缃戠粶') >= 0 || message.indexOf('fetch') >= 0) {
-                loginError.textContent = '缃戠粶杩炴帴澶辫触锛岃妫€鏌ョ綉缁?;
-            } else if (message.indexOf('500') >= 0 || message.indexOf('鏈嶅姟鍣?) >= 0) {
-                loginError.textContent = '鏈嶅姟鍣ㄩ敊璇紝璇风◢鍚庨噸璇?;
+                loginError.textContent = '该账号无权登录管理员网站';
+            } else if (message.indexOf('网络') >= 0 || message.indexOf('fetch') >= 0) {
+                loginError.textContent = '网络连接失败，请检查网络';
+            } else if (message.indexOf('500') >= 0 || message.indexOf('服务器') >= 0) {
+                loginError.textContent = '服务器错误，请稍后重试';
             } else {
-                loginError.textContent = message || '鐧诲綍澶辫触锛岃閲嶈瘯';
+                loginError.textContent = message || '登录失败，请重试';
             }
             loginError.classList.add('visible');
             passwordInput.value = '';
         }
 
-        // 鐧诲嚭
+        // 登出
         document.getElementById('btn-logout').addEventListener('click', function () {
             var apiLogout = window.Api && window.Api.logout;
 
@@ -1644,11 +1493,11 @@
                 loginPage.style.display = '';
                 adminLayout.style.display = 'none';
                 loginBtn.disabled = false;
-                loginBtnText.textContent = '鐧诲綍';
+                loginBtnText.textContent = '登录';
                 loginError.textContent = '';
                 usernameInput.value = '';
                 passwordInput.value = '';
-                if (window.Toast) window.Toast.show('宸查€€鍑虹櫥褰?, 'info');
+                if (window.Toast) window.Toast.show('已退出登录', 'info');
             };
 
             if (apiLogout) {
@@ -1658,19 +1507,22 @@
             }
         });
 
-        // 妫€鏌ョ櫥褰曠姸鎬?        function checkAuth() {
+        // 检查登录状态
+        function checkAuth() {
             var storedUser = null;
             try {
                 storedUser = JSON.parse(localStorage.getItem('adminUser'));
             } catch (e) {}
 
             if (storedUser) {
-                // 灏濊瘯鑾峰彇鏈€鏂扮敤鎴蜂俊鎭?                var apiGetMe = window.Api && window.Api.getMe;
+                // 尝试获取最新用户信息
+                var apiGetMe = window.Api && window.Api.getMe;
                 if (apiGetMe) {
                     apiGetMe().then(function (meData) {
                         handleLoginSuccess(meData);
                     }).catch(function () {
-                        // 涓嶆竻闄わ紝鐢ㄦ湰鍦版暟鎹?                        if (storedUser) {
+                        // 不清除，用本地数据
+                        if (storedUser) {
                             handleLoginSuccess(storedUser);
                         }
                     });
@@ -1680,7 +1532,8 @@
             }
         }
 
-        // 椤甸潰鍔犺浇鍚庢鏌?        if (document.readyState === 'complete') {
+        // 页面加载后检查
+        if (document.readyState === 'complete') {
             checkAuth();
         } else {
             window.addEventListener('load', checkAuth);
@@ -1688,7 +1541,7 @@
     })();
 
     // ============================================
-    // router.js - 瀵艰埅璺敱锛堝惈 URL 鍝堝笇鎸佷箙鍖栵級
+    // router.js - 导航路由（含 URL 哈希持久化）
     // ============================================
     (function () {
         'use strict';
@@ -1698,7 +1551,7 @@
 
         function getPanelFromHash() {
             var hash = window.location.hash;
-            var panelId = 'users'; // 榛樿鐢ㄦ埛绠＄悊
+            var panelId = 'users'; // 默认用户管理
             if (hash && hash.indexOf('panel=') >= 0) {
                 var match = hash.match(/panel=([^&]+)/);
                 if (match && validPanels.indexOf(match[1]) >= 0) {
@@ -1714,17 +1567,19 @@
             navigate: function (panelId, force) {
                 if (!force && panelId === currentPanel) return;
 
-                // 鍒囨崲瀵艰埅椤?                document.querySelectorAll('.nav-item').forEach(function (item) {
+                // 切换导航项
+                document.querySelectorAll('.nav-item').forEach(function (item) {
                     item.classList.remove('active');
                 });
                 var navItem = document.querySelector('.nav-item[data-page="' + panelId + '"]');
                 if (navItem) navItem.classList.add('active');
 
-                // 鏇存柊鏍囬
+                // 更新标题
                 var title = navItem ? navItem.getAttribute('data-title') : '';
                 document.getElementById('page-title').textContent = title;
 
-                // 鍒囨崲闈㈡澘锛堝甫鍔ㄧ敾锛?                var oldPanel = document.querySelector('.content-panel.active');
+                // 切换面板（带动画）
+                var oldPanel = document.querySelector('.content-panel.active');
                 var newPanel = document.getElementById('panel-' + panelId);
 
                 if (oldPanel) {
@@ -1741,7 +1596,8 @@
                             requestAnimationFrame(function () {
                                 newPanel.style.opacity = '1';
                                 newPanel.style.transform = 'translateY(0)';
-                                // 瑙﹀彂 resize 浣?Chart.js 閲嶆柊璁＄畻闅愯棌鈫掑彲瑙佸悗鐨勫昂瀵?                                setTimeout(function () {
+                                // 触发 resize 使 Chart.js 重新计算隐藏→可见后的尺寸
+                                setTimeout(function () {
                                     window.dispatchEvent(new Event('resize'));
                                 }, 50);
                             });
@@ -1762,13 +1618,13 @@
 
                 currentPanel = panelId;
 
-                // 鏇存柊 URL 鍝堝笇锛堢敤浜庡埛鏂板悗鎭㈠鐣岄潰鐘舵€侊級
+                // 更新 URL 哈希（用于刷新后恢复界面状态）
                 var targetHash = '#panel=' + panelId;
                 if (window.location.hash !== targetHash) {
                     history.pushState(null, '', targetHash);
                 }
 
-                // 鍔犺浇瀵瑰簲闈㈡澘鏁版嵁
+                // 加载对应面板数据
                 if (panelId === 'users' && window.UserManagement) {
                     window.UserManagement.loadUsers();
                 } else if (panelId === 'devices' && window.DeviceVersion) {
@@ -1780,29 +1636,32 @@
                 }
             },
 
-            // 浠?URL 鍝堝笇鍒濆鍖栵紙鐧诲綍鍚庤皟鐢級
+            // 从 URL 哈希初始化（登录后调用）
             initFromHash: function () {
                 var panelId = getPanelFromHash();
                 this.navigate(panelId);
             }
         };
 
-        // 瀵艰埅鐐瑰嚮浜嬩欢
+        // 导航点击事件
         document.querySelectorAll('.nav-item').forEach(function (item) {
             item.addEventListener('click', function () {
                 var panel = this.getAttribute('data-page');
                 window.Router.navigate(panel);
-                // 绉诲姩绔叧闂晶鏍?                closeSidebarMobile();
+                // 移动端关闭侧栏
+                closeSidebarMobile();
             });
         });
 
-        // 鐩戝惉娴忚鍣ㄥ墠杩?鍚庨€€ 鈥?浠?URL 鍝堝笇鎭㈠鐣岄潰
+        // 监听浏览器前进/后退 — 从 URL 哈希恢复界面
         window.addEventListener('popstate', function () {
             var panelId = getPanelFromHash();
-            // 寮哄埗瀵艰埅锛堣烦杩?currentPanel 鐩哥瓑妫€鏌ワ紝瑙ｅ喅鍚庨€€/鍓嶈繘鍙兘鍚?panel 闂锛?            window.Router.navigate(panelId, true);
+            // 强制导航（跳过 currentPanel 相等检查，解决后退/前进可能同 panel 问题）
+            window.Router.navigate(panelId, true);
         });
 
-        // 绉诲姩绔晶鏍忔帶鍒?        var hamburgerBtn = document.getElementById('hamburger-btn');
+        // 移动端侧栏控制
+        var hamburgerBtn = document.getElementById('hamburger-btn');
         var sidebarOverlay = document.getElementById('sidebar-overlay');
 
         function openSidebarMobile() {
@@ -1832,7 +1691,7 @@
     })();
 
     // ============================================
-    // user-management.js - 鐢ㄦ埛绠＄悊閫昏緫
+    // user-management.js - 用户管理逻辑
     // ============================================
     (function () {
         'use strict';
@@ -1853,7 +1712,8 @@
                 page = page || 1;
                 currentPage = page;
 
-                // 鏄剧ず楠ㄦ灦灞?                document.getElementById('user-list-skeleton').style.display = '';
+                // 显示骨架屏
+                document.getElementById('user-list-skeleton').style.display = '';
                 document.getElementById('user-list-container').style.display = 'none';
                 document.getElementById('user-empty-state').style.display = 'none';
                 document.getElementById('user-error-state').style.display = 'none';
@@ -1874,7 +1734,7 @@
                         document.getElementById('user-error-state').style.display = '';
                     });
                 } else {
-                    // 妯℃嫙鏁版嵁
+                    // 模拟数据
                     setTimeout(function () {
                         var mockData = generateMockUsers();
                         renderUsers(mockData.users, mockData);
@@ -1887,7 +1747,8 @@
         function renderUsers(users, data) {
             document.getElementById('user-list-skeleton').style.display = 'none';
 
-            // 闃插尽鎬у墠绔繃婊わ細鐢ㄦ埛鍒楄〃鍙婂叾琛嶇敓鏁版嵁锛堟悳绱?绛涢€?瀵煎嚭锛変笉灞曠ず瓒呯骇绠＄悊鍛?            if (users && users.length) {
+            // 防御性前端过滤：用户列表及其衍生数据（搜索/筛选/导出）不展示超级管理员
+            if (users && users.length) {
                 users = users.filter(function (u) {
                     return u && u.role !== 'role_super_admin';
                 });
@@ -1928,7 +1789,7 @@
                 var roleActionsHtml = '';
                 if (canManage && user.role !== 'role_super_admin') {
                     roleActionsHtml = '<div class="role-dropdown-wrapper">' +
-                        '<button class="role-change-btn" data-user-id="' + user.id + '" data-user-name="' + (user.nickname || user.username) + '" data-current-role="' + user.role + '">淇敼瑙掕壊</button>' +
+                        '<button class="role-change-btn" data-user-id="' + user.id + '" data-user-name="' + (user.nickname || user.username) + '" data-current-role="' + user.role + '">修改角色</button>' +
                         '</div>';
                 }
 
@@ -1942,13 +1803,13 @@
                     '<div class="user-meta">' +
                     '<span class="tag ' + roleClass + '">' + roleLabel + '</span>' +
                     roleActionsHtml +
-                    '<span class="user-device-count">' + deviceCount + ' 鍙拌澶?/span>' +
+                    '<span class="user-device-count">' + deviceCount + ' 台设备</span>' +
                     '</div>' +
                     '</div>' +
                     '<div class="device-sublist" id="device-sublist-' + user.id + '">' +
                     '<table class="device-table">' +
                     '<thead><tr>' +
-                    '<th>璁惧鍚嶇О</th><th>MAC鍦板潃</th><th>璁惧鍚嶇О</th><th>鍥轰欢鐗堟湰</th><th>鐘舵€?/th><th>娉ㄥ唽鏃堕棿</th><th>鏈€杩戝湪绾?/th>' +
+                    '<th>设备名称</th><th>MAC地址</th><th>设备名称</th><th>固件版本</th><th>状态</th><th>注册时间</th><th>最近在线</th>' +
                     '</tr></thead>' +
                     '<tbody id="device-tbody-' + user.id + '">' +
                     '<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--color-text-muted);"><div class="skeleton" style="height:20px;width:80%;margin:0 auto;"></div></td></tr>' +
@@ -1958,7 +1819,7 @@
 
                 userListEl.appendChild(item);
 
-                // 鐐瑰嚮灞曞紑/鎶樺彔
+                // 点击展开/折叠
                 var summary = item.querySelector('.user-summary');
                 summary.addEventListener('click', function () {
                     var userId = this.dataset.userId;
@@ -1966,7 +1827,7 @@
                 });
             });
 
-            // 缁戝畾瑙掕壊淇敼鎸夐挳
+            // 绑定角色修改按钮
             document.querySelectorAll('.role-change-btn').forEach(function (btn) {
                 btn.addEventListener('click', function (e) {
                     e.stopPropagation();
@@ -1986,7 +1847,7 @@
                 return;
             }
 
-            // 鎵嬮鐞存ā寮忥細鏀惰捣鍏朵粬
+            // 手风琴模式：收起其他
             document.querySelectorAll('.device-sublist.expanded').forEach(function (el) {
                 el.classList.remove('expanded');
             });
@@ -1998,7 +1859,7 @@
             if (arrow) arrow.classList.add('expanded');
             currentExpandedUserId = userId;
 
-            // 鍔犺浇璁惧鏁版嵁
+            // 加载设备数据
             loadUserDevices(userId);
         }
 
@@ -2013,10 +1874,10 @@
                     var devices = data.devices || [];
                     renderDevices(tbody, devices);
                 }).catch(function () {
-                    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:16px;color:var(--color-error);">鍔犺浇澶辫触</td></tr>';
+                    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:16px;color:var(--color-error);">加载失败</td></tr>';
                 });
             } else {
-                // 妯℃嫙鏁版嵁
+                // 模拟数据
                 setTimeout(function () {
                     var mockDevices = generateMockDevices(userId);
                     renderDevices(tbody, mockDevices);
@@ -2026,14 +1887,14 @@
 
         function renderDevices(tbody, devices) {
             if (!devices || devices.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:16px;color:var(--color-text-muted);">鏆傛棤璁惧</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:16px;color:var(--color-text-muted);">暂无设备</td></tr>';
                 return;
             }
 
             var html = '';
             devices.forEach(function (device) {
                 var statusClass = getStatusClass(device.status);
-                var statusLabel = device.status_label || device.status || '鏈煡';
+                var statusLabel = device.status_label || device.status || '未知';
                 var firstSeen = device.first_seen_at || device.registered_at || '';
                 var lastSeen = device.last_seen_at || '';
                 if (window.Utils && window.Utils.formatDate) {
@@ -2081,10 +1942,10 @@
 
         function getRoleLabel(role) {
             switch (role) {
-                case 'role_usr_8f7d': return '鏅€氱敤鎴?;
-                case 'role_adm_3k9p': return '绠＄悊鍛?;
-                case 'role_super_admin': return '瓒呯骇绠＄悊鍛?;
-                default: return '鏈煡瑙掕壊';
+                case 'role_usr_8f7d': return '普通用户';
+                case 'role_adm_3k9p': return '管理员';
+                case 'role_super_admin': return '超级管理员';
+                default: return '未知角色';
             }
         }
 
@@ -2097,7 +1958,7 @@
             }
         }
 
-        // 瑙掕壊淇敼涓嬫媺鑿滃崟
+        // 角色修改下拉菜单
         function showRoleDropdown(btn) {
             var wrapper = btn.parentElement;
             var existingMenu = wrapper.querySelector('.role-dropdown-menu');
@@ -2114,8 +1975,8 @@
             menu.className = 'role-dropdown-menu show';
 
             var roles = [
-                { value: 'role_usr_8f7d', label: '鏅€氱敤鎴? },
-                { value: 'role_adm_3k9p', label: '绠＄悊鍛? }
+                { value: 'role_usr_8f7d', label: '普通用户' },
+                { value: 'role_adm_3k9p', label: '管理员' }
             ];
 
             roles.forEach(function (role) {
@@ -2137,7 +1998,7 @@
 
             wrapper.appendChild(menu);
 
-            // 鐐瑰嚮鍏朵粬鍦版柟鍏抽棴
+            // 点击其他地方关闭
             setTimeout(function () {
                 document.addEventListener('click', closeRoleMenu, { once: true });
             }, 0);
@@ -2154,32 +2015,32 @@
         function showRoleChangeConfirm(userId, userName, currentRole, targetRole, targetLabel) {
             var currentLabel = getRoleLabel(currentRole);
             var details = '<dl>' +
-                '<dt>鐢ㄦ埛</dt><dd>' + userName + '</dd>' +
-                '<dt>褰撳墠瑙掕壊</dt><dd>' + currentLabel + '</dd>' +
-                '<dt>鐩爣瑙掕壊</dt><dd>' + targetLabel + '</dd>' +
+                '<dt>用户</dt><dd>' + userName + '</dd>' +
+                '<dt>当前角色</dt><dd>' + currentLabel + '</dd>' +
+                '<dt>目标角色</dt><dd>' + targetLabel + '</dd>' +
                 '</dl>';
 
             window.Confirm.show({
-                title: '纭淇敼瑙掕壊锛?,
+                title: '确认修改角色？',
                 message: '',
                 details: details,
                 showWarning: true,
-                okText: '纭淇敼',
+                okText: '确认修改',
                 danger: false,
                 onConfirm: function () {
-                    // 璋冪敤 API 淇敼瑙掕壊
+                    // 调用 API 修改角色
                     var apiUpdateRole = window.Api && window.Api.updateUserRole;
                     if (apiUpdateRole) {
                         apiUpdateRole(userId, targetRole).then(function () {
-                            window.Toast.show('瑙掕壊淇敼鎴愬姛', 'success');
+                            window.Toast.show('角色修改成功', 'success');
                             window.UserManagement.loadUsers(currentPage);
                         }).catch(function (err) {
-                            window.Toast.show(err.message || '瑙掕壊淇敼澶辫触', 'error');
+                            window.Toast.show(err.message || '角色修改失败', 'error');
                         });
                     } else {
-                        // 妯℃嫙
+                        // 模拟
                         setTimeout(function () {
-                            window.Toast.show('瑙掕壊淇敼鎴愬姛', 'success');
+                            window.Toast.show('角色修改成功', 'success');
                             window.UserManagement.loadUsers(currentPage);
                         }, 500);
                     }
@@ -2187,7 +2048,7 @@
             });
         }
 
-        // 鎼滅储闃叉姈
+        // 搜索防抖
         var debouncedSearch = window.Utils && window.Utils.debounce ?
             window.Utils.debounce(function () {
                 searchKeyword = searchInput.value.trim();
@@ -2219,12 +2080,12 @@
             window.UserManagement.loadUsers(1);
         });
 
-        // 妯℃嫙鏁版嵁
+        // 模拟数据
         function generateMockUsers() {
             var users = [];
-            var names = ['寮犱笁', '鏉庡洓', '鐜嬩簲', '璧靛叚', '閽变竷', '瀛欏叓', '鍛ㄤ節', '鍚村崄', '閮戝崄涓€', '鍐崄浜?];
+            var names = ['张三', '李四', '王五', '赵六', '钱七', '孙八', '周九', '吴十', '郑十一', '冯十二'];
             var roles = ['role_usr_8f7d', 'role_adm_3k9p'];
-            var roleLabels = ['鏅€氱敤鎴?, '绠＄悊鍛?];
+            var roleLabels = ['普通用户', '管理员'];
             var phones = ['13800138000', '13900139000', '13700137000', '13600136000', '13500135000', '13400134000', '13300133000', '13200132000', '13100131000', '13000130000'];
 
             for (var i = 0; i < 20; i++) {
@@ -2254,12 +2115,12 @@
             var count = Math.floor(Math.random() * 4) + 1;
             var models = ['Raspberry Pi 4', 'Raspberry Pi 5', 'Jetson Nano', 'Orange Pi 5', 'Rock 5B'];
             var statuses = ['online', 'offline', 'unknown'];
-            var statusLabels = ['鍦ㄧ嚎', '绂荤嚎', '鏈煡'];
+            var statusLabels = ['在线', '离线', '未知'];
 
             for (var i = 0; i < count; i++) {
                 var si = i % statuses.length;
                 devices.push({
-                    device_name: '璁惧' + (i + 1) + '-' + userId,
+                    device_name: '设备' + (i + 1) + '-' + userId,
                     mac: 'b8:27:eb:' + String(Math.floor(Math.random() * 256)).padStart(3, '0') + ':' + String(Math.floor(Math.random() * 256)).padStart(3, '0') + ':' + String(Math.floor(Math.random() * 256)).padStart(3, '0'),
                     model: models[i % models.length],
                     firmware_version: 'V' + (Math.floor(Math.random() * 3) + 1) + '.' + Math.floor(Math.random() * 10) + '.' + Math.floor(Math.random() * 10),
@@ -2274,12 +2135,12 @@
     })();
 
     // ============================================
-    // device-version.js - 璁惧鐗堟湰绠＄悊閫昏緫
+    // device-version.js - 设备版本管理逻辑
     // ============================================
     (function () {
         'use strict';
 
-        // HTML 杞箟杈呭姪鍑芥暟
+        // HTML 转义辅助函数
         function escapeHtml(str) {
             if (!str) return '';
             var div = document.createElement('div');
@@ -2343,36 +2204,37 @@
                 var isPublished = v.is_published || false;
                 var versionId = v.id;
 
-                // 纭繚鐗堟湰鍙锋湁 V 鍓嶇紑
+                // 确保版本号有 V 前缀
                 if (versionNum && versionNum.charAt(0).toUpperCase() !== 'V') {
                     versionNum = 'V' + versionNum;
                 }
 
-                // 浠?URL 涓彁鍙栨枃浠跺悕浣滀负鏄剧ず鍚嶇О
+                // 从 URL 中提取文件名作为显示名称
                 var urlDisplayName = '';
                 if (versionUrl) {
                     var urlParts = versionUrl.split('/');
                     urlDisplayName = urlParts[urlParts.length - 1] || versionUrl;
-                    // 濡傛灉鏂囦欢鍚嶅お闀匡紝杩涗竴姝ユ埅鏂?                    if (urlDisplayName.length > 30) {
-                        urlDisplayName = urlDisplayName.substring(0, 12) + '鈥? + urlDisplayName.substring(urlDisplayName.length - 12);
+                    // 如果文件名太长，进一步截断
+                    if (urlDisplayName.length > 30) {
+                        urlDisplayName = urlDisplayName.substring(0, 12) + '…' + urlDisplayName.substring(urlDisplayName.length - 12);
                     }
                 }
 
-                // 鎴柇鐗堟湰鎻忚堪鏄剧ず锛堟渶澶?0涓瓧绗︼級
-                var shortDesc = versionDesc.length > 30 ? versionDesc.substring(0, 30) + '鈥? : versionDesc;
+                // 截断版本描述显示（最多30个字符）
+                var shortDesc = versionDesc.length > 30 ? versionDesc.substring(0, 30) + '…' : versionDesc;
 
                 var tr = document.createElement('tr');
                 tr.innerHTML = '<td><span class="version-number">' + versionNum + '</span></td>' +
-                    '<td class="version-link-cell"><a href="' + escapeAttr(versionUrl) + '" class="version-link" target="_blank" title="' + escapeAttr(versionUrl) + '"><span class="version-link-icon">鈫?/span><span class="version-link-text">' + escapeHtml(urlDisplayName) + '</span></a></td>' +
+                    '<td class="version-link-cell"><a href="' + escapeAttr(versionUrl) + '" class="version-link" target="_blank" title="' + escapeAttr(versionUrl) + '"><span class="version-link-icon">→</span><span class="version-link-text">' + escapeHtml(urlDisplayName) + '</span></a></td>' +
                     '<td><span class="version-desc" title="' + escapeAttr(versionDesc) + '">' + escapeHtml(shortDesc) + '</span></td>' +
                     '<td><div class="version-actions">' +
-                    '<button class="btn-publish' + (isPublished ? ' published' : '') + '" data-id="' + versionId + '">' + (isPublished ? '宸插彂甯? : '鍙戝竷') + '</button>' +
-                    '<button class="btn-delete-version" data-id="' + versionId + '" data-version="' + versionNum + '">鍒犻櫎</button>' +
+                    '<button class="btn-publish' + (isPublished ? ' published' : '') + '" data-id="' + versionId + '">' + (isPublished ? '已发布' : '发布') + '</button>' +
+                    '<button class="btn-delete-version" data-id="' + versionId + '" data-version="' + versionNum + '">删除</button>' +
                     '</div></td>';
 
                 tbody.appendChild(tr);
 
-                // 鍙戝竷鎸夐挳锛堝弻鐘舵€佸垏鎹級
+                // 发布按钮（双状态切换）
                 var publishBtn = tr.querySelector('.btn-publish');
                 publishBtn.addEventListener('click', function () {
                     var currentState = this.classList.contains('published');
@@ -2380,7 +2242,7 @@
                     togglePublishVersion(this.dataset.id, this, newState);
                 });
 
-                // 鍒犻櫎鎸夐挳
+                // 删除按钮
                 var deleteBtn = tr.querySelector('.btn-delete-version');
                 deleteBtn.addEventListener('click', function () {
                     var id = this.dataset.id;
@@ -2395,73 +2257,75 @@
             var apiUpdate = window.Api && window.Api.updateVersion;
 
             if (apiToggle) {
-                // 浣跨敤涓撶敤 toggle API锛堝甫浜嬪姟淇濇姢锛?                btn.disabled = true;
+                // 使用专用 toggle API（带事务保护）
+                btn.disabled = true;
                 var originalText = btn.textContent;
-                btn.textContent = '鍒囨崲涓?..';
+                btn.textContent = '切换中...';
 
                 apiToggle(id, newState).then(function (result) {
-                    btn.textContent = newState ? '宸插彂甯? : '鍙戝竷';
+                    btn.textContent = newState ? '已发布' : '发布';
                     if (newState) {
                         btn.classList.add('published');
                     } else {
                         btn.classList.remove('published');
                     }
                     btn.disabled = false;
-                    window.Toast.show(newState ? '鐗堟湰鍙戝竷鎴愬姛' : '鐗堟湰宸插彇娑堝彂甯?, 'success');
+                    window.Toast.show(newState ? '版本发布成功' : '版本已取消发布', 'success');
                 }).catch(function (err) {
                     btn.textContent = originalText;
                     btn.disabled = false;
-                    window.Toast.show(err.message || '鎿嶄綔澶辫触', 'error');
+                    window.Toast.show(err.message || '操作失败', 'error');
                 });
             } else if (apiUpdate) {
-                // 鍥為€€鍒伴€氱敤鏇存柊 API锛堣缃?is_published锛?                btn.disabled = true;
-                btn.textContent = '鍒囨崲涓?..';
+                // 回退到通用更新 API（设置 is_published）
+                btn.disabled = true;
+                btn.textContent = '切换中...';
 
                 apiUpdate(id, { is_published: newState }).then(function () {
-                    btn.textContent = newState ? '宸插彂甯? : '鍙戝竷';
+                    btn.textContent = newState ? '已发布' : '发布';
                     if (newState) {
                         btn.classList.add('published');
                     } else {
                         btn.classList.remove('published');
                     }
                     btn.disabled = false;
-                    window.Toast.show(newState ? '鐗堟湰鍙戝竷鎴愬姛' : '鐗堟湰宸插彇娑堝彂甯?, 'success');
+                    window.Toast.show(newState ? '版本发布成功' : '版本已取消发布', 'success');
                 }).catch(function (err) {
                     btn.textContent = btn.textContent;
                     btn.disabled = false;
-                    window.Toast.show(err.message || '鎿嶄綔澶辫触', 'error');
+                    window.Toast.show(err.message || '操作失败', 'error');
                 });
             } else {
-                // 绂荤嚎妯″紡 mock
+                // 离线模式 mock
                 setTimeout(function () {
-                    btn.textContent = newState ? '宸插彂甯? : '鍙戝竷';
+                    btn.textContent = newState ? '已发布' : '发布';
                     if (newState) {
                         btn.classList.add('published');
                     } else {
                         btn.classList.remove('published');
                     }
-                    window.Toast.show(newState ? '鐗堟湰鍙戝竷鎴愬姛' : '鐗堟湰宸插彇娑堝彂甯?, 'success');
+                    window.Toast.show(newState ? '版本发布成功' : '版本已取消发布', 'success');
                 }, 500);
             }
         }
 
         function deleteVersion(id, versionNum) {
             window.Confirm.show({
-                title: '纭畾瑕佸垹闄? + versionNum + '鍚楋紵',
-                message: '姝ゆ搷浣滀笉鍙挙閿€',
-                okText: '鍒犻櫎',
+                title: '确定要删除' + versionNum + '吗？',
+                message: '此操作不可撤销',
+                okText: '删除',
                 onConfirm: function () {
                     var apiDelete = window.Api && window.Api.deleteVersion;
                     if (apiDelete) {
                         apiDelete(id).then(function () {
-                            window.Toast.show('鐗堟湰宸插垹闄?, 'success');
+                            window.Toast.show('版本已删除', 'success');
                             window.DeviceVersion.loadVersions();
                         }).catch(function (err) {
-                            window.Toast.show(err.message || '鍒犻櫎澶辫触', 'error');
+                            window.Toast.show(err.message || '删除失败', 'error');
                         });
                     } else {
                         setTimeout(function () {
-                            window.Toast.show('鐗堟湰宸插垹闄?, 'success');
+                            window.Toast.show('版本已删除', 'success');
                             window.DeviceVersion.loadVersions();
                         }, 500);
                     }
@@ -2469,7 +2333,7 @@
             });
         }
 
-        // 娣诲姞鐗堟湰妯℃€佹
+        // 添加版本模态框
         var addBtn = document.getElementById('btn-add-version');
         var versionModal = document.getElementById('add-version-modal');
         var versionClose = document.getElementById('modal-version-close');
@@ -2500,7 +2364,8 @@
             window.Modal.close('add-version-modal');
         });
 
-        // 琛ㄥ崟楠岃瘉 - 鐗堟湰鍙?        versionNumberInput.addEventListener('blur', function () {
+        // 表单验证 - 版本号
+        versionNumberInput.addEventListener('blur', function () {
             validateVersionNumber();
         });
 
@@ -2524,13 +2389,13 @@
             var val = versionNumberInput.value.trim();
             if (!val) {
                 versionNumberInput.classList.add('error');
-                versionNumberError.textContent = '璇疯緭鍏ョ増鏈彿';
+                versionNumberError.textContent = '请输入版本号';
                 versionNumberError.classList.add('visible');
                 return false;
             }
             if (val.length > 64) {
                 versionNumberInput.classList.add('error');
-                versionNumberError.textContent = '鐗堟湰鍙烽暱搴︿笉鑳借秴杩?4涓瓧绗?;
+                versionNumberError.textContent = '版本号长度不能超过64个字符';
                 versionNumberError.classList.add('visible');
                 return false;
             }
@@ -2543,16 +2408,16 @@
             var val = versionUrlInput.value.trim();
             if (!val) {
                 versionUrlInput.classList.add('error');
-                versionUrlError.textContent = '璇疯緭鍏ョ増鏈摼鎺?;
+                versionUrlError.textContent = '请输入版本链接';
                 versionUrlError.classList.add('visible');
                 return false;
             }
-            // 甯歌 URL 鏍￠獙
+            // 常规 URL 校验
             try {
                 new URL(val);
             } catch (e) {
                 versionUrlInput.classList.add('error');
-                versionUrlError.textContent = '璇疯緭鍏ユ湁鏁堢殑鐗堟湰閾炬帴';
+                versionUrlError.textContent = '请输入有效的版本链接';
                 versionUrlError.classList.add('visible');
                 return false;
             }
@@ -2571,7 +2436,7 @@
             var url = versionUrlInput.value.trim();
             var desc = versionDescInput.value.trim();
 
-            // 纭繚鐗堟湰鍙锋湁 V 鍓嶇紑
+            // 确保版本号有 V 前缀
             if (version.toUpperCase().startsWith('V')) {
                 version = version.toUpperCase().charAt(0) + version.substring(1);
             } else {
@@ -2583,15 +2448,15 @@
             if (apiCreate) {
                 apiCreate({ version: version, release_url: url, release_notes: desc }).then(function () {
                     window.Modal.close('add-version-modal');
-                    window.Toast.show('鐗堟湰娣诲姞鎴愬姛', 'success');
+                    window.Toast.show('版本添加成功', 'success');
                     window.DeviceVersion.loadVersions();
                 }).catch(function (err) {
-                    window.Toast.show(err.message || '娣诲姞澶辫触', 'error');
+                    window.Toast.show(err.message || '添加失败', 'error');
                 });
             } else {
                 setTimeout(function () {
                     window.Modal.close('add-version-modal');
-                    window.Toast.show('鐗堟湰娣诲姞鎴愬姛', 'success');
+                    window.Toast.show('版本添加成功', 'success');
                     window.DeviceVersion.loadVersions();
                 }, 500);
             }
@@ -2599,28 +2464,30 @@
 
         function generateMockVersions() {
             return [
-                { id: 1, version: 'V2.1.0', url: 'https://releases.example.com/firmware/v2.1.0.bin', is_published: true, release_notes: '鏂板杩滅▼缁堢鍔熻兘锛屼紭鍖栬澶囧垪琛ㄥ姞杞介€熷害锛屼慨澶嶅凡鐭ug' },
-                { id: 2, version: 'V2.0.0', url: 'https://releases.example.com/firmware/v2.0.0.bin', is_published: false, release_notes: '鍏ㄩ潰鍗囩骇绯荤粺鏋舵瀯锛屾敮鎸佸璁惧鎵归噺绠＄悊锛屾柊澧炲畨鍏ㄥ璁″姛鑳? },
-                { id: 3, version: 'V1.5.2', url: 'https://releases.example.com/firmware/v1.5.2.bin', is_published: false, release_notes: '淇璁惧蹇冭烦瓒呮椂璇姤闂' },
-                { id: 4, version: 'V1.5.1', url: 'https://releases.example.com/firmware/v1.5.1.bin', is_published: false, release_notes: '浼樺寲璁惧鐘舵€佸悓姝ユ満鍒讹紝鎻愬崌绯荤粺绋冲畾鎬? },
-                { id: 5, version: 'V1.0.0', url: 'https://releases.example.com/firmware/v1.0.0.bin', is_published: false, release_notes: '鍒濆鐗堟湰鍙戝竷锛屾敮鎸佽澶囨敞鍐屻€佸績璺崇洃鎺с€佽繙绋嬬鐞? }
+                { id: 1, version: 'V2.1.0', url: 'https://releases.example.com/firmware/v2.1.0.bin', is_published: true, release_notes: '新增远程终端功能，优化设备列表加载速度，修复已知Bug' },
+                { id: 2, version: 'V2.0.0', url: 'https://releases.example.com/firmware/v2.0.0.bin', is_published: false, release_notes: '全面升级系统架构，支持多设备批量管理，新增安全审计功能' },
+                { id: 3, version: 'V1.5.2', url: 'https://releases.example.com/firmware/v1.5.2.bin', is_published: false, release_notes: '修复设备心跳超时误报问题' },
+                { id: 4, version: 'V1.5.1', url: 'https://releases.example.com/firmware/v1.5.1.bin', is_published: false, release_notes: '优化设备状态同步机制，提升系统稳定性' },
+                { id: 5, version: 'V1.0.0', url: 'https://releases.example.com/firmware/v1.0.0.bin', is_published: false, release_notes: '初始版本发布，支持设备注册、心跳监控、远程管理' }
             ];
         }
 
-        // 鏁版嵁鍔犺浇鐢?Router.navigate() 缁熶竴绠＄悊锛屼笉鍦ㄩ〉闈㈠姞杞芥椂鑷姩棰勫姞杞?    })();
+        // 数据加载由 Router.navigate() 统一管理，不在页面加载时自动预加载
+    })();
 
     // ============================================
-    // dashboard.js - 浠〃鐩橀€昏緫锛堝浘琛ㄥ垵濮嬪寲涓庢洿鏂帮級
+    // dashboard.js - 仪表盘逻辑（图表初始化与更新）
     // ============================================
     (function () {
         'use strict';
 
-        // 鍥捐〃瀹炰緥缂撳瓨
+        // 图表实例缓存
         var chartInstances = {};
 
         window.Dashboard = {
             loadAll: function () {
-                // 鏄剧ず楠ㄦ灦灞?                document.getElementById('dashboard-skeleton').style.display = '';
+                // 显示骨架屏
+                document.getElementById('dashboard-skeleton').style.display = '';
                 document.getElementById('dashboard-content').style.display = 'none';
                 document.getElementById('dashboard-empty-state').style.display = 'none';
                 document.getElementById('dashboard-error-state').style.display = 'none';
@@ -2650,7 +2517,7 @@
                         document.getElementById('dashboard-error-state').style.display = '';
                     });
                 } else {
-                    // 妯℃嫙鏁版嵁
+                    // 模拟数据
                     setTimeout(function () {
                         var mockOverview = { total_users: 156, total_devices: 412, online_devices: 198, active_users_today: 45, new_users_this_week: 12, new_devices_today: 8, quant_devices: 350, unknown_devices: 4 };
                         var mockDeviceStatus = { online: 198, offline: 180, unknown: 4 };
@@ -2659,10 +2526,10 @@
                             { model: 'Raspberry Pi 5', count: 120 },
                             { model: 'Jetson Nano', count: 80 },
                             { model: 'Orange Pi 5', count: 42 },
-                            { model: '鍏朵粬', count: 20 }
+                            { model: '其他', count: 20 }
                         ];
                         var mockDeviceTrends = generateTrendData(30);
-                        var mockUserStats = { distribution: [{ label: '1鍙?, count: 60 }, { label: '2鍙?, count: 50 }, { label: '3鍙?, count: 30 }, { label: '4鍙?', count: 16 }], device_per_user: 2.64, top_user: 'zhangsan(5鍙?', quant_ratio: '85%', online_rate: '48%' };
+                        var mockUserStats = { distribution: [{ label: '1台', count: 60 }, { label: '2台', count: 50 }, { label: '3台', count: 30 }, { label: '4台+', count: 16 }], device_per_user: 2.64, top_user: 'zhangsan(5台)', quant_ratio: '85%', online_rate: '48%' };
                         renderDashboard(mockOverview, mockDeviceStatus, mockDeviceModel, mockDeviceTrends, mockUserStats);
                     }, 800);
                 }
@@ -2679,34 +2546,34 @@
 
             document.getElementById('dashboard-content').style.display = '';
 
-            // 鏇存柊 KPI
+            // 更新 KPI
             document.getElementById('kpi-total-users').textContent = overview.total_users || '--';
             document.getElementById('kpi-total-devices').textContent = overview.total_devices || '--';
             document.getElementById('kpi-online-devices').textContent = overview.online_devices || '--';
             document.getElementById('kpi-active-users').textContent = overview.active_users_today || '--';
 
             if (overview.new_users_this_week !== undefined) {
-                document.getElementById('kpi-users-trend').textContent = '鈫?' + overview.new_users_this_week + ' 杈冧笂鍛?;
+                document.getElementById('kpi-users-trend').textContent = '↑ ' + overview.new_users_this_week + ' 较上周';
             }
             if (overview.new_devices_today !== undefined) {
-                document.getElementById('kpi-devices-trend').textContent = '鈫?' + overview.new_devices_today + ' 杈冩槰鏃?;
+                document.getElementById('kpi-devices-trend').textContent = '↑ ' + overview.new_devices_today + ' 较昨日';
             }
             if (overview.online_devices && overview.total_devices) {
                 var rate = Math.round((overview.online_devices / overview.total_devices) * 100);
-                document.getElementById('kpi-online-trend').textContent = rate + '% 鍗犳瘮';
+                document.getElementById('kpi-online-trend').textContent = rate + '% 占比';
             }
 
-            // 鏇存柊鍏抽敭鎸囨爣锛堝吋瀹瑰悗绔?API 瀛楁鍚嶏級
+            // 更新关键指标（兼容后端 API 字段名）
             if (userStats) {
                 var devicePerUser = userStats.avg_devices_per_user !== undefined ? userStats.avg_devices_per_user : userStats.device_per_user;
-                document.getElementById('metric-device-per-user').textContent = devicePerUser !== undefined ? devicePerUser + ' 鍙? : '--';
+                document.getElementById('metric-device-per-user').textContent = devicePerUser !== undefined ? devicePerUser + ' 台' : '--';
 
                 var topUser = userStats.most_active_user;
                 var topUserText = '--';
                 if (userStats.top_user) {
                     topUserText = userStats.top_user;
                 } else if (topUser && topUser.username) {
-                    topUserText = topUser.username + ' (' + topUser.device_count + ' 鍙?';
+                    topUserText = topUser.username + ' (' + topUser.device_count + ' 台)';
                 }
                 document.getElementById('metric-top-user').textContent = topUserText;
 
@@ -2723,20 +2590,21 @@
                 document.getElementById('metric-online-rate').textContent = onlineRate || '--';
             }
 
-            // 娓叉煋鍥捐〃
+            // 渲染图表
             renderDeviceStatusChart(deviceStatus, overview.total_devices);
             renderDeviceModelChart(deviceModel);
             renderDeviceTrendsChart(deviceTrends);
             renderUserDeviceChart(userStats);
         }
 
-        // 璁惧鐘舵€佸垎甯?- 鐜舰鍥?        function renderDeviceStatusChart(data, total) {
+        // 设备状态分布 - 环形图
+        function renderDeviceStatusChart(data, total) {
             var canvas = document.getElementById('deviceStatusChart');
             if (!canvas) return;
 
             var ctx = canvas.getContext('2d');
 
-            // 娓呯悊 canvas 涓婂彲鑳芥畫鐣欑殑鏃?Chart 瀹炰緥
+            // 清理 canvas 上可能残留的旧 Chart 实例
             var existingChart = Chart.getChart(canvas);
             if (existingChart) existingChart.destroy();
 
@@ -2744,15 +2612,16 @@
                 chartInstances.deviceStatus.destroy();
             }
 
-            // 鍏煎鍚庣 API 杩斿洖鏍煎紡锛歿labels, values, colors} 鎴?{online, offline, unknown}
+            // 兼容后端 API 返回格式：{labels, values, colors} 或 {online, offline, unknown}
             var labels, values, colors;
             if (data && data.labels) {
-                // 鍚庣 API 鏍煎紡
+                // 后端 API 格式
                 labels = data.labels;
                 values = data.values || [];
                 colors = data.colors || [];
             } else {
-                // 鏃ф牸寮忓吋瀹?                labels = ['鍦ㄧ嚎', '绂荤嚎', '鏈煡'];
+                // 旧格式兼容
+                labels = ['在线', '离线', '未知'];
                 values = [data.online || 0, data.offline || 0, data.unknown || 0];
                 colors = ['#22C55E', '#EF4444', '#F59E0B'];
             }
@@ -2806,27 +2675,28 @@
                         ctx.fillText(total || '0', centerX, centerY - 8);
                         ctx.font = '12px Inter, sans-serif';
                         ctx.fillStyle = '#64748B';
-                        ctx.fillText('璁惧鎬绘暟', centerX, centerY + 16);
+                        ctx.fillText('设备总数', centerX, centerY + 16);
                         ctx.restore();
                     }
                 }]
             });
         }
 
-        // 璁惧鍨嬪彿鍒嗗竷 - 妯悜鏌辩姸鍥?        function renderDeviceModelChart(data) {
+        // 设备型号分布 - 横向柱状图
+        function renderDeviceModelChart(data) {
             var canvas = document.getElementById('deviceModelChart');
             if (!canvas) return;
 
             if (chartInstances.deviceModel) chartInstances.deviceModel.destroy();
 
-            // 娓呯悊 canvas 涓婂彲鑳芥畫鐣欑殑鏃?Chart 瀹炰緥
+            // 清理 canvas 上可能残留的旧 Chart 实例
             var existingChart = Chart.getChart(canvas);
             if (existingChart) existingChart.destroy();
 
-            // 鍏煎鍚庣 API 杩斿洖鏍煎紡锛歿labels, values} 鎴栨暟缁?[{model, count}]
+            // 兼容后端 API 返回格式：{labels, values} 或数组 [{model, count}]
             var labels, values;
             if (data && data.labels) {
-                // 鍚庣 API 鏍煎紡
+                // 后端 API 格式
                 labels = data.labels.slice().reverse();
                 values = data.values.slice().reverse();
             } else {
@@ -2857,7 +2727,7 @@
                         legend: { display: false },
                         tooltip: {
                             callbacks: {
-                                label: function (ctx) { return ctx.parsed.x + ' 鍙?; }
+                                label: function (ctx) { return ctx.parsed.x + ' 台'; }
                             }
                         }
                     },
@@ -2876,11 +2746,12 @@
             });
         }
 
-        // 璁惧娉ㄥ唽瓒嬪娍 - 鎶樼嚎鍥?        function renderDeviceTrendsChart(data) {
+        // 设备注册趋势 - 折线图
+        function renderDeviceTrendsChart(data) {
             var canvas = document.getElementById('deviceTrendsChart');
             if (!canvas) return;
 
-            // 娓呯悊 canvas 涓婂彲鑳芥畫鐣欑殑鏃?Chart 瀹炰緥
+            // 清理 canvas 上可能残留的旧 Chart 实例
             var existingTrendChart = Chart.getChart(canvas);
             if (existingTrendChart) existingTrendChart.destroy();
 
@@ -2903,7 +2774,7 @@
                     labels: dates,
                     datasets: [
                         {
-                            label: '鏂板璁惧',
+                            label: '新增设备',
                             data: newDevices,
                             borderColor: '#0891B2',
                             backgroundColor: 'rgba(8,145,178,0.1)',
@@ -2914,7 +2785,7 @@
                             borderWidth: 2
                         },
                         {
-                            label: '鏂板鐢ㄦ埛',
+                            label: '新增用户',
                             data: newUsers,
                             borderColor: '#22D3EE',
                             backgroundColor: 'rgba(34,211,238,0.1)',
@@ -2965,11 +2836,12 @@
             });
         }
 
-        // 鐢ㄦ埛璁惧鏁伴噺鍒嗗竷 - 鏌辩姸鍥?        function renderUserDeviceChart(userStats) {
+        // 用户设备数量分布 - 柱状图
+        function renderUserDeviceChart(userStats) {
             var canvas = document.getElementById('userDeviceChart');
             if (!canvas) return;
 
-            // 娓呯悊 canvas 涓婂彲鑳芥畫鐣欑殑鏃?Chart 瀹炰緥
+            // 清理 canvas 上可能残留的旧 Chart 实例
             var existingUserChart = Chart.getChart(canvas);
             if (existingUserChart) existingUserChart.destroy();
 
@@ -2978,7 +2850,7 @@
             var distribution = (userStats && (userStats.device_count_distribution || userStats.distribution)) || [];
 
             if (distribution.length === 0) {
-                distribution = [{ label: '1鍙?, count: 60 }, { label: '2鍙?, count: 50 }, { label: '3鍙?, count: 30 }, { label: '4鍙?', count: 16 }];
+                distribution = [{ label: '1台', count: 60 }, { label: '2台', count: 50 }, { label: '3台', count: 30 }, { label: '4台+', count: 16 }];
             }
 
             var labels = distribution.map(function (d) { return d.label || d.name || ''; });
@@ -3002,7 +2874,7 @@
                         legend: { display: false },
                         tooltip: {
                             callbacks: {
-                                label: function (ctx) { return ctx.parsed.y + ' 涓敤鎴?; }
+                                label: function (ctx) { return ctx.parsed.y + ' 个用户'; }
                             }
                         }
                     },
@@ -3021,7 +2893,7 @@
             });
         }
 
-        // 鐢熸垚妯℃嫙瓒嬪娍鏁版嵁
+        // 生成模拟趋势数据
         function generateTrendData(days) {
             var dates = [];
             var devices = [];
@@ -3041,7 +2913,7 @@
             return { dates: dates, new_devices: devices, new_users: users };
         }
 
-        // 鍛ㄦ湡鍒囨崲
+        // 周期切换
         document.getElementById('period-select').addEventListener('change', function () {
             var period = this.value;
             if (chartInstances.deviceTrends) {
@@ -3049,7 +2921,7 @@
                 delete chartInstances.deviceTrends;
             }
 
-            // 閲嶆柊鍔犺浇瓒嬪娍鏁版嵁
+            // 重新加载趋势数据
             var apiDeviceTrends = window.Api && window.Api.getDeviceTrends;
             if (apiDeviceTrends) {
                 document.getElementById('device-trends-chart').innerHTML = '<canvas id="deviceTrendsChart"></canvas>';
@@ -3059,7 +2931,8 @@
                     renderDeviceTrendsChart(null);
                 });
             } else {
-                // 鏍规嵁鍛ㄦ湡鐢熸垚涓嶅悓鏁版嵁閲?                var days = period === 'week' ? 7 : period === 'month' ? 30 : 365;
+                // 根据周期生成不同数据量
+                var days = period === 'week' ? 7 : period === 'month' ? 30 : 365;
                 document.getElementById('device-trends-chart').innerHTML = '<canvas id="deviceTrendsChart"></canvas>';
                 var mockData = generateTrendData(days);
                 renderDeviceTrendsChart(mockData);
