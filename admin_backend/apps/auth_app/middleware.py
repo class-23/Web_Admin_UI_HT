@@ -13,6 +13,7 @@ class AdminAuthMiddleware:
         '/api/auth/login/',
         '/api/auth/logout/',
         '/api/device-versions/latest-published/',
+        '/api/v1/cloud/',
         '/static/',
         '/css/',
         '/js/',

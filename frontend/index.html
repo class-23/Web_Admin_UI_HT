@@ -24,7 +24,6 @@
     <link rel="stylesheet" href="css/admin-management.css">
     <link rel="stylesheet" href="css/device-version.css">
     <link rel="stylesheet" href="css/dashboard.css">
-    <link rel="stylesheet" href="css/expert-management.css?v=2">
     <link rel="stylesheet" href="css/responsive.css">
 
     <style>
@@ -235,14 +234,6 @@
                         </svg>
                     </span>
                     <span>用户仪表盘</span>
-                </div>
-                <div class="nav-item" data-page="experts" data-title="专家系统">
-                    <span class="nav-icon">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="20" height="20">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456zM16.894 20.567L16.5 21.75l-.394-1.183a2.25 2.25 0 00-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 001.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 001.423 1.423l1.183.394-1.183.394a2.25 2.25 0 00-1.423 1.423z" />
-                        </svg>
-                    </span>
-                    <span>专家系统</span>
                 </div>
             </nav>
             <div class="sidebar-footer">v1.0.0</div>
@@ -556,83 +547,40 @@
                         </div>
                     </div>
 
-                    <!-- ============================================
-                         专家系统面板
-                         ============================================ -->
-                    <div class="content-panel" id="panel-experts">
-                        <div class="expert-toolbar">
-                            <div class="expert-toolbar-left">
-                                <div class="expert-search">
-                                    <span class="expert-search-icon">
-                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="16" height="16"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
-                                    </span>
-                                    <input type="text" class="expert-search-input" id="expert-search-input" placeholder="搜索 slug 或名称...">
-                                    <button class="search-clear" id="expert-search-clear" aria-label="清空搜索" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;color:#94A3B8;cursor:pointer;display:none;">
-                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="16" height="16"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                                    </button>
-                                </div>
-                                <select class="expert-filter-select" id="expert-kind-filter" title="类型">
-                                    <option value="">全部类型</option>
-                                    <option value="expert">单专家</option>
-                                    <option value="team">专家团</option>
-                                </select>
-                                <select class="expert-filter-select" id="expert-status-filter" title="状态">
-                                    <option value="">全部状态</option>
-                                    <option value="draft">草稿</option>
-                                    <option value="published">已发布</option>
-                                    <option value="archived">已归档</option>
-                                </select>
-                                <select class="expert-filter-select" id="expert-category-filter" title="分类">
-                                    <option value="">全部分类</option>
-                                </select>
-                                <button class="action-chip icon-only" id="expert-reload-btn" title="刷新">
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="14" height="14"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
-                                </button>
-                            </div>
-                            <div class="expert-toolbar-right">
-                                <button class="btn-primary btn-create-expert" id="btn-design-wizard" title="创建专家并上传发布">
-                                    <span class="btn-create-expert-icon">
-                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" width="14" height="14"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
-                                    </span>
-                                    <span class="btn-create-expert-label">创建专家</span>
-                                </button>
-                            </div>
-                        </div>
-
-                        <div class="content-card" id="expert-list-skeleton">
-                            <div class="card-body">
-                                <div class="skeleton skeleton-row" style="width:85%"></div>
-                                <div class="skeleton skeleton-row" style="width:75%"></div>
-                                <div class="skeleton skeleton-row" style="width:80%"></div>
-                                <div class="skeleton skeleton-row" style="width:60%"></div>
-                            </div>
-                        </div>
-
-                        <div class="content-card" id="expert-list-container" style="display:none;"></div>
-
-                        <div class="content-card text-center" id="expert-empty-state" style="display:none;">
-                            <div class="card-body empty-state" style="padding:48px 24px;">
-                                <div style="margin-bottom:12px;color:#94A3B8;">
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1" stroke="currentColor" width="56" height="56"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456zM16.894 20.567L16.5 21.75l-.394-1.183a2.25 2.25 0 00-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 001.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 001.423 1.423l1.183.394-1.183.394a2.25 2.25 0 00-1.423 1.423z"/></svg>
-                                </div>
-                                <p class="empty-state-text" style="font-size:15px;color:#475569;margin-bottom:4px;">还没有专家数据</p>
-                                <p class="empty-state-hint" style="font-size:13px;color:#94A3B8;margin-bottom:20px;">点击下方按钮，按 4 步向导创建一个专家</p>
-                                <button class="btn btn-primary" onclick="ExpertManagement.openDesignWizard()">
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" width="16" height="16" style="vertical-align:middle;margin-right:4px;"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
-                                    创建第一个专家
-                                </button>
-                            </div>
-                        </div>
-
-                        <div class="content-card text-center" id="expert-error-state" style="display:none;">
-                            <div class="card-body error-state">
-                                <p class="error-state-text">数据加载失败</p>
-                                <button class="btn btn-primary btn-sm" onclick="ExpertManagement.loadExperts()">重新加载</button>
-                            </div>
-                        </div>
-                    </div>
-
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 更改设备手机号 模态框 -->
+    <div class="modal-overlay" id="change-phone-modal" style="display:none;">
+        <div class="modal" style="max-width:440px;">
+            <div class="modal-header">
+                <h3>更改设备手机号</h3>
+                <button class="modal-close" id="change-phone-close" aria-label="关闭">×</button>
+            </div>
+            <div class="modal-body" style="padding:20px 24px;">
+                <div style="margin-bottom:8px;font-size:13px;color:var(--color-text-muted);">
+                    设备 MAC：<span id="change-phone-mac" style="font-family:monospace;color:#334155;"></span>
+                </div>
+                <div style="margin-bottom:8px;font-size:13px;color:var(--color-text-muted);">
+                    当前手机号：<span id="change-phone-current" style="font-family:monospace;color:#334155;"></span>
+                </div>
+                <label style="display:block;margin:16px 0 6px 0;font-size:13px;font-weight:600;color:#334155;">
+                    新手机号 <span style="color:#EF4444;">*</span>
+                </label>
+                <input type="tel" id="change-phone-input" class="input"
+                       placeholder="请输入 11 位手机号（1[3-9] 开头）"
+                       maxlength="20" autocomplete="off"
+                       style="width:100%;padding:8px 12px;border:1px solid #E2E8F0;border-radius:6px;font-size:14px;font-family:inherit;box-sizing:border-box;">
+                <div id="change-phone-error" style="margin-top:6px;font-size:12px;color:#EF4444;display:none;"></div>
+                <div style="margin-top:14px;padding:10px 12px;background:#FEF3C7;border:1px solid #FDE68A;border-radius:6px;font-size:12px;color:#92400E;">
+                    ⚠ 此操作会同时通知设备更新其内部存储的手机号，请确认新号码无误。
+                </div>
+            </div>
+            <div class="modal-footer" style="padding:12px 24px;border-top:1px solid #F1F5F9;display:flex;justify-content:flex-end;gap:8px;">
+                <button class="btn btn-secondary" id="change-phone-cancel">取消</button>
+                <button class="btn btn-primary" id="change-phone-ok">确认更改</button>
             </div>
         </div>
     </div>
@@ -699,413 +647,6 @@
     </div>
 
     <!-- ============================================
-         专家系统 - 详情抽屉
-         ============================================ -->
-    <div class="expert-drawer-overlay" id="expert-drawer-overlay"></div>
-    <aside class="expert-drawer" id="expert-drawer" aria-hidden="true">
-        <div class="expert-drawer-header" id="expert-drawer-header"></div>
-        <div class="expert-drawer-body">
-            <div class="expert-drawer-tabs">
-                <button class="expert-drawer-tab active" data-tab="basic">基本信息</button>
-                <button class="expert-drawer-tab" data-tab="versions">版本 <span class="badge" id="versions-count-badge">0</span></button>
-                <button class="expert-drawer-tab" data-tab="logs">审计日志 <span class="badge" id="logs-count-badge">0</span></button>
-                <div style="margin-left:auto;display:flex;gap:6px;align-items:center;padding:6px 0;">
-                    <button class="action-chip" id="expert-drawer-add-version">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="12" height="12"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
-                        新建版本
-                    </button>
-                    <button class="action-chip" id="expert-drawer-edit">编辑专家</button>
-                </div>
-            </div>
-            <div class="expert-tab-panel active" id="expert-drawer-tab-basic"></div>
-            <div class="expert-tab-panel" id="expert-drawer-tab-versions"></div>
-            <div class="expert-tab-panel" id="expert-drawer-tab-logs"></div>
-        </div>
-    </aside>
-
-    <!-- ============================================
-         专家系统 - 专家表单模态框
-         ============================================ -->
-    <div class="modal-overlay expert-modal" id="expert-modal">
-        <div class="modal">
-            <div class="modal-header">
-                <div class="modal-title" id="expert-modal-title">新建专家</div>
-                <button class="modal-close-btn" id="expert-modal-close" aria-label="关闭">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="20" height="20"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                </button>
-            </div>
-            <div class="modal-body">
-                <form id="expert-form" autocomplete="off">
-                    <input type="hidden" name="id">
-                    <div class="modal-form-row">
-                        <div class="modal-form-group">
-                            <label class="modal-form-label" for="expert-form-slug">Slug <span class="required">*</span></label>
-                            <input type="text" class="input" name="slug" id="expert-form-slug" placeholder="fullstack-architect" required>
-                            <div class="modal-form-hint">小写字母/数字开头，仅含 a-z、0-9、_、-</div>
-                        </div>
-                        <div class="modal-form-group">
-                            <label class="modal-form-label" for="expert-form-name">名称 <span class="required">*</span></label>
-                            <input type="text" class="input" name="name" id="expert-form-name" placeholder="全栈架构专家" required>
-                        </div>
-                    </div>
-                    <div class="modal-form-row">
-                        <div class="modal-form-group">
-                            <label class="modal-form-label" for="expert-form-kind">类型 <span class="required">*</span></label>
-                            <select class="input" name="kind" id="expert-form-kind">
-                                <option value="expert">单专家</option>
-                                <option value="team">专家团</option>
-                            </select>
-                        </div>
-                        <div class="modal-form-group">
-                            <label class="modal-form-label" for="expert-form-category">分类 <span class="required">*</span></label>
-                            <select class="input" name="category" id="expert-form-category" required></select>
-                        </div>
-                    </div>
-                    <div class="modal-form-row">
-                        <div class="modal-form-group">
-                            <label class="modal-form-label" for="expert-form-default-launch-target">默认启动目标</label>
-                            <input type="text" class="input" name="default_launch_target" id="expert-form-default-launch-target" value="chat" placeholder="chat / group">
-                        </div>
-                        <div class="modal-form-group" id="expert-form-is-featured">
-                            <label class="modal-form-label">精选</label>
-                            <label style="display:flex;align-items:center;gap:8px;font-size:var(--font-body);color:var(--color-text-body);padding:8px 0;">
-                                <input type="checkbox" name="is_featured"> 标记为精选
-                            </label>
-                        </div>
-                    </div>
-                    <div class="modal-form-group">
-                        <label class="modal-form-label" for="expert-form-summary">摘要</label>
-                        <input type="text" class="input" name="summary" id="expert-form-summary" placeholder="一句话说明" maxlength="255">
-                    </div>
-                    <div class="modal-form-group">
-                        <label class="modal-form-label" for="expert-form-description">详细说明</label>
-                        <textarea class="input" name="description" id="expert-form-description" placeholder="Markdown 文本，详细介绍该专家/专家团"></textarea>
-                    </div>
-
-                    <div class="modal-form-section-divider">
-                        <span>提示词与资源</span>
-                        <span class="modal-form-section-hint">改动这些字段会发布一个新版本（1.0.x）</span>
-                    </div>
-
-                    <div class="modal-form-group">
-                        <label class="modal-form-label" for="expert-form-system-prompt">系统提示词（system prompt）</label>
-                        <textarea class="input" name="system_prompt" id="expert-form-system-prompt" rows="6" placeholder="告诉这个专家它是谁、能做什么、说话风格是什么"></textarea>
-                        <div class="modal-form-hint">这段内容会自动成为专家包内的 <code>prompts/system.md</code>。留空则不触发新版本。</div>
-                    </div>
-
-                    <div class="modal-form-row">
-                        <div class="modal-form-group">
-                            <label class="modal-form-label">图标</label>
-                            <div class="upload-card upload-card-compact" id="edit-icon-card">
-                                <input type="file" id="edit-icon-file" accept="image/png,image/jpeg,image/webp" style="display:none;">
-                                <div class="upload-card-empty" id="edit-icon-empty">
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="24" height="24" style="opacity:0.5;"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3.75 21h16.5A2.25 2.25 0 0022.5 18.75V5.25A2.25 2.25 0 0020.25 3H3.75A2.25 2.25 0 001.5 5.25v13.5A2.25 2.25 0 003.75 21z"/></svg>
-                                    <div style="font-size:12px;margin-top:4px;">点击上传</div>
-                                </div>
-                                <div class="upload-card-preview" id="edit-icon-preview" style="display:none;">
-                                    <img id="edit-icon-img" alt="icon" style="max-width:60px;max-height:60px;border-radius:6px;">
-                                    <div style="font-size:10.5px;color:var(--color-text-muted);margin-top:2px;" id="edit-icon-name">—</div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="modal-form-group">
-                            <label class="modal-form-label">封面</label>
-                            <div class="upload-card upload-card-compact" id="edit-cover-card">
-                                <input type="file" id="edit-cover-file" accept="image/png,image/jpeg,image/webp" style="display:none;">
-                                <div class="upload-card-empty" id="edit-cover-empty">
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="24" height="24" style="opacity:0.5;"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3.75 21h16.5A2.25 2.25 0 0022.5 18.75V5.25A2.25 2.25 0 0020.25 3H3.75A2.25 2.25 0 001.5 5.25v13.5A2.25 2.25 0 003.75 21z"/></svg>
-                                    <div style="font-size:12px;margin-top:4px;">点击上传</div>
-                                </div>
-                                <div class="upload-card-preview" id="edit-cover-preview" style="display:none;">
-                                    <img id="edit-cover-img" alt="cover" style="max-width:100px;max-height:50px;border-radius:4px;object-fit:cover;">
-                                    <div style="font-size:10.5px;color:var(--color-text-muted);margin-top:2px;" id="edit-cover-name">—</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 团队成员（仅 kind=team 显示） -->
-                    <div class="modal-form-group" id="expert-form-team-editor" style="display:none;">
-                        <label class="modal-form-label">团队成员</label>
-                        <div class="team-editor">
-                            <div class="team-editor-empty" id="expert-form-team-empty">尚未添加成员，请选择类型为「专家团」后再添加</div>
-                            <div id="expert-form-team-rows"></div>
-                            <button type="button" class="team-editor-add" id="expert-form-add-member">
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="14" height="14"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
-                                添加成员
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="modal-form-error" id="expert-form-errors" style="display:none;"></div>
-                </form>
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-secondary" id="expert-modal-cancel">取消</button>
-                <button class="btn btn-primary" id="expert-modal-save">保存</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ============================================
-         专家系统 - 版本表单模态框
-         ============================================ -->
-    <div class="modal-overlay expert-modal" id="version-modal">
-        <div class="modal">
-            <div class="modal-header">
-                <div class="modal-title" id="version-modal-title">新建版本（已废弃，使用编辑专家 modal）</div>
-            </div>
-            <div class="modal-body">
-                <p style="color:#94A3B8;font-size:13px;">此弹窗已废弃。请使用「编辑专家」弹窗内的"系统提示词 + 图标/封面"字段保存，系统会自动发布新版本。</p>
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-secondary" onclick="document.getElementById('version-modal').classList.remove('active')">关闭</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ============================================
-         专家系统 - 设计向导（4 步，给非技术运营用）
-         ============================================ -->
-    <div class="modal-overlay expert-modal" id="design-wizard-modal">
-        <div class="modal" style="width:780px;max-width:95vw;">
-            <div class="modal-header">
-                <div class="modal-title">设计新专家 / 专家团</div>
-                <button class="modal-close-btn" id="design-wizard-close" aria-label="关闭">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="20" height="20"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                </button>
-            </div>
-            <div class="wizard-steps" id="wizard-steps">
-                <div class="wizard-step" data-step="1">
-                    <div class="wizard-step-num">1</div>
-                    <div class="wizard-step-label">基本信息</div>
-                </div>
-                <div class="wizard-step-connector"></div>
-                <div class="wizard-step" data-step="2">
-                    <div class="wizard-step-num">2</div>
-                    <div class="wizard-step-label">启动配置</div>
-                </div>
-                <div class="wizard-step-connector"></div>
-                <div class="wizard-step" data-step="3">
-                    <div class="wizard-step-num">3</div>
-                    <div class="wizard-step-label">资源上传</div>
-                </div>
-                <div class="wizard-step-connector"></div>
-                <div class="wizard-step" data-step="4">
-                    <div class="wizard-step-num">4</div>
-                    <div class="wizard-step-label">预览发布</div>
-                </div>
-            </div>
-            <div class="modal-body wizard-body" id="wizard-body" style="min-height:380px;">
-                <div class="wizard-panel" data-panel="1">
-                    <div class="wizard-hint">先告诉我们这个专家的基本信息。带 <span class="required">*</span> 是必填。</div>
-                    <div class="form-row">
-                        <label class="form-label">类型 <span class="required">*</span></label>
-                        <div class="wizard-radio-group">
-                            <label class="wizard-radio">
-                                <input type="radio" name="wiz-kind" value="expert" checked>
-                                <span>单专家</span>
-                            </label>
-                            <label class="wizard-radio">
-                                <input type="radio" name="wiz-kind" value="team">
-                                <span>专家团</span>
-                            </label>
-                        </div>
-                    </div>
-                    <div class="form-row">
-                        <label class="form-label" for="wiz-name">名称 <span class="required">*</span></label>
-                        <input class="form-input" id="wiz-name" placeholder="如：全栈架构专家" maxlength="100">
-                        <div class="form-hint">客户端展示的友好名称</div>
-                    </div>
-                    <div class="form-row">
-                        <label class="form-label" for="wiz-slug">slug <span class="required">*</span></label>
-                        <div style="display:flex;gap:8px;">
-                            <input class="form-input" id="wiz-slug" placeholder="如：fullstack-architect" maxlength="100">
-                            <button type="button" class="btn btn-secondary" id="wiz-slug-auto" style="white-space:nowrap;">从名称生成</button>
-                        </div>
-                        <div class="form-hint">英文小写 + 数字 + 连字符；客户端按此标识定位专家</div>
-                    </div>
-                    <div class="form-row">
-                        <label class="form-label" for="wiz-category">分类 <span class="required">*</span></label>
-                        <select class="form-input" id="wiz-category"></select>
-                    </div>
-                    <div class="form-row">
-                        <label class="form-label" for="wiz-summary">简介</label>
-                        <input class="form-input" id="wiz-summary" placeholder="一句话说明（≤255 字符）" maxlength="255">
-                    </div>
-                    <div class="form-row">
-                        <label class="form-label" for="wiz-description">详细说明</label>
-                        <textarea class="form-input" id="wiz-description" rows="3" placeholder="详细介绍这个专家的能力范围"></textarea>
-                    </div>
-                </div>
-                <div class="wizard-panel" data-panel="2" style="display:none;">
-                    <div class="wizard-hint">告诉系统专家在客户端如何被启动，以及它属于哪一类内容。</div>
-                    <div class="form-row">
-                        <label class="form-label" for="wiz-launch-target">默认启动目标</label>
-                        <select class="form-input" id="wiz-launch-target">
-                            <option value="chat">chat — 聊天</option>
-                        </select>
-                        <div class="form-hint">客户端打开专家后默认进入哪种界面</div>
-                    </div>
-                    <div class="form-row">
-                        <label class="wizard-radio">
-                            <input type="checkbox" id="wiz-featured">
-                            <span>标记为精选（在客户端展示中突出显示）</span>
-                        </label>
-                    </div>
-                    <div class="form-row" id="wiz-team-section" style="display:none;">
-                        <label class="form-label">团队成员 <span class="required">*</span></label>
-                        <div class="form-hint" style="margin-bottom:8px;">勾选这个专家团包含哪些已有专家，右侧填角色名</div>
-                        <div id="wiz-team-members" class="wizard-team-list"></div>
-                    </div>
-                </div>
-                <div class="wizard-panel" data-panel="3" style="display:none;">
-                    <div class="wizard-hint">设置版本号，写一段 system prompt，再上传一张图标 + 一张封面。系统会自动为你打包、算哈希、传到对象存储，全程你不需要接触任何技术概念。</div>
-                    <div class="form-row">
-                        <label class="form-label" for="wiz-version">版本号 <span class="required">*</span></label>
-                        <input class="form-input" id="wiz-version" placeholder="1.0.0" value="1.0.0" maxlength="32">
-                        <div class="form-hint">使用 semver 格式（如 1.0.0 / 1.0.1）</div>
-                    </div>
-                    <div class="form-row">
-                        <label class="form-label" for="wiz-system-prompt">系统提示词（system prompt）<span class="required">*</span></label>
-                        <textarea class="form-input" id="wiz-system-prompt" rows="6" placeholder="告诉这个专家它是谁、能做什么、说话风格是什么。例如：你是一位资深的全栈架构师..."></textarea>
-                        <div class="form-hint">这段内容会自动成为专家包内的 <code>prompts/system.md</code></div>
-                    </div>
-                    <div class="form-row" style="display:flex;gap:16px;">
-                        <div style="flex:1;">
-                            <label class="form-label">图标 <span class="required">*</span></label>
-                            <div class="upload-card" id="wiz-icon-card">
-                                <input type="file" id="wiz-icon-file" accept="image/png,image/jpeg,image/webp" style="display:none;">
-                                <div class="upload-card-empty" id="wiz-icon-empty">
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="32" height="32" style="opacity:0.5;"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3.75 21h16.5A2.25 2.25 0 0022.5 18.75V5.25A2.25 2.25 0 0020.25 3H3.75A2.25 2.25 0 001.5 5.25v13.5A2.25 2.25 0 003.75 21z"/></svg>
-                                    <div style="font-size:12px;margin-top:4px;">点击上传图标</div>
-                                </div>
-                                <div class="upload-card-preview" id="wiz-icon-preview" style="display:none;">
-                                    <img id="wiz-icon-img" alt="icon" style="max-width:80px;max-height:80px;border-radius:8px;">
-                                    <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;" id="wiz-icon-name">—</div>
-                                </div>
-                            </div>
-                        </div>
-                        <div style="flex:1;">
-                            <label class="form-label">封面 <span class="required">*</span></label>
-                            <div class="upload-card" id="wiz-cover-card">
-                                <input type="file" id="wiz-cover-file" accept="image/png,image/jpeg,image/webp" style="display:none;">
-                                <div class="upload-card-empty" id="wiz-cover-empty">
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="32" height="32" style="opacity:0.5;"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3.75 21h16.5A2.25 2.25 0 0022.5 18.75V5.25A2.25 2.25 0 0020.25 3H3.75A2.25 2.25 0 001.5 5.25v13.5A2.25 2.25 0 003.75 21z"/></svg>
-                                    <div style="font-size:12px;margin-top:4px;">点击上传封面</div>
-                                </div>
-                                <div class="upload-card-preview" id="wiz-cover-preview" style="display:none;">
-                                    <img id="wiz-cover-img" alt="cover" style="max-width:120px;max-height:60px;border-radius:6px;object-fit:cover;">
-                                    <div style="font-size:11px;color:var(--color-text-muted);margin-top:4px;" id="wiz-cover-name">—</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="form-row">
-                        <label class="form-label" for="wiz-release-notes">发布说明</label>
-                        <textarea class="form-input" id="wiz-release-notes" rows="2" placeholder="首版发布（可选）"></textarea>
-                    </div>
-                    <div class="wizard-progress" id="wiz-upload-progress" style="display:none;margin-top:8px;">
-                        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--color-text-muted);margin-bottom:4px;">
-                            <span id="wiz-upload-progress-label">准备中...</span>
-                            <span id="wiz-upload-progress-pct">0%</span>
-                        </div>
-                        <div style="height:4px;background:var(--color-bg-soft);border-radius:2px;overflow:hidden;">
-                            <div id="wiz-upload-progress-bar" style="height:100%;background:var(--color-primary);width:0%;transition:width 0.2s;"></div>
-                        </div>
-                    </div>
-                </div>
-                <div class="wizard-panel" data-panel="4" style="display:none;">
-                    <div class="wizard-hint">确认信息无误后即可发布。系统会自动打包、算哈希、上传到云存储，发布后客户端立即可见。</div>
-                    <div class="wizard-summary" id="wiz-summary">
-                        <div class="wizard-summary-row"><span class="lbl">类型</span><span id="wiz-sum-kind">—</span></div>
-                        <div class="wizard-summary-row"><span class="lbl">名称</span><span id="wiz-sum-name">—</span></div>
-                        <div class="wizard-summary-row"><span class="lbl">slug</span><span id="wiz-sum-slug">—</span></div>
-                        <div class="wizard-summary-row"><span class="lbl">分类</span><span id="wiz-sum-category">—</span></div>
-                        <div class="wizard-summary-row"><span class="lbl">版本号</span><span id="wiz-sum-version">—</span></div>
-                        <div class="wizard-summary-row"><span class="lbl">系统提示词</span><span id="wiz-sum-prompt">—</span></div>
-                        <div class="wizard-summary-row"><span class="lbl">图标</span><span id="wiz-sum-icon">未上传</span></div>
-                        <div class="wizard-summary-row"><span class="lbl">封面</span><span id="wiz-sum-cover">未上传</span></div>
-                        <div class="wizard-summary-row" id="wiz-sum-team-row" style="display:none;"><span class="lbl">成员</span><span id="wiz-sum-team">—</span></div>
-                    </div>
-                    <div class="wizard-errors" id="wiz-errors" style="display:none;"></div>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-secondary" id="wiz-prev" style="display:none;">上一步</button>
-                <div style="flex:1;"></div>
-                <button class="btn btn-secondary" id="wiz-cancel">取消</button>
-                <button class="btn btn-primary" id="wiz-next">下一步</button>
-                <button class="btn btn-primary" id="wiz-publish" style="display:none;">发布</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ============================================
-         专家系统 - 资源上传模态框（Phase 3）
-         ============================================ -->
-    <div class="modal-overlay expert-modal" id="upload-modal">
-        <div class="modal" style="width:560px;">
-            <div class="modal-header">
-                <div class="modal-title" id="upload-modal-title">上传专家包</div>
-                <button class="modal-close-btn" id="upload-modal-close" aria-label="关闭">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="20" height="20"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                </button>
-            </div>
-            <div class="modal-body">
-                <div class="upload-meta" id="upload-meta" style="font-size:var(--font-body);color:var(--color-text-muted);margin-bottom:12px;"></div>
-
-                <div class="upload-dropzone" id="upload-dropzone">
-                    <input type="file" id="upload-file" accept=".zip,application/zip" style="display:none;">
-                    <div class="upload-dropzone-text" id="upload-dropzone-text">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="36" height="36" style="opacity:0.5;"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
-                        <div style="margin-top:8px;">点击或拖拽 ZIP 文件到此处</div>
-                        <div style="font-size:12px;opacity:0.6;margin-top:4px;">最大 100 MiB</div>
-                    </div>
-                </div>
-
-                <div class="upload-info" id="upload-info" style="display:none;margin-top:12px;font-size:var(--font-body);">
-                    <div><span class="label">文件：</span><span id="upload-info-name">—</span></div>
-                    <div><span class="label">大小：</span><span id="upload-info-size">—</span></div>
-                    <div><span class="label">SHA256（本地计算）：</span><code id="upload-info-sha" style="font-size:11px;word-break:break-all;">—</code></div>
-                </div>
-
-                <div class="upload-progress" id="upload-progress" style="display:none;margin-top:12px;">
-                    <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--color-text-muted);margin-bottom:4px;">
-                        <span id="upload-progress-label">准备中...</span>
-                        <span id="upload-progress-pct">0%</span>
-                    </div>
-                    <div style="height:6px;background:var(--color-bg-soft);border-radius:3px;overflow:hidden;">
-                        <div id="upload-progress-bar" style="height:100%;background:var(--color-primary);width:0%;transition:width 0.2s;"></div>
-                    </div>
-                </div>
-
-                <div class="upload-log" id="upload-log" style="margin-top:12px;max-height:120px;overflow-y:auto;font-size:12px;color:var(--color-text-muted);background:var(--color-bg-soft);padding:8px;border-radius:4px;display:none;"></div>
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-secondary" id="upload-modal-cancel">关闭</button>
-                <button class="btn btn-primary" id="upload-modal-start" disabled>开始上传</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ============================================
-         专家系统 - 通用确认弹窗
-         ============================================ -->
-    <div class="modal-overlay" id="expert-confirm-modal">
-        <div class="modal" style="width:420px;">
-            <div class="confirm-dialog">
-                <div class="confirm-dialog-title" id="expert-confirm-title">请确认</div>
-                <div class="confirm-dialog-message" id="expert-confirm-message"></div>
-                <div class="confirm-dialog-actions">
-                    <button class="btn btn-secondary" id="expert-confirm-cancel">取消</button>
-                    <button class="btn btn-primary" id="expert-confirm-ok">确定</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ============================================
          Toast 通知容器
          ============================================ -->
     <div class="toast-container" id="toast-container"></div>
@@ -1113,15 +654,14 @@
     <!-- ============================================
          JS 文件引用
          ============================================ -->
-    <script src="js/utils.js?v=2"></script>
-    <script src="js/api.js?v=3"></script>
+    <script src="js/utils.js?v=3"></script>
+    <script src="js/api.js?v=4"></script>
     <script src="js/components.js?v=2"></script>
     <script src="js/auth.js?v=2"></script>
     <script src="js/user-management.js?v=2"></script>
     <script src="js/admin-management.js?v=2"></script>
     <script src="js/device-version.js?v=2"></script>
     <script src="js/dashboard.js?v=2"></script>
-    <script src="js/expert-management.js?v=9"></script>
 
     <script>
     // ============================================
@@ -1547,7 +1087,7 @@
         'use strict';
 
         var currentPanel = null;
-        var validPanels = ['users', 'devices', 'dashboard', 'experts'];
+        var validPanels = ['users', 'devices', 'dashboard'];
 
         function getPanelFromHash() {
             var hash = window.location.hash;
@@ -1631,8 +1171,6 @@
                     window.DeviceVersion.loadVersions();
                 } else if (panelId === 'dashboard' && window.Dashboard) {
                     window.Dashboard.loadAll();
-                } else if (panelId === 'experts' && window.ExpertManagement) {
-                    window.ExpertManagement.init();
                 }
             },
 
@@ -1807,14 +1345,16 @@
                     '</div>' +
                     '</div>' +
                     '<div class="device-sublist" id="device-sublist-' + user.id + '">' +
+                    '<div class="device-table-wrapper">' +
                     '<table class="device-table">' +
                     '<thead><tr>' +
-                    '<th>设备名称</th><th>MAC地址</th><th>设备名称</th><th>固件版本</th><th>状态</th><th>注册时间</th><th>最近在线</th>' +
+                    '<th>设备名称</th><th>MAC地址</th><th>设备型号</th><th>IP地址</th><th>手机号</th><th>状态</th><th>注册时间</th><th>最近在线</th><th>操作</th>' +
                     '</tr></thead>' +
                     '<tbody id="device-tbody-' + user.id + '">' +
-                    '<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--color-text-muted);"><div class="skeleton" style="height:20px;width:80%;margin:0 auto;"></div></td></tr>' +
+                    '<tr><td colspan="9" style="text-align:center;padding:24px;color:var(--color-text-muted);"><div class="skeleton" style="height:20px;width:80%;margin:0 auto;"></div></td></tr>' +
                     '</tbody>' +
                     '</table>' +
+                    '</div>' +
                     '</div>';
 
                 userListEl.appendChild(item);
@@ -1874,7 +1414,7 @@
                     var devices = data.devices || [];
                     renderDevices(tbody, devices);
                 }).catch(function () {
-                    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:16px;color:var(--color-error);">加载失败</td></tr>';
+                    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:16px;color:var(--color-error);">加载失败</td></tr>';
                 });
             } else {
                 // 模拟数据
@@ -1887,11 +1427,13 @@
 
         function renderDevices(tbody, devices) {
             if (!devices || devices.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:16px;color:var(--color-text-muted);">暂无设备</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:16px;color:var(--color-text-muted);">暂无设备</td></tr>';
                 return;
             }
 
             var html = '';
+            // 从 tbody id 提取 userId（格式 "device-tbody-<userId>"）
+            var ownerUserId = (tbody && tbody.id) ? tbody.id.replace('device-tbody-', '') : '';
             devices.forEach(function (device) {
                 var statusClass = getStatusClass(device.status);
                 var statusLabel = device.status_label || device.status || '未知';
@@ -1901,18 +1443,113 @@
                     firstSeen = window.Utils.formatDate(firstSeen);
                     lastSeen = window.Utils.formatDate(lastSeen);
                 }
+                var devicePhone = device.phone || '--';
 
-                html += '<tr>' +
-                    '<td>' + (device.device_name || device.name || '--') + '</td>' +
-                    '<td style="font-family:monospace;font-size:13px;">' + (device.mac || '--') + '</td>' +
-                    '<td>' + (device.model || '--') + '</td>' +
-                    '<td>' + (device.firmware_version || '--') + '</td>' +
-                    '<td><span class="status-indicator ' + statusClass + '"><span class="status-dot"></span><span class="status-text">' + statusLabel + '</span></span></td>' +
-                    '<td>' + firstSeen + '</td>' +
-                    '<td>' + lastSeen + '</td>' +
+                // 给 button 拼一个原生 onclick 兜底（不依赖 addEventListener 与事件委托）
+                var safeMac = (device.mac || '').replace(/'/g, '');
+                var safeCurPhone = devicePhone.replace(/'/g, '');
+                // 用浏览器原生 prompt() 实现，100% 兼容任何浏览器，不依赖任何 DOM/JS 框架
+                var inlineOnclick = "window.__changePhone && window.__changePhone('" + ownerUserId + "','" + (device.id || '') + "')";
+
+                html += '<tr data-device-id="' + (device.id || '') + '">' +
+                    '<td style="padding:8px 12px;border-bottom:1px solid #F1F5F9;color:#334155;">' + (device.device_name || device.name || '--') + '</td>' +
+                    '<td style="padding:8px 12px;border-bottom:1px solid #F1F5F9;color:#64748B;font-family:monospace;font-size:12px;">' + (device.mac || '--') + '</td>' +
+                    '<td style="padding:8px 12px;border-bottom:1px solid #F1F5F9;color:#334155;">' + (device.model || '--') + '</td>' +
+                    '<td style="padding:8px 12px;border-bottom:1px solid #F1F5F9;color:#64748B;font-family:monospace;font-size:12px;">' + (device.ip || '--') + '</td>' +
+                    '<td style="padding:8px 12px;border-bottom:1px solid #F1F5F9;color:#334155;font-family:monospace;font-size:12px;" class="device-phone-cell" data-phone="' + devicePhone + '">' + devicePhone + '</td>' +
+                    '<td style="padding:8px 12px;border-bottom:1px solid #F1F5F9;color:#334155;">' +
+                    '<span style="display:inline-flex;align-items:center;gap:6px;">' +
+                    '<span class="status-indicator ' + statusClass + '"><span class="status-dot"></span><span class="status-text">' + statusLabel + '</span></span>' +
+                    '</span>' +
+                    '</td>' +
+                    '<td style="padding:8px 12px;border-bottom:1px solid #F1F5F9;color:#64748B;font-size:12px;">' + firstSeen + '</td>' +
+                    '<td style="padding:8px 12px;border-bottom:1px solid #F1F5F9;color:#64748B;font-size:12px;">' + lastSeen + '</td>' +
+                    '<td style="padding:8px 12px;border-bottom:1px solid #F1F5F9;white-space:nowrap;">' +
+                    '<button type="button" class="device-phone-btn" data-device-id="' + (device.id || '') + '" data-device-phone="' + devicePhone + '" data-device-mac="' + (device.mac || '') + '" title="更改手机号" onclick="' + inlineOnclick + '" style="padding:4px 10px;border:1px solid #C7D2FE;background:#EEF2FF;color:#4F46E5;border-radius:6px;font-size:12px;cursor:pointer;font-family:inherit;transition:all 0.15s;margin-right:4px;">' +
+                    '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px;margin-right:4px;"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>' +
+                    '更改手机号</button>' +
+                    '<button type="button" class="retry-phone-btn" data-device-id="' + (device.id || '') + '" title="重试推送手机号更新" style="display:none;padding:4px 10px;border:1px solid #FDE68A;background:#FFFBEB;color:#D97706;border-radius:6px;font-size:12px;cursor:pointer;font-family:inherit;transition:all 0.15s;margin-right:4px;">' +
+                    '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px;margin-right:4px;"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>' +
+                    '重试</button>' +
+                    '<button type="button" class="device-delete-btn" data-device-id="' + (device.id || '') + '" data-device-mac="' + (device.mac || '') + '" data-device-name="' + (device.device_name || device.name || '') + '" style="padding:4px 10px;border:1px solid #FCA5A5;background:#FEF2F2;color:#DC2626;border-radius:6px;font-size:12px;cursor:pointer;font-family:inherit;transition:all 0.15s;">' +
+                    '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px;margin-right:4px;"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-2 14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>' +
+                    '删除</button>' +
+                    '</td>' +
                     '</tr>';
             });
             tbody.innerHTML = html;
+
+            // 绑定"更改手机号"按钮（已迁移到全局事件委托，见下方 IIFE）
+
+            // 绑定重试按钮
+            tbody.querySelectorAll('.retry-phone-btn').forEach(function (btn) {
+                btn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    var deviceId = btn.getAttribute('data-device-id');
+                    var userId = tbody.id.replace('device-tbody-', '');
+                    if (!deviceId || !userId) return;
+                    window.__retryPhone && window.__retryPhone(userId, deviceId);
+                });
+            });
+
+            // 绑定删除按钮（事件委托：每次 renderDevices 后重新绑定）
+            tbody.querySelectorAll('.device-delete-btn').forEach(function (btn) {
+                btn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    var deviceId = btn.getAttribute('data-device-id');
+                    var deviceMac = btn.getAttribute('data-device-mac') || '';
+                    var deviceName = btn.getAttribute('data-device-name') || '';
+                    // 从 tbody id 解析 userId（id="device-tbody-{userId}"）
+                    var userId = tbody.id.replace('device-tbody-', '');
+                    if (!deviceId || !userId) {
+                        if (window.Toast) window.Toast.show('设备信息不完整，无法删除', 'error');
+                        return;
+                    }
+                    var label = deviceName || deviceMac || ('设备 #' + deviceId);
+                    var msg = '确认删除设备 ' + label + '？此操作不可恢复。';
+                    var proceed = function () {
+                        if (!window.Api || !window.Api.deleteUserDevice) {
+                            if (window.Toast) window.Toast.show('删除接口不可用', 'error');
+                            return;
+                        }
+                        // 立即在 DOM 中移除该行（乐观更新），无需等待后端响应
+                        var tr = btn.closest('tr');
+                        // 先同步顶部"X 台设备"计数
+                        var userItem = document.querySelector('.user-item[data-user-id="' + userId + '"]');
+                        var countEl = userItem ? userItem.querySelector('.user-device-count') : null;
+                        if (tr) tr.parentNode.removeChild(tr);
+                        if (countEl) {
+                            var m = countEl.textContent.match(/(\d+)/);
+                            if (m) {
+                                var n = Math.max(0, parseInt(m[1], 10) - 1);
+                                countEl.textContent = n + ' 台设备';
+                            }
+                            // 如果该用户设备为 0，渲染"暂无设备"占位
+                            var tbodyNow = document.getElementById('device-tbody-' + userId);
+                            if (tbodyNow && tbodyNow.children.length === 0) {
+                                tbodyNow.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:16px;color:var(--color-text-muted);">暂无设备</td></tr>';
+                            }
+                        }
+                        // 后台异步请求删除
+                        window.Api.deleteUserDevice(userId, deviceId).then(function (resp) {
+                            if (window.Toast) window.Toast.show('设备已删除', 'success');
+                        }).catch(function (err) {
+                            var msg2 = (err && err.message) || '删除失败';
+                            if (window.Toast) window.Toast.show(msg2, 'error');
+                        });
+                    };
+                    var resetBtn = function () {
+                        btn.disabled = false;
+                        btn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px;margin-right:4px;"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-2 14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>删除';
+                    };
+                    // 优先用项目内 confirm 对话框，否则用浏览器原生
+                    if (window.Modal && typeof window.Modal.confirm === 'function') {
+                        window.Modal.confirm(msg, proceed);
+                    } else {
+                        if (window.confirm(msg)) proceed();
+                    }
+                });
+            });
         }
 
         function renderPagination(data) {
@@ -2936,6 +2573,276 @@
                 document.getElementById('device-trends-chart').innerHTML = '<canvas id="deviceTrendsChart"></canvas>';
                 var mockData = generateTrendData(days);
                 renderDeviceTrendsChart(mockData);
+            }
+        });
+    })();
+
+    // ============================================================
+    // 更改设备手机号 — 原生 prompt 版（100% 兼容任何浏览器）
+    // ============================================================
+    window.__changePhone = function (userId, deviceId) {
+        var newPhone = prompt('请输入新的 11 位手机号：');
+        if (!newPhone) return;
+        newPhone = newPhone.trim();
+        if (!/^1[3-9]\d{9}$/.test(newPhone)) {
+            alert('手机号格式不合法（需 11 位、1[3-9] 开头）');
+            return;
+        }
+        // 获取 CSRF token
+        var csrf = '';
+        if (window.Utils && window.Utils.getCookie) {
+            csrf = window.Utils.getCookie('csrftoken') || '';
+        } else {
+            var m = document.cookie.match(/csrftoken=([^;]+)/);
+            if (m) csrf = m[1];
+        }
+        fetch('/api/users/' + userId + '/devices/' + deviceId + '/phone/', {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrf
+            },
+            body: JSON.stringify({ phone: newPhone }),
+            credentials: 'same-origin'
+        }).then(function (r) { return r.json(); }).then(function (result) {
+            if (result.code === 0) {
+                var msg = '手机号已更新为 ' + (result.data && result.data.new_phone ? result.data.new_phone : newPhone);
+                if (result.data && result.data.queued) {
+                    msg += '\n\n设备当前不可达，更新已加入等待队列。\n待设备恢复连接后，可点击设备旁的"重试"按钮手动推送。';
+                    // 标记该设备行为"有等待更新"，显示重试按钮
+                    var row = document.querySelector('tr[data-device-id="' + deviceId + '"]');
+                    if (row) {
+                        row.setAttribute('data-queued', 'true');
+                        row.setAttribute('data-queued-phone', newPhone);
+                        var retryBtn = row.querySelector('.retry-phone-btn');
+                        if (retryBtn) retryBtn.style.display = '';
+                    }
+                }
+                alert(msg);
+                // queued 时不刷新（DB 未变），否则刷新
+                if (!(result.data && result.data.queued)) {
+                    location.reload();
+                }
+            } else {
+                alert('更改失败: ' + (result.message || JSON.stringify(result)));
+            }
+        }).catch(function (err) {
+            alert('网络错误: ' + (err && err.message ? err.message : err));
+        });
+    };
+
+    // 重试推送手机号更新
+    window.__retryPhone = function (userId, deviceId) {
+        var csrf = '';
+        if (window.Utils && window.Utils.getCookie) {
+            csrf = window.Utils.getCookie('csrftoken') || '';
+        } else {
+            var m = document.cookie.match(/csrftoken=([^;]+)/);
+            if (m) csrf = m[1];
+        }
+        fetch('/api/users/' + userId + '/devices/' + deviceId + '/phone/retry/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrf
+            },
+            credentials: 'same-origin'
+        }).then(function (r) { return r.json(); }).then(function (result) {
+            if (result.code === 0) {
+                alert('重试成功！手机号已更新为 ' + (result.data && result.data.new_phone ? result.data.new_phone : ''));
+                var row = document.querySelector('tr[data-device-id="' + deviceId + '"]');
+                if (row) {
+                    row.removeAttribute('data-queued');
+                    row.removeAttribute('data-queued-phone');
+                    var retryBtn = row.querySelector('.retry-phone-btn');
+                    if (retryBtn) retryBtn.style.display = 'none';
+                }
+                location.reload();
+            } else {
+                if (result.code === 504) {
+                    alert('设备仍然不可达，请稍后重试');
+                } else {
+                    alert('重试失败: ' + (result.message || JSON.stringify(result)));
+                }
+            }
+        }).catch(function (err) {
+            alert('网络错误: ' + (err && err.message ? err.message : err));
+        });
+    };
+
+    // ============================================================
+    // 更改设备手机号 模态框
+    // ============================================================
+    (function () {
+        'use strict';
+
+        var modal = document.getElementById('change-phone-modal');
+        var input = document.getElementById('change-phone-input');
+        var errEl = document.getElementById('change-phone-error');
+        var btnOk = document.getElementById('change-phone-ok');
+        var btnCancel = document.getElementById('change-phone-cancel');
+        var btnClose = document.getElementById('change-phone-close');
+        var macEl = document.getElementById('change-phone-mac');
+        var curEl = document.getElementById('change-phone-current');
+
+        // 当前 context
+        var ctx = null;
+        // 简单手机号校验（与后端保持一致 ^1[3-9]\d{9}$）
+        var PHONE_RE = /^1[3-9]\d{9}$/;
+
+        function close() {
+            modal.style.display = 'none';
+            input.value = '';
+            errEl.style.display = 'none';
+            errEl.textContent = '';
+            ctx = null;
+            btnOk.disabled = false;
+            btnOk.textContent = '确认更改';
+        }
+
+        function showError(msg) {
+            errEl.textContent = msg;
+            errEl.style.display = 'block';
+        }
+
+        function open(opts) {
+            ctx = opts;
+            macEl.textContent = opts.deviceMac || (opts.deviceId ? '#' + opts.deviceId : '--');
+            curEl.textContent = opts.currentPhone || '--';
+            input.value = '';
+            errEl.style.display = 'none';
+            btnOk.disabled = false;
+            btnOk.textContent = '确认更改';
+            modal.style.display = 'flex';
+            // 聚焦输入框
+            setTimeout(function () { input.focus(); }, 50);
+        }
+
+        function submit() {
+            if (!ctx) return;
+            var newPhone = (input.value || '').trim();
+            if (!newPhone) {
+                showError('请输入新手机号');
+                return;
+            }
+            if (!PHONE_RE.test(newPhone)) {
+                showError('手机号格式不合法（需 11 位、1[3-9] 开头）');
+                return;
+            }
+            if (newPhone === ctx.currentPhone) {
+                showError('新手机号与当前相同');
+                return;
+            }
+            if (!window.Api || !window.Api.updateUserDevicePhone) {
+                showError('更改接口不可用');
+                return;
+            }
+
+            // 锁定按钮防止重复点击
+            btnOk.disabled = true;
+            btnOk.textContent = '提交中…';
+
+            window.Api.updateUserDevicePhone(ctx.userId, ctx.deviceId, newPhone)
+                .then(function (resp) {
+                    var data = (resp && resp.data) || {};
+                    var ok = !!(window.Toast && window.Toast.show);
+                    if (ok) {
+                        if (data.unchanged) {
+                            window.Toast.show('设备侧手机号未变化', 'info');
+                        } else {
+                            var msg = '手机号已更新为 ' + data.new_phone;
+                            window.Toast.show(msg, 'success');
+                        }
+                    }
+                    // 回调更新 DOM
+                    if (typeof ctx.onSuccess === 'function') {
+                        try {
+                            ctx.onSuccess(data.new_phone || newPhone);
+                        } catch (e) { /* 忽略 DOM 异常 */ }
+                    }
+                    close();
+                })
+                .catch(function (err) {
+                    var msg2 = (err && err.message) || '更改失败';
+                    showError(msg2);
+                    btnOk.disabled = false;
+                    btnOk.textContent = '确认更改';
+                });
+        }
+
+        btnCancel.addEventListener('click', close);
+        btnClose.addEventListener('click', close);
+        // 点击遮罩关闭
+        modal.addEventListener('click', function (e) {
+            if (e.target === modal) close();
+        });
+        btnOk.addEventListener('click', submit);
+        input.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') submit();
+        });
+        // 实时清除错误提示
+        input.addEventListener('input', function () {
+            if (errEl.style.display !== 'none') {
+                errEl.style.display = 'none';
+                errEl.textContent = '';
+            }
+        });
+
+        // 暴露全局 open 函数
+        window.openChangePhoneModal = open;
+
+        // 全局事件委托：兜底处理“更改手机号”按钮点击
+        // 即使 renderDevices 里事件绑定出问题，这里也能接管
+        document.addEventListener('click', function (e) {
+            try {
+                var btn = e.target && e.target.closest ? e.target.closest('.device-phone-btn') : null;
+                if (!btn) return;
+                if (e._changePhoneHandled) return;
+                e._changePhoneHandled = true;
+                setTimeout(function () { e._changePhoneHandled = false; }, 100);
+
+                e.stopPropagation();
+                var deviceId = btn.getAttribute('data-device-id');
+                var curPhone = btn.getAttribute('data-device-phone') || '';
+                var deviceMac = btn.getAttribute('data-device-mac') || '';
+                // 从最近的 tbody 拿 userId
+                var tbody = btn.closest('tbody');
+                var userId = tbody && tbody.id ? tbody.id.replace('device-tbody-', '') : '';
+                if (!deviceId || !userId) {
+                    if (window.Toast) window.Toast.show('设备信息不完整，无法更改', 'error');
+                    return;
+                }
+                if (typeof openChangePhoneModal !== 'function') {
+                    if (window.Toast) window.Toast.show('openChangePhoneModal 未定义，请刷新页面', 'error');
+                    return;
+                }
+                openChangePhoneModal({
+                    userId: userId,
+                    deviceId: deviceId,
+                    deviceMac: deviceMac,
+                    currentPhone: curPhone,
+                    onSuccess: function (newPhone, userSynced) {
+                        var tr = btn.closest('tr');
+                        if (tr) {
+                            var cell = tr.querySelector('.device-phone-cell');
+                            if (cell) {
+                                cell.textContent = newPhone;
+                                cell.setAttribute('data-phone', newPhone);
+                            }
+                            btn.setAttribute('data-device-phone', newPhone);
+                        }
+                        if (userSynced) {
+                            var userSummary = document.querySelector('.user-summary[data-user-id="' + userId + '"]');
+                            if (userSummary) {
+                                var phoneEl = userSummary.querySelector('.user-phone');
+                                if (phoneEl) phoneEl.textContent = newPhone;
+                            }
+                        }
+                    },
+                });
+            } catch (err) {
+                if (window.Toast) window.Toast.show('点击处理异常: ' + (err && err.message ? err.message : err), 'error');
+                try { console.error('change-phone click error', err); } catch (_) {}
             }
         });
     })();

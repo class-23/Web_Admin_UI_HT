@@ -4,10 +4,10 @@ from apps.auth_app.models import Device, User
 
 
 _STATUS_LABELS = {
-    'online': 'Online',
-    'offline': 'Offline',
-    'registered': 'Registered',
-    'unknown': 'Unknown',
+    'online': '在线',
+    'offline': '离线',
+    'registered': '已注册',
+    'unknown': '未知',
 }
 
 
@@ -145,10 +145,10 @@ class DeviceCreateSerializer(serializers.Serializer):
     ssid = serializers.CharField(max_length=128, required=False, allow_blank=True, default='')
     status = serializers.ChoiceField(
         choices=[
-            ('registered', 'Registered'),
-            ('online', 'Online'),
-            ('offline', 'Offline'),
-            ('unknown', 'Unknown'),
+            ('registered', '已注册'),
+            ('online', '在线'),
+            ('offline', '离线'),
+            ('unknown', '未知'),
         ],
         required=False,
         default='registered',
@@ -171,10 +171,10 @@ class DeviceUpdateSerializer(serializers.Serializer):
     ssid = serializers.CharField(max_length=128, required=False, allow_blank=True)
     status = serializers.ChoiceField(
         choices=[
-            ('registered', 'Registered'),
-            ('online', 'Online'),
-            ('offline', 'Offline'),
-            ('unknown', 'Unknown'),
+            ('registered', '已注册'),
+            ('online', '在线'),
+            ('offline', '离线'),
+            ('unknown', '未知'),
         ],
         required=False,
     )
@@ -183,3 +183,33 @@ class DeviceUpdateSerializer(serializers.Serializer):
     ttyd_port = serializers.IntegerField(required=False, min_value=1, max_value=65535)
     http_port = serializers.IntegerField(required=False, min_value=1, max_value=65535)
     heartbeat_interval_sec = serializers.IntegerField(required=False, min_value=1, max_value=86400)
+
+
+import re as _re
+
+# 兼容中国大陆 11 位手机号（与设备端 /api/phone 校验保持一致）
+_PHONE_RE = _re.compile(r'^1[3-9]\d{9}$')
+
+
+def _validate_phone(value: str) -> str:
+    """校验手机号格式，返回去空格后的字符串。"""
+    if value is None:
+        from rest_framework import serializers as _s
+        raise _s.ValidationError('手机号不能为空')
+    v = str(value).strip()
+    if not _PHONE_RE.match(v):
+        from rest_framework import serializers as _s
+        raise _s.ValidationError('手机号格式不合法（需为 11 位、以 1[3-9] 开头的数字）')
+    return v
+
+
+class DevicePhoneUpdateSerializer(serializers.Serializer):
+    """设备手机号更新请求校验。
+
+    字段:
+        phone: 新的手机号（11 位、1[3-9] 开头）
+    """
+    phone = serializers.CharField(
+        max_length=20,
+        validators=[_validate_phone],
+    )

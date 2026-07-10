@@ -299,27 +299,64 @@
 }
 
 /* 设备表格 */
+.device-table-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
 .device-table {
     width: 100%;
+    min-width: 720px;
     border-collapse: collapse;
+    table-layout: auto;
 }
 
 .device-table thead {
-    display: none;  /* 鍗＄墖缃戞牸涓嶉渶瑕佽〃澶?*/
+    display: table-header-group;
+    background: #F8FAFC;
+}
+
+.device-table thead th {
+    padding: 8px 12px;
+    border-bottom: 1px solid #E2E8F0;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: left;
+    white-space: nowrap;
 }
 
 .device-table tbody tr {
-    display: block;
+    /* 恢复表格行默认 display: table-row（之前误设为 block 导致 td 竖排）*/
 }
 
 .device-table tbody tr td {
-    display: block;
-    padding: 0;
-    border: none;
+    /* 恢复单元格默认 display: table-cell；padding/border 由 td 自带 inline style 提供 */
+    white-space: nowrap;
 }
 
 .device-empty-cell {
     padding: 0 !important;
+}
+
+/* 设备删除按钮（hover 加深、点击/disabled 状态） */
+.device-delete-btn:hover:not(:disabled) {
+    background: #FEE2E2 !important;
+    border-color: #F87171 !important;
+}
+
+.device-delete-btn:active:not(:disabled) {
+    background: #FECACA !important;
+}
+
+.device-delete-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
 }
 
 .device-grid-row {

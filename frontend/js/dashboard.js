@@ -218,7 +218,7 @@ window.Dashboard = (function () {
                 // 按数量从高到低排序
                 data.sort(function (a, b) { return (b.count || 0) - (a.count || 0); });
                 for (var i = 0; i < data.length; i++) {
-                    labels.push(data[i].model || data[i].name || 'Unknown');
+                    labels.push(data[i].model || data[i].name || '未知');
                     values.push(data[i].count || data[i].value || 0);
                     bgColors.push(i === 0 ? '#0891B2' : '#CBD5E1');
                 }

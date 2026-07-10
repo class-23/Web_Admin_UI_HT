@@ -1,11 +1,12 @@
-﻿Django>=4.2,<5.0
+Django>=4.2,<5.0
 djangorestframework>=3.14,<4.0
 psycopg2-binary>=2.9,<3.0
 bcrypt>=4.0,<5.0
 python-dotenv>=1.0,<2.0
 gunicorn>=22.0,<23.0
 django-cors-headers>=4.0,<5.0
+requests>=2.31,<3.0
+redis>=5.0,<6.0
 
 --index-url https://mirrors.aliyun.com/pypi/simple/
 --trusted-host mirrors.aliyun.com
-jsonschema>=4.17.0,<5.0.0

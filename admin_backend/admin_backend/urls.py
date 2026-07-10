@@ -4,24 +4,15 @@ from django.views.static import serve as static_serve
 
 from . import views
 
-# 始终挂载 local storage 中转路由view 内部自检 STORAGE_BACKEND
-# 这样 STORAGE_BACKEND=oss 模式下走 storage.oss.OSS / 走 OSS
-# dev/test 模式无论 .env 怎么配都能用 local 中转覆盖
-from apps.expert_app.local_storage import local_storage_object_view
-
 urlpatterns = [
     path('', views.index, name='index'),
-    path('healthz', views.healthz, name='healthz'),  # 鍋ュ悍妫鏌ワ紙瀹瑰櫒鎺祴鐢級
+    path('healthz', views.healthz, name='healthz'),  # 健康检查（容器探针用）
     path('api/auth/', include('apps.auth_app.urls')),
     path('api/', include('apps.auth_app.urls_users')),
     path('api/', include('apps.device_app.urls')),
-    path('api/experts/', include('apps.expert_app.urls')),
     path('api/dashboard/', include('apps.dashboard_app.urls')),
-    path(
-        'api/internal/local-storage/<path:object_key>',
-        local_storage_object_view,
-        name='local-storage-object',
-    ),
+    # 云端 API（供用户端 keli.quantclaw.vip 调用）
+    path('api/v1/cloud/', include('apps.auth_app.urls_cloud')),
 ]
 
 # Provide frontend static files (css / js / assets / lib).

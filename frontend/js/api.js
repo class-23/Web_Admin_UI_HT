@@ -159,6 +159,32 @@ window.Api = (function () {
         });
     }
 
+    /**
+     * 删除用户设备
+     * @param {number|string} userId - 用户 ID
+     * @param {number|string} deviceId - 设备 ID
+     * @returns {Promise}
+     */
+    function deleteUserDevice(userId, deviceId) {
+        return apiRequest('/api/users/' + userId + '/devices/' + deviceId + '/delete/', {
+            method: 'DELETE'
+        });
+    }
+
+    /**
+     * 更改设备归属手机号（同时通知设备更新其内部存储）
+     * @param {number|string} userId
+     * @param {number|string} deviceId
+     * @param {string} phone - 新的手机号
+     * @returns {Promise<{code,message,data: {old_phone, new_phone, device_status, unchanged, user_phone}}>}
+     */
+    function updateUserDevicePhone(userId, deviceId, phone) {
+        return apiRequest('/api/users/' + userId + '/devices/' + deviceId + '/phone/', {
+            method: 'PUT',
+            body: JSON.stringify({ phone: phone })
+        });
+    }
+
     // ==================== 设备版本管理 API ====================
 
     /**
@@ -226,236 +252,6 @@ window.Api = (function () {
         return apiRequest('/api/device-versions/latest-published/');
     }
 
-    // ==================== 专家系统 API ====================
-
-    /**
-     * 分类列表
-     */
-    function expertListCategories() {
-        return apiRequest('/api/experts/admin/categories/');
-    }
-
-    /**
-     * 分类创建
-     */
-    function expertCreateCategory(data) {
-        return apiRequest('/api/experts/admin/categories/create/', {
-            method: 'POST',
-            body: JSON.stringify(data)
-        });
-    }
-
-    /**
-     * 分类更新
-     */
-    function expertUpdateCategory(id, data) {
-        return apiRequest('/api/experts/admin/categories/' + id + '/', {
-            method: 'PUT',
-            body: JSON.stringify(data)
-        });
-    }
-
-    /**
-     * 专家列表（支持 kind / status 过滤）
-     */
-    function expertList(params) {
-        var qs = '';
-        if (params) {
-            var parts = [];
-            if (params.kind) parts.push('kind=' + encodeURIComponent(params.kind));
-            if (params.status) parts.push('status=' + encodeURIComponent(params.status));
-            qs = parts.length ? '?' + parts.join('&') : '';
-        }
-        return apiRequest('/api/experts/admin/list/' + qs);
-    }
-
-    /**
-     * 专家详情（管理端）
-     */
-    function expertGet(id) {
-        return apiRequest('/api/experts/admin/' + id + '/');
-    }
-
-    /**
-     * 专家创建（支持嵌套 team_members）
-     */
-    function expertCreate(data) {
-        return apiRequest('/api/experts/admin/create/', {
-            method: 'POST',
-            body: JSON.stringify(data)
-        });
-    }
-
-    /**
-     * 专家更新
-     */
-    function expertUpdate(id, data) {
-        return apiRequest('/api/experts/admin/' + id + '/update/', {
-            method: 'PUT',
-            body: JSON.stringify(data)
-        });
-    }
-
-    /**
-     * 专家归档
-     */
-    function expertArchive(id) {
-        return apiRequest('/api/experts/admin/' + id + '/archive/', {
-            method: 'POST'
-        });
-    }
-
-    /**
-     * 专家版本列表
-     */
-    function expertListVersions(expertId) {
-        return apiRequest('/api/experts/admin/' + expertId + '/versions/');
-    }
-
-    /**
-     * 专家版本创建
-     */
-    function expertCreateVersion(expertId, data) {
-        return apiRequest('/api/experts/admin/' + expertId + '/versions/create/', {
-            method: 'POST',
-            body: JSON.stringify(data)
-        });
-    }
-
-    /**
-     * 专家版本更新
-     */
-    function expertUpdateVersion(versionId, data) {
-        return apiRequest('/api/experts/admin/versions/' + versionId + '/update/', {
-            method: 'PUT',
-            body: JSON.stringify(data)
-        });
-    }
-
-    /**
-     * 专家版本发布
-     */
-    function expertPublishVersion(versionId) {
-        return apiRequest('/api/experts/admin/versions/' + versionId + '/publish/', {
-            method: 'PUT'
-        });
-    }
-
-    /**
-     * 专家版本取消发布
-     */
-    function expertUnpublishVersion(versionId) {
-        return apiRequest('/api/experts/admin/versions/' + versionId + '/unpublish/', {
-            method: 'PUT'
-        });
-    }
-
-    /**
-     * 专家发布审计日志
-     */
-    function expertPublishLogs(expertId) {
-        return apiRequest('/api/experts/admin/' + expertId + '/publish-logs/');
-    }
-
-    /**
-     * 申请上传 URL（Phase 3）
-     * @param {number} versionId - 版本 ID
-     * @returns {Promise<{upload_url, method, headers, object_key, expires_at}>}
-     */
-    function expertRequestUploadUrl(versionId) {
-        return apiRequest('/api/experts/admin/versions/' + versionId + '/upload-url/', {
-            method: 'POST',
-            body: JSON.stringify({})
-        });
-    }
-
-    /**
-     * 确认上传完成（Phase 3，触发服务端 SHA256 重算 + manifest 校验）
-     * @param {number} versionId - 版本 ID
-     * @param {object} data - { client_sha256, client_size }
-     * @returns {Promise<object>} 更新后的版本数据
-     */
-    function expertConfirmUpload(versionId, data) {
-        return apiRequest('/api/experts/admin/versions/' + versionId + '/confirm-upload/', {
-            method: 'POST',
-            body: JSON.stringify(data || {})
-        });
-    }
-
-    // ============================================================
-    // Phase 4：向导一键发布（前端不需要打包 ZIP）
-    // ============================================================
-    /**
-     * 签发图标/封面的 OSS 直传 URL
-     * @param {number} expertId
-     * @param {string} purpose - 'icon' | 'cover'
-     * @param {string} contentType
-     * @returns {Promise<{upload_url, method, headers, object_key, expires_at}>}
-     */
-    function expertAssetUploadUrl(expertId, purpose, contentType) {
-        return apiRequest('/api/experts/admin/' + expertId + '/asset-upload-url/', {
-            method: 'POST',
-            body: JSON.stringify({ purpose: purpose, content_type: contentType || 'image/png' })
-        });
-    }
-
-    /**
-     * 向导一键发布：前端无需打包，后端自动拉资源 + 打包 + 入库
-     * @param {number} expertId
-     * @param {object} payload
-     *   { version, system_prompt, release_notes, icon_asset_key, cover_asset_key,
-     *     starter_prompts, default_skills }
-     * @returns {Promise<{version, object_key, sha256, size}>}
-     */
-    function expertWizardPublish(expertId, payload) {
-        return apiRequest('/api/experts/admin/' + expertId + '/wizard-publish/', {
-            method: 'POST',
-            body: JSON.stringify(payload || {})
-        });
-    }
-
-    /**
-     * XHR PUT 上传 ZIP 到签名 URL（带进度回调）
-     * @param {string} url - 签名 URL
-     * @param {object} headers - 必须携带的请求头（来自 upload-url 响应）
-     * @param {Blob} blob - 文件 Blob
-     * @param {function} onProgress - 进度回调 (0-100)
-     * @returns {Promise<{status, responseText}>}
-     */
-    function xhrPutWithProgress(url, headers, blob, onProgress) {
-        return new Promise(function (resolve, reject) {
-            var xhr = new XMLHttpRequest();
-            xhr.open('PUT', url, true);
-            xhr.withCredentials = false;  // OSS 是跨域直传，不带 cookie
-            // Content-Type 必传，oss2 sign_url 把它算进签名里
-            if (headers && headers['Content-Type']) {
-                xhr.setRequestHeader('Content-Type', headers['Content-Type']);
-            }
-            if (headers) {
-                Object.keys(headers).forEach(function (k) {
-                    if (k !== 'Content-Type' && k.toLowerCase() !== 'content-type') {
-                        try { xhr.setRequestHeader(k, headers[k]); } catch (e) { /* ignore */ }
-                    }
-                });
-            }
-            xhr.upload.onprogress = function (e) {
-                if (e.lengthComputable && typeof onProgress === 'function') {
-                    onProgress(Math.round((e.loaded / e.total) * 100));
-                }
-            };
-            xhr.onload = function () {
-                if (xhr.status >= 200 && xhr.status < 300) {
-                    resolve({ status: xhr.status, responseText: xhr.responseText });
-                } else {
-                    reject(new Error('HTTP ' + xhr.status + ': ' + (xhr.responseText || '').slice(0, 300)));
-                }
-            };
-            xhr.onerror = function () { reject(new Error('网络错误：上传到对象存储失败')); };
-            xhr.onabort = function () { reject(new Error('ABORTED')); };
-            xhr.send(blob);
-        });
-    }
-
     // ==================== 仪表盘 API ====================
 
     /**
@@ -512,6 +308,8 @@ window.Api = (function () {
         getUserList: getUserList,
         getUserDetail: getUserDetail,
         updateUserRole: updateUserRole,
+        deleteUserDevice: deleteUserDevice,
+        updateUserDevicePhone: updateUserDevicePhone,
         // 设备版本
         getVersionList: getVersionList,
         createVersion: createVersion,
@@ -519,30 +317,6 @@ window.Api = (function () {
         deleteVersion: deleteVersion,
         togglePublish: togglePublish,
         getLatestPublishedVersion: getLatestPublishedVersion,
-        // 专家系统
-        experts: {
-            listCategories: expertListCategories,
-            createCategory: expertCreateCategory,
-            updateCategory: expertUpdateCategory,
-            list: expertList,
-            get: expertGet,
-            create: expertCreate,
-            update: expertUpdate,
-            archive: expertArchive,
-            listVersions: expertListVersions,
-            createVersion: expertCreateVersion,
-            updateVersion: expertUpdateVersion,
-            publishVersion: expertPublishVersion,
-            unpublishVersion: expertUnpublishVersion,
-            publishLogs: expertPublishLogs,
-            requestUploadUrl: expertRequestUploadUrl,
-            confirmUpload: expertConfirmUpload,
-            // Phase 4: 向导一键发布
-            assetUploadUrl: expertAssetUploadUrl,
-            wizardPublish: expertWizardPublish
-        },
-        // 内部工具：XHR 上传（带进度）
-        xhrPutWithProgress: xhrPutWithProgress,
         // 仪表盘
         getOverview: getOverview,
         getDeviceStatus: getDeviceStatus,

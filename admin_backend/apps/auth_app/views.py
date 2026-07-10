@@ -20,9 +20,13 @@ from apps.auth_app.serializers import (
     DeviceDetailSerializer,
     DeviceCreateSerializer,
     DeviceUpdateSerializer,
+    DevicePhoneUpdateSerializer,
 )
 from django.utils import timezone
 from django.db import IntegrityError, transaction
+
+from apps.auth_app.device_client import update_device_phone
+from apps.auth_app.redis_phone_queue import enqueue_phone_update
 
 logger = logging.getLogger(__name__)
 
@@ -246,7 +250,6 @@ def user_list_view(request):
             'online_rate': online_rate,
         },
     })
-
 
 @require_http_methods(['GET'])
 @require_admin
@@ -537,3 +540,314 @@ def user_device_delete_view(request, user_id, device_id):
     )
 
     return _json_response(data=snapshot)
+
+
+# ==========================================================================
+# Device phone update view
+# ==========================================================================
+
+
+@csrf_exempt
+@require_http_methods(['PUT'])
+@require_admin
+def user_device_phone_update_view(request, user_id, device_id):
+    """更新设备的归属手机号。
+
+    流程：
+      1. 校验 user / device / 归属关系（按 phone 归属判据）
+      2. 校验入参 phone 格式
+      3. 调设备端 POST /api/phone（Device.ip 优先，回退 mdns_host）
+      4. 设备接受后（status: ok / unchanged），
+         - 事务内更新 Device.phone = new_phone
+         - 如果该 User 当前 phone 等于旧 phone，则同步更新 User.phone
+      5. 写操作日志
+
+    设备返回失败时，原样回传设备的 message + http 状态码（一般 422）。
+    """
+    target_user, err = _get_target_user_or_404(user_id)
+    if err:
+        return err
+
+    # 解析 body
+    try:
+        body = json.loads(request.body)
+    except (json.JSONDecodeError, AttributeError):
+        return _json_response(400, 'Request body is not valid JSON', status=400)
+
+    serializer = DevicePhoneUpdateSerializer(data=body)
+    if not serializer.is_valid():
+        first_err = next(iter(serializer.errors.values()))
+        msg = first_err[0] if isinstance(first_err, list) and first_err else str(first_err)
+        return _json_response(400, f'Invalid parameters: {msg}', status=400)
+    new_phone = serializer.validated_data['phone']
+
+    # 设备必须属于该用户（按 phone 归属判据）
+    device = Device.objects.filter(id=device_id, phone=target_user.phone).first()
+    if not device:
+        return _json_response(404, 'Device does not exist or does not belong to this user', status=404)
+
+    # 解析设备可达地址：ip 优先，回退 mdns_host
+    device_addr = (device.ip or '').strip() or (device.mdns_host or '').strip()
+    if not device_addr:
+        return _json_response(
+            400,
+            '设备缺少 IP/mDNS 地址，无法通知设备更新',
+            status=400,
+        )
+
+    old_device_phone = device.phone or ''
+
+    # 调设备端
+    result = update_device_phone(
+        device_ip=device_addr,
+        mac=device.mac,
+        new_phone=new_phone,
+    )
+
+    if not result.success:
+        # 设备拒绝（HTTP 4xx/5xx，如 422 格式错误）→ 原样回传错误
+        if result.status_code != 0:
+            status = result.status_code if result.status_code in (400, 422) else 502
+            return _json_response(
+                status,
+                f'设备拒绝更新: {result.message}',
+                data={'device_status': result.device_status, 'device_http': result.status_code},
+                status=status,
+            )
+
+        # 设备不可达（超时/连接错误，status_code == 0）→ 写入 Redis 队列
+        logger.info(
+            'Device unreachable, fallback to Redis queue | device_id=%s mac=%s new_phone=%s',
+            device.id, device.mac, new_phone,
+        )
+
+        # 写入 Redis 队列（不更新 DB，等用户端推送设备成功后再写库）
+        try:
+            enqueue_phone_update(
+                mac=device.mac,
+                new_phone=new_phone,
+                old_phone=old_device_phone,
+                user_id=target_user.id,
+                username=target_user.username or '',
+                user_phone=target_user.phone or '',
+                device_id=device.id,
+                device_name=getattr(device, 'device_name', None) or getattr(device, 'name', None) or '',
+            )
+        except Exception as e:
+            logger.error(
+                'Redis enqueue failed | device_id=%s mac=%s err=%s',
+                device.id, device.mac, e,
+            )
+            return _json_response(
+                500,
+                f'Redis 入队失败: {type(e).__name__}',
+                status=500,
+            )
+
+        ip = get_client_ip(request)
+        logger.info(
+            'Device phone queued via Redis | operator=%s target_user_id=%s device_id=%s old=%s new=%s ip=%s',
+            request.admin_user.username, target_user.id, device.id,
+            old_device_phone, new_phone, ip,
+        )
+        from apps.common.constants import OPERATION_CHANGE_PHONE
+        write_operation_log(
+            operator_username=request.admin_user.username,
+            operation=OPERATION_CHANGE_PHONE,
+            target=f'device_id={device.id}',
+            detail={
+                'user_id': target_user.id,
+                'username': target_user.username,
+                'mac': device.mac,
+                'old_phone': old_device_phone,
+                'new_phone': new_phone,
+                'device_status': 'queued',
+                'note': 'Device unreachable, queued in Redis, DB not updated until confirmed',
+            },
+            ip_address=ip,
+        )
+
+        return _json_response(data={
+            'old_phone': old_device_phone,
+            'new_phone': new_phone,
+            'device_status': 'queued',
+            'unchanged': False,
+            'queued': True,
+            'message': '设备暂时不可达，更新已写入待推送队列，设备上线后将自动推送',
+        })
+
+    # 设备已接受 -> 事务内更新 PG
+    try:
+        with transaction.atomic():
+            device.phone = new_phone
+            device.updated_at = timezone.now()
+            update_fields = ['phone', 'updated_at']
+            # 应用层修复：同步刷新 user_id（与其他 view 一致）
+            device.user_id = target_user.id
+            update_fields = list(set(update_fields + ['user_id']))
+            device.save(update_fields=update_fields)
+
+    except Exception as e:
+        logger.error(
+            'DB update failed after device accepted phone change | device_id=%s new_phone=%s err=%s',
+            device.id, new_phone, e,
+        )
+        return _json_response(
+            500,
+            f'设备已接受但数据库更新失败: {type(e).__name__}',
+            status=500,
+        )
+
+    ip = get_client_ip(request)
+    logger.info(
+        'Device phone updated | operator=%s target_user_id=%s device_id=%s old=%s new=%s device_status=%s ip=%s',
+        request.admin_user.username, target_user.id, device.id,
+        old_device_phone, new_phone, result.device_status, ip,
+    )
+    from apps.common.constants import OPERATION_CHANGE_PHONE
+    write_operation_log(
+        operator_username=request.admin_user.username,
+        operation=OPERATION_CHANGE_PHONE,
+        target=f'device_id={device.id}',
+        detail={
+            'user_id': target_user.id,
+            'username': target_user.username,
+            'mac': device.mac,
+            'old_phone': old_device_phone,
+            'new_phone': new_phone,
+            'device_status': result.device_status,
+        },
+        ip_address=ip,
+    )
+
+    return _json_response(data={
+        'device': DeviceDetailSerializer(device).data,
+        'old_phone': old_device_phone,
+        'new_phone': new_phone,
+        'device_status': result.device_status,
+        'unchanged': result.unchanged,
+        'user_phone': target_user.phone,
+    })
+
+
+# ==========================================================================
+# Retry: 重新推送待处理的手机号更新到设备
+# ==========================================================================
+
+
+@csrf_exempt
+@require_http_methods(['POST'])
+@require_admin
+def user_device_phone_retry_view(request, user_id, device_id):
+    """重试推送待处理的手机号更新到设备。
+
+    当之前设备不可达、更新已被写入 Redis 队列后，管理员可手动触发重试。
+    如果设备此时可连接，则推送新手机号 → 更新 DB → 标记 Redis 为已确认。
+    如果设备仍不可达，队列保留，可继续重试。
+    """
+    target_user, err = _get_target_user_or_404(user_id)
+    if err:
+        return err
+
+    device = Device.objects.filter(id=device_id, phone=target_user.phone).first()
+    if not device:
+        return _json_response(404, 'Device does not exist or does not belong to this user', status=404)
+
+    # 查询 Redis 中该设备的待处理更新
+    pending_list = get_pending_updates(mac=device.mac)
+    if not pending_list:
+        return _json_response(404, '没有待处理的手机号更新', status=404)
+
+    pending = pending_list[0]
+    new_phone = pending['new_phone']
+    old_device_phone = pending.get('old_phone', device.phone or '')
+
+    # 解析设备可达地址
+    device_addr = (device.ip or '').strip() or (device.mdns_host or '').strip()
+    if not device_addr:
+        return _json_response(400, '设备缺少 IP/mDNS 地址，无法通知设备更新', status=400)
+
+    # 调设备端
+    from apps.auth_app.device_client import update_device_phone
+    result = update_device_phone(
+        device_ip=device_addr,
+        mac=device.mac,
+        new_phone=new_phone,
+    )
+
+    if not result.success:
+        if result.status_code != 0:
+            return _json_response(
+                502,
+                f'设备拒绝更新: {result.message}',
+                data={'device_status': result.device_status, 'device_http': result.status_code},
+                status=502,
+            )
+        # 设备仍然不可达 → 保留队列，可继续重试
+        return _json_response(
+            504,
+            '设备仍然不可达，请稍后重试',
+            data={'device_status': 'unreachable', 'queued': True},
+            status=504,
+        )
+
+    # 设备已接受 → 更新 DB
+    from django.db import transaction
+    try:
+        with transaction.atomic():
+            device.phone = new_phone
+            device.updated_at = timezone.now()
+            device.user_id = target_user.id
+            device.save(update_fields=['phone', 'updated_at', 'user_id'])
+    except Exception as e:
+        logger.error(
+            'DB update failed after retry | device_id=%s new_phone=%s err=%s',
+            device.id, new_phone, e,
+        )
+        return _json_response(
+            500,
+            f'设备已接受但数据库更新失败: {type(e).__name__}',
+            status=500,
+        )
+
+    # 标记 Redis 为已确认
+    from apps.auth_app.redis_phone_queue import confirm_update
+    try:
+        confirm_update(pending['id'])
+    except Exception as e:
+        logger.error(
+            'Redis confirm failed after retry DB update | device_id=%s update_id=%s err=%s',
+            device.id, pending['id'], e,
+        )
+
+    ip = get_client_ip(request)
+    logger.info(
+        'Device phone retry succeeded | operator=%s target_user_id=%s device_id=%s old=%s new=%s ip=%s',
+        request.admin_user.username, target_user.id, device.id,
+        old_device_phone, new_phone, ip,
+    )
+    from apps.common.constants import OPERATION_CHANGE_PHONE
+    write_operation_log(
+        operator_username=request.admin_user.username,
+        operation=OPERATION_CHANGE_PHONE,
+        target=f'device_id={device.id}',
+        detail={
+            'user_id': target_user.id,
+            'username': target_user.username,
+            'mac': device.mac,
+            'old_phone': old_device_phone,
+            'new_phone': new_phone,
+            'device_status': result.device_status,
+            'note': 'Retry after queued',
+        },
+        ip_address=ip,
+    )
+
+    return _json_response(data={
+        'device': DeviceDetailSerializer(device).data,
+        'old_phone': old_device_phone,
+        'new_phone': new_phone,
+        'device_status': result.device_status,
+        'unchanged': result.unchanged,
+        'user_phone': target_user.phone,
+    })

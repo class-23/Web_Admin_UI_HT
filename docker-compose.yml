@@ -1,21 +1,18 @@
-﻿# ============================================================
-# QuantClaw 绠＄悊绔?- Docker Compose 缂栨帓鏂囦欢
 # ============================================================
-# 鏁版嵁搴擄細浣跨敤杩滅▼ PostgreSQL锛堝湴鍧€鍦?.env 涓€氳繃 PG_HOST 绛夊彉閲忛厤缃級
+# QuantClaw 管理端 - Docker Compose
+# ============================================================
+# 数据库：使用远程 PostgreSQL（配置在 .env 中）
+# Redis：手机号变更云端临时存储
 #
-# 浣跨敤鏂规硶锛?#   1. 澶嶅埗 .env.example 涓?.env 骞朵慨鏀归厤缃?#   2. 鏋勫缓骞跺惎鍔? docker compose up -d --build
-#   3. 鏌ョ湅鏃ュ織:   docker compose logs -f
-#   4. 鍋滄:       docker compose down
-#   5. 瀹屽叏娓呯悊:   docker compose down -v
+# 使用方法：
+#   1. 复制 .env.example 为 .env 并修改配置
+#   2. 构建并启动: docker compose up -d --build
+#   3. 查看日志:   docker compose logs -f
+#   4. 停止:       docker compose down
+#   5. 完全清理:   docker compose down -v
 # ============================================================
 
 services:
-  # ============================================================
-  # Django + Gunicorn 鍚庣鏈嶅姟
-  # 锛堟暟鎹簱浣跨敤杩滅▼ PG锛岄儴缃插湪 1Panel / 瀹濆 闈㈡澘涓級
-  # 杩炴帴淇℃伅瑙?.env 涓殑 PG_HOST/PG_PORT/PG_USER/PG_PASSWORD/PG_DBNAME
-  # 瀹瑰櫒榛樿浣跨敤 1Panel 鐨?澶栭儴杩炴帴鍦板潃" 6.6.6.66 璁块棶
-  # ============================================================
   web:
     build:
       context: .
@@ -31,7 +28,6 @@ services:
       - static_volume:/app/admin_backend/static
       - logs_volume:/app/admin_backend/logs
     environment:
-      # 瀹瑰櫒杩愯鏃讹紝PG_HOST 鐢?.env 娉ㄥ叆锛堟寚鍚?1Panel 澶栭儴杩炴帴鍦板潃 6.6.6.66锛?
       DJANGO_SETTINGS_MODULE: admin_backend.settings
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz', timeout=3)"]
@@ -41,6 +37,30 @@ services:
       start_period: 60s
     networks:
       - quantclaw-net
+    depends_on:
+      redis:
+        condition: service_started
+
+  # ============================================================
+  # Redis（手机号更新临时存储 + 云端 API 队列）
+  # ============================================================
+  redis:
+    image: redis:7-alpine
+    container_name: quantclaw-redis
+    restart: unless-stopped
+    ports:
+      - "6380:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes --save 60 1
+    networks:
+      - quantclaw-net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
 
 networks:
   quantclaw-net:
@@ -48,9 +68,9 @@ networks:
     driver: bridge
 
 volumes:
-  # 鏀堕泦鐨勯潤鎬佹枃浠讹紙admin 闈欐€佽祫婧?+ 鍓嶇 css/js/assets/lib锛?
   static_volume:
     name: quantclaw-static
-  # 鎸佷箙鍖?Django 鏃ュ織锛坉jango.log / errors.log锛夛紝闃叉瀹瑰櫒閲嶅惎鍚庝涪澶?
   logs_volume:
     name: quantclaw-logs
+  redis_data:
+    name: quantclaw-redis-data

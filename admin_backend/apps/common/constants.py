@@ -6,10 +6,10 @@ Common constants.
 # Device status labels
 # ============================================================
 STATUS_LABELS = {
-    'online': 'Online',
-    'offline': 'Offline',
-    'unknown': 'Unknown',
-    'registered': 'Registered',
+    'online': '在线',
+    'offline': '离线',
+    'unknown': '未知',
+    'registered': '已注册',
 }
 
 STATUS_COLORS = {
@@ -35,33 +35,14 @@ OPERATION_VIEW_DASHBOARD = 'VIEW_DASHBOARD'
 OPERATION_ADD_DEVICE = 'ADD_DEVICE'
 OPERATION_UPDATE_DEVICE = 'UPDATE_DEVICE'
 OPERATION_DELETE_DEVICE = 'DELETE_DEVICE'
-
-# Expert system operation types (Phase 1/3/4)
-OPERATION_VIEW_EXPERTS = 'VIEW_EXPERTS'
-OPERATION_VIEW_EXPERT_DETAIL = 'VIEW_EXPERT_DETAIL'
-OPERATION_VIEW_EXPERT_VERSIONS = 'VIEW_EXPERT_VERSIONS'
-OPERATION_CREATE_EXPERT = 'CREATE_EXPERT'
-OPERATION_UPDATE_EXPERT = 'UPDATE_EXPERT'
-OPERATION_ARCHIVE_EXPERT = 'ARCHIVE_EXPERT'
-OPERATION_CREATE_EXPERT_VERSION = 'CREATE_EXPERT_VERSION'
-OPERATION_UPDATE_EXPERT_VERSION = 'UPDATE_EXPERT_VERSION'
-OPERATION_PUBLISH_EXPERT_VERSION = 'PUBLISH_EXPERT_VERSION'
-OPERATION_UNPUBLISH_EXPERT_VERSION = 'UNPUBLISH_EXPERT_VERSION'
-OPERATION_REQUEST_UPLOAD_URL = 'REQUEST_UPLOAD_URL'
-OPERATION_CONFIRM_UPLOAD = 'CONFIRM_UPLOAD'
-OPERATION_DOWNLOAD_EXPERT_VERSION = 'DOWNLOAD_EXPERT_VERSION'
-OPERATION_FETCH_EXPERT_MANIFEST = 'FETCH_EXPERT_MANIFEST'
-
-# Expert download decision codes (returned by signed-URL gate)
-DOWNLOAD_RESULT_GRANTED = 'granted'
-DOWNLOAD_RESULT_REJECTED = 'rejected'
+OPERATION_CHANGE_PHONE = 'CHANGE_PHONE'
 
 # Device status choices (shared by frontend dropdown and backend validation)
 DEVICE_STATUS_CHOICES = [
-    ('registered', 'Registered'),
-    ('online', 'Online'),
-    ('offline', 'Offline'),
-    ('unknown', 'Unknown'),
+    ('registered', '已注册'),
+    ('online', '在线'),
+    ('offline', '离线'),
+    ('unknown', '未知'),
 ]
 
 # ============================================================
@@ -72,7 +53,7 @@ ROLE_ADMIN = "role_adm_3k9p"
 ROLE_REGULAR = "role_usr_8f7d"
 
 ROLE_LABEL_MAP = {
-    ROLE_REGULAR: "Regular User",
-    ROLE_ADMIN: "Admin",
-    ROLE_SUPER_ADMIN: "Super Admin",
+    ROLE_REGULAR: "普通用户",
+    ROLE_ADMIN: "管理员",
+    ROLE_SUPER_ADMIN: "超级管理员",
 }

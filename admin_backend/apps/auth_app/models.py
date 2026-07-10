@@ -151,6 +151,7 @@ class AdminOperationLog(models.Model):
             ('ADD_DEVICE', 'Add Device'),
             ('UPDATE_DEVICE', 'Update Device'),
             ('DELETE_DEVICE', 'Delete Device'),
+            ('CHANGE_PHONE', 'Change Device Phone'),
         ],
     )
     target = models.CharField(
